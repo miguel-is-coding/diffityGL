@@ -283,6 +283,7 @@ function QuickOpenBody() {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: openPath/openPr/runClone are rebuilt each render, but only from values already listed here
   const rows = useMemo<Row[]>(() => {
     const list: Row[] = [];
     const folderRow = (entry: tauri.DirSuggestion): Row => ({

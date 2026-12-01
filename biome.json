@@ -38,7 +38,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "a11y": {
         "noAutofocus": "warn",
         "noStaticElementInteractions": "warn",
@@ -50,7 +50,12 @@
         "useSemanticElements": "warn"
       },
       "correctness": {
-        "useExhaustiveDependencies": "error",
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": {
+            "reportUnnecessaryDependencies": false
+          }
+        },
         "useHookAtTopLevel": "error"
       },
       "security": {

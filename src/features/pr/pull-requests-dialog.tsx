@@ -160,7 +160,9 @@ function PullRequestsBody() {
     rows.push({ key: `pr-${exact.number}`, pr: exact, input: String(exact.number) });
   }
   if (!direct) {
-    filtered.forEach((pr) => rows.push({ key: `pr-${pr.number}`, pr, input: String(pr.number) }));
+    for (const pr of filtered) {
+      rows.push({ key: `pr-${pr.number}`, pr, input: String(pr.number) });
+    }
   }
 
   useEffect(() => {

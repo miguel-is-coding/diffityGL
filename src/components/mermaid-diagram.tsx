@@ -155,6 +155,7 @@ export function MermaidDiagram(props: MermaidDiagramProps) {
   const idRef = useRef(`mermaid-${idCounter++}`);
   const theme = useThemeStore((state) => state.theme);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: linkKey stands in for links so a new Set with the same ids doesn't re-render the diagram
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) {

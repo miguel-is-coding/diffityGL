@@ -457,6 +457,7 @@ export function DiffView(props: DiffViewProps) {
   }, []);
 
   const collapsedBefore = useRef(collapsedFiles);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reacts only to collapse changes; reads the virtualizer's current scroll state
   useLayoutEffect(() => {
     const before = collapsedBefore.current;
     collapsedBefore.current = collapsedFiles;

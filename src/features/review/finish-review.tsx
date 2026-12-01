@@ -337,7 +337,7 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
 
   const candidateItems = useMemo(
     () => toCandidateItems(candidatesQuery.data?.candidates ?? [], prReviewRef(pr.pr, !!pr.viewing)),
-    [candidatesQuery.data, pr.baseRef],
+    [candidatesQuery.data, pr.pr, pr.viewing],
   );
   const excluded = useMemo(() => excludedItems(candidateItems, toggled), [candidateItems, toggled]);
   const selected = selectedItems(candidateItems, excluded);

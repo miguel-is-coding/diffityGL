@@ -145,7 +145,7 @@ export function useCommentActions(sessionId: string | null, enabled: boolean, vi
           );
         }, reportError);
     },
-    [enabled, sessionId, invalidateThreads],
+    [enabled, sessionId, viewRef, invalidateThreads],
   );
 
   const addReply = useCallback(

@@ -327,6 +327,7 @@ export function DiffPage(props: DiffPageProps) {
   }, [location, diff, refParam, navigate]);
 
   const rawCommentActions = useCommentActions(sessionId, reviewsEnabled, refParam);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: memoized by the identity of each action, not the wrapper object
   const commentActions = useMemo(() => rawCommentActions, Object.values(rawCommentActions));
 
   const firstOpenThreadByFile = useMemo(() => {
@@ -342,6 +343,7 @@ export function DiffPage(props: DiffPageProps) {
     [commentActions],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: initializes collapsed files once per diff load; later comment/reviewed changes are applied by the effects below
   useLayoutEffect(() => {
     const viewedLoaded = !viewedLoading;
     const done = initializedRef.current;
@@ -371,6 +373,7 @@ export function DiffPage(props: DiffPageProps) {
     setCollapsedFiles((prev) => expandAdded(prev, seen, changedSinceViewed));
   }, [changedSinceViewed]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: records manual toggles only when collapsed files change, not when the inputs it diffs against do
   useEffect(() => {
     if (!diff || viewedLoading) {
       return;
@@ -604,7 +607,7 @@ export function DiffPage(props: DiffPageProps) {
       }
       diffViewRef.current?.scrollToThread(threadId, filePath);
     },
-    [guideOpen, revealInGuide],
+    [guideOpen, revealInGuide, setActiveFile],
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -869,6 +872,7 @@ export function DiffPage(props: DiffPageProps) {
     return list;
   }, [
     hideWhitespace,
+    setHideWhitespace,
     diff,
     navigateFile,
     refParam,

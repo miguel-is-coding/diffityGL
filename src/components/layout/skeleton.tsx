@@ -76,6 +76,7 @@ const STEPS: { key: string; label: string }[] = [
 ];
 
 function useLoadingStep(): string | null {
+  // biome-ignore lint/correctness/useHookAtTopLevel: STEPS is a module constant, so the hook count and order never change
   const counts = STEPS.map((step) => ({ step, count: useIsFetching({ queryKey: [step.key] }) }));
   return counts.find((entry) => entry.count > 0)?.step.label ?? null;
 }

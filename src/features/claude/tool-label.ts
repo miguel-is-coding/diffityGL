@@ -66,12 +66,12 @@ function stripRoot(text: string, repoPath: string) {
   const root = repoPath.endsWith('/') ? repoPath : `${repoPath}/`;
   const bare = root.slice(0, -1);
   return text
-    .replace(new RegExp(`^cd ${escape(bare)}/? *(&&|;) *`), '')
+    .replace(new RegExp(`^cd ${escapeRegExp(bare)}/? *(&&|;) *`), '')
     .split(root)
     .join('');
 }
 
-function escape(text: string) {
+function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 

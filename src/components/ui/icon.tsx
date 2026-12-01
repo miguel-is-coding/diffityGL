@@ -30,6 +30,7 @@ interface GlyphSpec {
 }
 
 function makeGlyph(render: (id: string) => ReactNode, spec: GlyphSpec) {
+  // biome-ignore lint/correctness/noComponentHookFactories: makeGlyph only runs at module scope, once per icon
   function Glyph(props: GlyphProps) {
     const { className, size, style, title } = props;
     const pixels = resolveSize(size, spec.defaultSize);

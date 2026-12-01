@@ -33,7 +33,9 @@ function editedFiles(items: ActivityItem[]): number {
   const files = new Set<string>();
   for (const item of items) {
     if (item.kind === 'tool' && item.toolKind === 'edit') {
-      item.locations.forEach((location) => files.add(location));
+      for (const location of item.locations) {
+        files.add(location);
+      }
     }
   }
   return files.size;
