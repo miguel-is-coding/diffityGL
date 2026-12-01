@@ -7,7 +7,12 @@ function thread(id: string, filePath: string, status: CommentThread['status'] = 
 }
 
 describe('threadsOutside', () => {
-  const threads = [thread('a', 'kept.ts'), thread('b', 'gone.ts'), thread('c', '__general__'), thread('d', 'gone.ts', 'resolved')];
+  const threads = [
+    thread('a', 'kept.ts'),
+    thread('b', 'gone.ts'),
+    thread('c', '__general__'),
+    thread('d', 'gone.ts', 'resolved'),
+  ];
 
   it('counts open comments on files the view no longer changes', () => {
     expect(threadsOutside(threads, new Set(['kept.ts'])).map((item) => item.id)).toEqual(['b']);

@@ -11,13 +11,25 @@ import { GeneralComments } from '../../components/comments/general-comments';
 import { buttonPrimary } from '../../components/ui/button-styles';
 import { CheckIcon, ChevronRightIcon } from '../../components/ui/icon';
 import { phaseGroups, type ReadingChapter } from './guide-model';
-import { ChapterNav, ChapterStory, chapterViewed, AttentionTag, CriticalTag, Eyebrow, Prose, stepNav } from './guide-story';
+import {
+  ChapterNav,
+  ChapterStory,
+  chapterViewed,
+  AttentionTag,
+  CriticalTag,
+  Eyebrow,
+  Prose,
+  stepNav,
+} from './guide-story';
 import { useUi } from '../../lib/ui-store';
 import { GuideNoteCard, GuideNotesContext, notesByFile } from './guide-notes';
 import { OVERVIEW_STEP, type GuideStep } from './use-guide';
 import { GuideDiagram } from './guide-diagram';
 
-type SharedFileProps = Omit<FileBlockProps, 'file' | 'collapsed' | 'reviewed' | 'sinceViewed' | 'highlightCode' | 'highlighted' | 'onHighlightEnd'>;
+type SharedFileProps = Omit<
+  FileBlockProps,
+  'file' | 'collapsed' | 'reviewed' | 'sinceViewed' | 'highlightCode' | 'highlighted' | 'onHighlightEnd'
+>;
 
 export interface GuideReaderProps extends SharedFileProps {
   guide: Guide;
@@ -47,7 +59,14 @@ export function GuideReader(props: GuideReaderProps) {
   goRef.current = go;
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || (event.key !== '[' && event.key !== ']') || isTyping(event.target)) {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        (event.key !== '[' && event.key !== ']') ||
+        isTyping(event.target)
+      ) {
         return;
       }
       event.preventDefault();
@@ -76,7 +95,11 @@ export function GuideReader(props: GuideReaderProps) {
           reviewedFiles={reviewedFiles}
           onStep={onStep}
           start={firstUnread}
-          generalComments={props.commentsEnabled ? <GeneralComments threads={props.threads} commentActions={props.commentActions} /> : null}
+          generalComments={
+            props.commentsEnabled ? (
+              <GeneralComments threads={props.threads} commentActions={props.commentActions} />
+            ) : null
+          }
         />
       )}
     </main>
@@ -85,7 +108,13 @@ export function GuideReader(props: GuideReaderProps) {
 
 function isTyping(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
-  return !!element && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT' || element.isContentEditable);
+  return (
+    !!element &&
+    (element.tagName === 'INPUT' ||
+      element.tagName === 'TEXTAREA' ||
+      element.tagName === 'SELECT' ||
+      element.isContentEditable)
+  );
 }
 
 interface OverviewPageProps {
@@ -119,13 +148,19 @@ function OverviewPage(props: OverviewPageProps) {
 
       <section className="mt-8">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-[15px] font-semibold text-text">Read it in {chapters.length} chapter{chapters.length === 1 ? '' : 's'}</h2>
+          <h2 className="text-[15px] font-semibold text-text">
+            Read it in {chapters.length} chapter{chapters.length === 1 ? '' : 's'}
+          </h2>
           <span className="text-xs text-text-muted">the core change first, what to skim last</span>
         </div>
         <div className={cn('mt-3 flex flex-col', groups.some((group) => group.phase) ? 'gap-5' : 'gap-2')}>
           {groups.map((group) => (
             <div key={group.chapters[0].key}>
-              {group.phase && <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{group.phase}</h3>}
+              {group.phase && (
+                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+                  {group.phase}
+                </h3>
+              )}
               <ol className="flex flex-col gap-2">
                 {group.chapters.map((chapter) => {
                   const index = chapters.indexOf(chapter);
@@ -137,7 +172,12 @@ function OverviewPage(props: OverviewPageProps) {
                         onClick={() => onStep(chapter.key)}
                         className="group flex items-start gap-3 w-full px-3.5 py-3 rounded-lg border border-border bg-bg text-left hover:bg-bg-secondary hover:border-control-border transition-colors cursor-pointer"
                       >
-                        <span className={cn('mt-0.5 flex items-center justify-center w-6 h-6 rounded-full shrink-0 font-mono text-[11px] tabular-nums', complete ? 'bg-added/15 text-added' : 'bg-fill text-text-secondary')}>
+                        <span
+                          className={cn(
+                            'mt-0.5 flex items-center justify-center w-6 h-6 rounded-full shrink-0 font-mono text-[11px] tabular-nums',
+                            complete ? 'bg-added/15 text-added' : 'bg-fill text-text-secondary',
+                          )}
+                        >
                           {complete ? <CheckIcon size={11} /> : chapter.extra ? '+' : index + 1}
                         </span>
                         <span className="flex-1 min-w-0">
@@ -146,13 +186,21 @@ function OverviewPage(props: OverviewPageProps) {
                             <AttentionTag attention={chapter.attention} />
                             <CriticalTag chapter={chapter} />
                           </span>
-                          <span className="mt-0.5 block text-[13px] leading-5 text-text-secondary line-clamp-2">{plainText(chapter.summary)}</span>
+                          <span className="mt-0.5 block text-[13px] leading-5 text-text-secondary line-clamp-2">
+                            {plainText(chapter.summary)}
+                          </span>
                         </span>
                         <span className="flex flex-col items-end gap-0.5 shrink-0 text-xs text-text-muted tabular-nums">
                           <DiffStats additions={chapter.additions} deletions={chapter.deletions} />
-                          <span>{viewed > 0 && !complete ? `${viewed} of ${chapter.files.length}` : chapter.files.length} file{chapter.files.length === 1 ? '' : 's'}</span>
+                          <span>
+                            {viewed > 0 && !complete ? `${viewed} of ${chapter.files.length}` : chapter.files.length}{' '}
+                            file{chapter.files.length === 1 ? '' : 's'}
+                          </span>
                         </span>
-                        <ChevronRightIcon size="xs" className="mt-1.5 text-text-muted opacity-0 group-hover:opacity-100 shrink-0" />
+                        <ChevronRightIcon
+                          size="xs"
+                          className="mt-1.5 text-text-muted opacity-0 group-hover:opacity-100 shrink-0"
+                        />
                       </button>
                     </li>
                   );
@@ -183,8 +231,17 @@ function BeforeAfter(props: { label: string; text: string; after?: boolean }) {
   const { label, text, after = false } = props;
 
   return (
-    <div className={cn('rounded-lg border px-3.5 py-3', after ? 'border-added/30 bg-diff-add-bg/40' : 'border-border bg-bg-secondary')}>
-      <div className={cn('text-[11px] font-semibold uppercase tracking-wide', after ? 'text-added' : 'text-text-muted')}>{label}</div>
+    <div
+      className={cn(
+        'rounded-lg border px-3.5 py-3',
+        after ? 'border-added/30 bg-diff-add-bg/40' : 'border-border bg-bg-secondary',
+      )}
+    >
+      <div
+        className={cn('text-[11px] font-semibold uppercase tracking-wide', after ? 'text-added' : 'text-text-muted')}
+      >
+        {label}
+      </div>
       <Prose content={text} className="mt-1 text-[13px] leading-5" />
     </div>
   );
@@ -193,12 +250,21 @@ function BeforeAfter(props: { label: string; text: string; after?: boolean }) {
 function Key(props: { children: ReactNode }) {
   const { children } = props;
 
-  return <kbd className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded border border-border font-sans text-[10px] text-text-secondary">{children}</kbd>;
+  return (
+    <kbd className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded border border-border font-sans text-[10px] text-text-secondary">
+      {children}
+    </kbd>
+  );
 }
 
 /** The summary as one line of text for a preview: markdown marks dropped. */
 function plainText(markdown: string): string {
-  return markdown.replace(/`([^`]*)`/g, '$1').replace(/[*_~]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  return markdown
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/[*_~]+/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 interface ChapterPageProps extends GuideReaderProps {
@@ -208,11 +274,24 @@ interface ChapterPageProps extends GuideReaderProps {
 
 /** A chapter's files at full width. Its story is in the sidebar, or on top here while the sidebar is collapsed. */
 function ChapterPage(props: ChapterPageProps) {
-  const { chapter, chapters, index, onStep, onFileClick, collapsedFiles, reviewedFiles, sinceViewedFiles, onReviewedChange } = props;
+  const {
+    chapter,
+    chapters,
+    index,
+    onStep,
+    onFileClick,
+    collapsedFiles,
+    reviewedFiles,
+    sinceViewedFiles,
+    onReviewedChange,
+  } = props;
   const theme = useThemeStore((state) => state.theme);
   const { tokenize, languageReady } = useHighlighter();
   const sidebarCollapsed = useUi((state) => state.sidebarCollapsed);
-  const lineNotes = useMemo(() => notesByFile(chapter.notes.filter((note) => note.line !== undefined)), [chapter.notes]);
+  const lineNotes = useMemo(
+    () => notesByFile(chapter.notes.filter((note) => note.line !== undefined)),
+    [chapter.notes],
+  );
   const story = { chapter, chapters, index, reviewedFiles, onStep, onReviewedChange, onFileClick };
 
   return (
@@ -226,9 +305,11 @@ function ChapterPage(props: ChapterPageProps) {
         <div className="flex flex-col gap-4 px-5 pt-5">
           {chapter.files.map((file) => (
             <div key={getFilePath(file)} className="flex flex-col gap-1.5">
-              {chapter.notes.filter((note) => note.path === getFilePath(file) && note.line === undefined).map((note, noteIndex) => (
-                <GuideNoteCard key={noteIndex} note={note} />
-              ))}
+              {chapter.notes
+                .filter((note) => note.path === getFilePath(file) && note.line === undefined)
+                .map((note, noteIndex) => (
+                  <GuideNoteCard key={noteIndex} note={note} />
+                ))}
               <FileBlock
                 file={file}
                 viewMode={props.viewMode}
@@ -247,7 +328,11 @@ function ChapterPage(props: ChapterPageProps) {
                 collapsed={collapsedFiles.has(getFilePath(file))}
                 reviewed={reviewedFiles.has(getFilePath(file))}
                 sinceViewed={sinceViewedFiles.get(getFilePath(file)) ?? null}
-                highlightCode={languageReady(getFilePath(file)) ? (code, state) => tokenize(code, getFilePath(file), theme, state) : undefined}
+                highlightCode={
+                  languageReady(getFilePath(file))
+                    ? (code, state) => tokenize(code, getFilePath(file), theme, state)
+                    : undefined
+                }
               />
             </div>
           ))}
@@ -259,7 +344,14 @@ function ChapterPage(props: ChapterPageProps) {
 }
 
 /** Below the last file: the way on, so a reader who scrolled through does not have to look back up. */
-function ChapterFooter(props: { chapter: ReadingChapter; chapters: ReadingChapter[]; index: number; reviewedFiles: Set<string>; onStep: (step: GuideStep) => void; onReviewedChange: (path: string, reviewed: boolean) => void }) {
+function ChapterFooter(props: {
+  chapter: ReadingChapter;
+  chapters: ReadingChapter[];
+  index: number;
+  reviewedFiles: Set<string>;
+  onStep: (step: GuideStep) => void;
+  onReviewedChange: (path: string, reviewed: boolean) => void;
+}) {
   const { chapter, chapters, index, reviewedFiles, onStep, onReviewedChange } = props;
   const { go } = stepNav(chapters, chapter.key, onStep);
   const next = chapters[index + 1] ?? null;
@@ -277,7 +369,15 @@ function ChapterFooter(props: { chapter: ReadingChapter; chapters: ReadingChapte
 
   return (
     <footer className="px-5 mt-6">
-      <ChapterNav index={index} complete={complete} next={next} onPrev={() => go(-1)} onNext={() => go(1)} onDone={() => onStep(OVERVIEW_STEP)} onMarkViewed={markViewed} />
+      <ChapterNav
+        index={index}
+        complete={complete}
+        next={next}
+        onPrev={() => go(-1)}
+        onNext={() => go(1)}
+        onDone={() => onStep(OVERVIEW_STEP)}
+        onMarkViewed={markViewed}
+      />
     </footer>
   );
 }

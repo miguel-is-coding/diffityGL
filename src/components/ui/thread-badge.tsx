@@ -27,11 +27,13 @@ export function ThreadBadge(props: ThreadBadgeProps) {
   const { variant, children, size = 'default' } = props;
 
   return (
-    <span className={cn(
-      'rounded-full font-medium',
-      size === 'sm' ? 'px-1 py-0.5 text-[9px]' : 'px-1.5 py-0.5 text-[10px]',
-      variantStyles[variant],
-    )}>
+    <span
+      className={cn(
+        'rounded-full font-medium',
+        size === 'sm' ? 'px-1 py-0.5 text-[9px]' : 'px-1.5 py-0.5 text-[10px]',
+        variantStyles[variant],
+      )}
+    >
       {children ?? defaultLabels[variant]}
     </span>
   );

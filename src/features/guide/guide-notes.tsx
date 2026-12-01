@@ -53,7 +53,9 @@ interface GuideLineNotesProps {
 export function GuideLineNotes(props: GuideLineNotesProps) {
   const { filePath, side, line, colSpan, splitSide } = props;
   const byFile = useContext(GuideNotesContext);
-  const notes = filePath ? byFile?.get(filePath)?.filter((note) => note.line === line && note.side === side) ?? [] : [];
+  const notes = filePath
+    ? (byFile?.get(filePath)?.filter((note) => note.line === line && note.side === side) ?? [])
+    : [];
 
   if (notes.length === 0) {
     return null;
@@ -61,7 +63,9 @@ export function GuideLineNotes(props: GuideLineNotesProps) {
   const cell = (
     <td colSpan={colSpan} className="px-4 py-1.5">
       <div className="flex flex-col gap-1.5">
-        {notes.map((note, index) => <GuideNoteCard key={index} note={note} />)}
+        {notes.map((note, index) => (
+          <GuideNoteCard key={index} note={note} />
+        ))}
       </div>
     </td>
   );

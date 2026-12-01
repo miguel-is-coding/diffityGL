@@ -32,7 +32,10 @@ export function SinceViewedBadge(props: SinceViewedBadgeProps) {
 
   if (!canDiff) {
     return (
-      <span className="shrink-0 rounded-full bg-modified/12 px-1.5 text-[11px] font-medium leading-4 text-modified" title="This file changed after you marked it viewed">
+      <span
+        className="shrink-0 rounded-full bg-modified/12 px-1.5 text-[11px] font-medium leading-4 text-modified"
+        title="This file changed after you marked it viewed"
+      >
         Changed since you viewed it
       </span>
     );
@@ -49,7 +52,9 @@ export function SinceViewedBadge(props: SinceViewedBadgeProps) {
       aria-expanded={open}
     >
       Changed since you viewed it
-      <span className="ml-1 font-normal underline decoration-modified/50 underline-offset-2">{open ? 'Hide changes' : 'Show changes'}</span>
+      <span className="ml-1 font-normal underline decoration-modified/50 underline-offset-2">
+        {open ? 'Hide changes' : 'Show changes'}
+      </span>
     </button>
   );
 }
@@ -71,7 +76,7 @@ export function SinceViewedDiff(props: SinceViewedDiffProps) {
     queryFn: () => fetchViewedChanges(sessionId, filePath, viewRef),
     staleTime: Infinity,
   });
-  const file = useMemo(() => (query.data ? parseDiff(query.data).files[0] ?? null : null), [query.data]);
+  const file = useMemo(() => (query.data ? (parseDiff(query.data).files[0] ?? null) : null), [query.data]);
   const tableRef = useRef<HTMLTableElement>(null);
   const wrapLines = useTypography((state) => state.wrapLines);
 
@@ -88,31 +93,39 @@ export function SinceViewedDiff(props: SinceViewedDiffProps) {
       return <div className="p-4 text-center text-[13px] text-text-muted">{errorMessage(query.error)}</div>;
     }
     if (!file || file.hunks.length === 0) {
-      return <div className="p-4 text-center text-[13px] text-text-muted italic">The file's contents are the same as when you viewed it</div>;
+      return (
+        <div className="p-4 text-center text-[13px] text-text-muted italic">
+          The file's contents are the same as when you viewed it
+        </div>
+      );
     }
     return (
       <>
-      <table ref={tableRef} className="w-full border-collapse table-fixed">
-        {viewMode === 'split' ? (
-          <colgroup>
-            <col className="w-(--gutter-w)" />
-            <col className="w-[calc(50%-var(--gutter-w))]" />
-            <col className="w-(--gutter-w)" />
-            <col />
-          </colgroup>
-        ) : (
-          <colgroup>
-            <col className="w-(--gutter-w)" />
-            <col className="w-(--gutter-w)" />
-            <col className="w-5" />
-            <col />
-          </colgroup>
-        )}
-        {file.hunks.map((hunk, index) => (viewMode === 'split'
-          ? <HunkBlockSplit key={index} hunk={hunk} filePath={filePath} />
-          : <HunkBlock key={index} hunk={hunk} filePath={filePath} />))}
-      </table>
-      <CodeScrollbar tableRef={tableRef} enabled={!wrapLines} />
+        <table ref={tableRef} className="w-full border-collapse table-fixed">
+          {viewMode === 'split' ? (
+            <colgroup>
+              <col className="w-(--gutter-w)" />
+              <col className="w-[calc(50%-var(--gutter-w))]" />
+              <col className="w-(--gutter-w)" />
+              <col />
+            </colgroup>
+          ) : (
+            <colgroup>
+              <col className="w-(--gutter-w)" />
+              <col className="w-(--gutter-w)" />
+              <col className="w-5" />
+              <col />
+            </colgroup>
+          )}
+          {file.hunks.map((hunk, index) =>
+            viewMode === 'split' ? (
+              <HunkBlockSplit key={index} hunk={hunk} filePath={filePath} />
+            ) : (
+              <HunkBlock key={index} hunk={hunk} filePath={filePath} />
+            ),
+          )}
+        </table>
+        <CodeScrollbar tableRef={tableRef} enabled={!wrapLines} />
       </>
     );
   };
@@ -121,7 +134,12 @@ export function SinceViewedDiff(props: SinceViewedDiffProps) {
     <div className="border-b-4 border-modified/25">
       <div className="flex h-8 items-center gap-2 border-b border-border-muted bg-modified/8 pl-3 pr-2 text-xs text-text-secondary">
         <span className="font-medium text-modified">Changes since you viewed it</span>
-        {file && <span className="tabular-nums"><span className="text-diff-added">+{file.additions}</span> <span className="text-diff-deleted">-{file.deletions}</span></span>}
+        {file && (
+          <span className="tabular-nums">
+            <span className="text-diff-added">+{file.additions}</span>{' '}
+            <span className="text-diff-deleted">-{file.deletions}</span>
+          </span>
+        )}
         <span className="flex-1" />
         <button
           type="button"

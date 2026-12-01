@@ -252,11 +252,7 @@ export function sliceRowCount(lines: DiffLine[], split: boolean): number {
 export function buildHunkPatch(file: DiffFile, hunk: DiffHunk): string {
   const oldPath = file.status === 'added' ? '/dev/null' : `a/${file.oldPath}`;
   const newPath = file.status === 'deleted' ? '/dev/null' : `b/${file.newPath}`;
-  const lines: string[] = [
-    `--- ${oldPath}`,
-    `+++ ${newPath}`,
-    hunk.header,
-  ];
+  const lines: string[] = [`--- ${oldPath}`, `+++ ${newPath}`, hunk.header];
   for (const line of hunk.lines) {
     const prefix = line.type === 'add' ? '+' : line.type === 'delete' ? '-' : ' ';
     lines.push(`${prefix}${line.content}`);
@@ -346,11 +342,7 @@ export function buildChangeGroupPatch(file: DiffFile, hunk: DiffHunk, startIndex
   const newPath = file.status === 'deleted' ? '/dev/null' : `b/${file.newPath}`;
   const header = `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@`;
 
-  const patchLines: string[] = [
-    `--- ${oldPath}`,
-    `+++ ${newPath}`,
-    header,
-  ];
+  const patchLines: string[] = [`--- ${oldPath}`, `+++ ${newPath}`, header];
 
   for (const line of allLines) {
     const prefix = line.type === 'add' ? '+' : line.type === 'delete' ? '-' : ' ';
@@ -363,13 +355,7 @@ export function buildChangeGroupPatch(file: DiffFile, hunk: DiffHunk, startIndex
   return patchLines.join('\n') + '\n';
 }
 
-
-export function extractLinesFromDiff(
-  hunks: DiffHunk[],
-  side: CommentSide,
-  startLine: number,
-  endLine: number,
-): string {
+export function extractLinesFromDiff(hunks: DiffHunk[], side: CommentSide, startLine: number, endLine: number): string {
   const result: string[] = [];
   for (const hunk of hunks) {
     for (const line of hunk.lines) {

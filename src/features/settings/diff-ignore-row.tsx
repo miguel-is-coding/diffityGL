@@ -35,7 +35,10 @@ export function DiffIgnoreRow() {
 
   if (!repoPath) {
     return (
-      <PreferencesRow label="Hide these files from diffs" hint="Open a repository to set the files it hides from diffs." />
+      <PreferencesRow
+        label="Hide these files from diffs"
+        hint="Open a repository to set the files it hides from diffs."
+      />
     );
   }
 
@@ -61,8 +64,18 @@ export function DiffIgnoreRow() {
   return (
     <PreferencesRow
       stacked
-      label={<>Hide these files from diffs <span className="text-text-muted">· {repoName(repoPath)}</span></>}
-      hint={<>Gitignore patterns, one per line, for this repository only. Adds to a <code className="font-mono">.diffityignore</code> file at the repo root, if there is one. Hidden files stay in the Files tab.</>}
+      label={
+        <>
+          Hide these files from diffs <span className="text-text-muted">· {repoName(repoPath)}</span>
+        </>
+      }
+      hint={
+        <>
+          Gitignore patterns, one per line, for this repository only. Adds to a{' '}
+          <code className="font-mono">.diffityignore</code> file at the repo root, if there is one. Hidden files stay in
+          the Files tab.
+        </>
+      }
     >
       <GrowingTextarea
         value={draft}

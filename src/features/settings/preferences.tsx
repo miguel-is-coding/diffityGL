@@ -1,7 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import { Spinner } from '../../components/icons/spinner';
-import { buttonGhost, buttonGroup, buttonGroupDivider, buttonGroupItem, buttonOutline, buttonPrimary, segmentInactive } from '../../components/ui/button-styles';
+import {
+  buttonGhost,
+  buttonGroup,
+  buttonGroupDivider,
+  buttonGroupItem,
+  buttonOutline,
+  buttonPrimary,
+  segmentInactive,
+} from '../../components/ui/button-styles';
 import { MinusIcon, PlusIcon } from '../../components/ui/icon';
 
 export function PreferencesPane(props: { children: ReactNode }) {
@@ -123,7 +131,12 @@ export function SegmentedControl<T extends string>(props: {
   );
 }
 
-export function Switch(props: { checked: boolean; label: string; disabled?: boolean; onChange: (checked: boolean) => void }) {
+export function Switch(props: {
+  checked: boolean;
+  label: string;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
   const { checked, label, disabled, onChange } = props;
 
   return (
@@ -139,7 +152,12 @@ export function Switch(props: { checked: boolean; label: string; disabled?: bool
         checked ? 'bg-accent' : 'bg-bg-tertiary ring-1 ring-inset ring-border',
       )}
     >
-      <span className={cn('absolute top-[3px] left-[3px] size-3 rounded-full transition-transform', checked ? 'translate-x-3 bg-white' : 'bg-text-muted')} />
+      <span
+        className={cn(
+          'absolute top-[3px] left-[3px] size-3 rounded-full transition-transform',
+          checked ? 'translate-x-3 bg-white' : 'bg-text-muted',
+        )}
+      />
     </button>
   );
 }
@@ -159,7 +177,11 @@ export function Stepper(props: {
   return (
     <>
       {value !== defaultValue && (
-        <button type="button" onClick={() => onChange(defaultValue)} className="cursor-pointer text-xs text-text-muted hover:text-text">
+        <button
+          type="button"
+          onClick={() => onChange(defaultValue)}
+          className="cursor-pointer text-xs text-text-muted hover:text-text"
+        >
           Reset
         </button>
       )}
@@ -173,7 +195,10 @@ export function Stepper(props: {
         >
           <MinusIcon size="xs" />
         </button>
-        <span aria-live="polite" className={cn(buttonGroupDivider, 'flex w-14 items-center justify-center text-xs tabular-nums text-text')}>
+        <span
+          aria-live="polite"
+          className={cn(buttonGroupDivider, 'flex w-14 items-center justify-center text-xs tabular-nums text-text')}
+        >
           {format(value)}
         </span>
         <button
@@ -217,7 +242,11 @@ export function InlineConfirm(props: {
   );
 }
 
-export function StatusBadge(props: { tone: 'success' | 'warning' | 'danger' | 'neutral'; children: ReactNode; className?: string }) {
+export function StatusBadge(props: {
+  tone: 'success' | 'warning' | 'danger' | 'neutral';
+  children: ReactNode;
+  className?: string;
+}) {
   const { tone, children, className } = props;
 
   return (

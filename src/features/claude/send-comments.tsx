@@ -23,7 +23,12 @@ import { chord } from '../../lib/shortcuts';
 import { ReadableProjects } from '../groups/readable-projects';
 
 export function useAgentProblem(meta: AgentMeta, enabled: boolean): string | null {
-  const { data: agents } = useQuery({ queryKey: ['agents'], queryFn: () => tauri.listAgents(), enabled, staleTime: 30_000 });
+  const { data: agents } = useQuery({
+    queryKey: ['agents'],
+    queryFn: () => tauri.listAgents(),
+    enabled,
+    staleTime: 30_000,
+  });
   if (!enabled || !agents) {
     return null;
   }
@@ -50,7 +55,12 @@ export function unaddressedThreads(threads: CommentThread[]): CommentThread[] {
 /** Agents' own open review comments nobody has replied to yet. */
 export function claudeReviewThreads(threads: CommentThread[]): CommentThread[] {
   return threads.filter((thread) => {
-    if (thread.status !== 'open' || thread.pending || thread.githubThreadId || thread.filePath === GENERAL_THREAD_FILE_PATH) {
+    if (
+      thread.status !== 'open' ||
+      thread.pending ||
+      thread.githubThreadId ||
+      thread.filePath === GENERAL_THREAD_FILE_PATH
+    ) {
       return false;
     }
     return thread.comments.length > 0 && thread.comments.every((comment) => comment.author.type === 'agent');
@@ -89,9 +99,15 @@ export function useSendCandidates(threads: CommentThread[], includeGitHub: boole
   const local = unaddressedThreads(threads).filter((thread) => !busy.has(thread.id) && !thread.githubThreadId);
   const remote = includeGitHub ? reviewerThreads(threads).filter((thread) => !busy.has(thread.id)) : [];
   const fromClaude = claudeReviewThreads(threads).filter((thread) => !busy.has(thread.id));
-  const pendingCount = prMode ? 0 : pendingReview?.pendingCount ?? 0;
+  const pendingCount = prMode ? 0 : (pendingReview?.pendingCount ?? 0);
 
-  return { local, remote, fromClaude, pendingCount, count: local.length + remote.length + fromClaude.length + pendingCount };
+  return {
+    local,
+    remote,
+    fromClaude,
+    pendingCount,
+    count: local.length + remote.length + fromClaude.length + pendingCount,
+  };
 }
 
 function threadPlace(thread: CommentThread): string {
@@ -109,7 +125,11 @@ function ThreadLink(props: { thread: CommentThread; diffRef: string | null; labe
   const title = thread.filePath === GENERAL_THREAD_FILE_PATH ? undefined : thread.filePath;
 
   if (!diffRef) {
-    return <span title={title} className="truncate font-mono">{label}</span>;
+    return (
+      <span title={title} className="truncate font-mono">
+        {label}
+      </span>
+    );
   }
   return (
     <button
@@ -126,7 +146,13 @@ function ThreadLink(props: { thread: CommentThread; diffRef: string | null; labe
   );
 }
 
-function ThreadRow(props: { thread: CommentThread; diffRef: string | null; checked: boolean; onToggle: () => void; showAuthor?: boolean }) {
+function ThreadRow(props: {
+  thread: CommentThread;
+  diffRef: string | null;
+  checked: boolean;
+  onToggle: () => void;
+  showAuthor?: boolean;
+}) {
   const { thread, diffRef, checked, onToggle, showAuthor } = props;
   const last = thread.comments[thread.comments.length - 1];
 
@@ -138,7 +164,10 @@ function ThreadRow(props: { thread: CommentThread; diffRef: string | null; check
           <ThreadLink thread={thread} diffRef={diffRef} label={threadPlace(thread)} />
           {showAuthor && last && <span className="shrink-0">· {last.author.name}</span>}
         </div>
-        <InlineMarkdown text={last?.body ?? ''} className="mt-0.5 text-[13px] leading-5 text-text line-clamp-2 break-words" />
+        <InlineMarkdown
+          text={last?.body ?? ''}
+          className="mt-0.5 text-[13px] leading-5 text-text line-clamp-2 break-words"
+        />
       </div>
     </label>
   );
@@ -187,13 +216,16 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
   const [postReplies, setPostReplies] = useState(false);
   const own = [...local, ...remote];
   const remoteSelected = remote.filter((thread) => !excluded.has(thread.id));
-  const pickedClaude = claudePicked ?? new Set(own.length + pendingCount === 0 ? fromClaude.map((thread) => thread.id) : []);
+  const pickedClaude =
+    claudePicked ?? new Set(own.length + pendingCount === 0 ? fromClaude.map((thread) => thread.id) : []);
   const selectedClaude = fromClaude.filter((thread) => pickedClaude.has(thread.id));
   const selected = [...own.filter((thread) => !excluded.has(thread.id)), ...selectedClaude];
   const sendCount = selected.length + pendingCount;
   const claudeProblem = useAgentProblem(agent, true);
 
-  const readableText = [note, ...selected.flatMap((thread) => thread.comments.map((comment) => comment.body))].join('\n');
+  const readableText = [note, ...selected.flatMap((thread) => thread.comments.map((comment) => comment.body))].join(
+    '\n',
+  );
 
   const send = async () => {
     if (sendCount === 0 || submit.isPending) {
@@ -210,10 +242,20 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
     enqueueClaude(
       {
         kind: 'resolve',
-        threadIds: [...new Set([...selected.map((thread) => thread.id), ...(pendingCount > 0 ? pendingReview?.threadIds ?? [] : [])])],
+        threadIds: [
+          ...new Set([
+            ...selected.map((thread) => thread.id),
+            ...(pendingCount > 0 ? (pendingReview?.threadIds ?? []) : []),
+          ]),
+        ],
         note: note.trim() || undefined,
       },
-      { repoPath: getRepoPath(), sessionId, pick, postRepliesToGitHub: postReplies ? remoteSelected.map((thread) => thread.id) : undefined },
+      {
+        repoPath: getRepoPath(),
+        sessionId,
+        pick,
+        postRepliesToGitHub: postReplies ? remoteSelected.map((thread) => thread.id) : undefined,
+      },
     );
     clearDraft(noteKey);
     if (queued) {
@@ -266,15 +308,25 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
       }}
     >
       <div className="px-4 pt-3.5 pb-2">
-        <h3 className="text-[13px] font-medium leading-5 text-text">{sendCount > 0 ? `Send ${plural(sendCount, 'comment')} to ${agent.short}` : `Send comments to ${agent.short}`}</h3>
-        <p className="mt-0.5 text-xs leading-4 text-text-muted">{agent.short} answers questions, makes the changes asked for, and replies on each one you tick.</p>
+        <h3 className="text-[13px] font-medium leading-5 text-text">
+          {sendCount > 0 ? `Send ${plural(sendCount, 'comment')} to ${agent.short}` : `Send comments to ${agent.short}`}
+        </h3>
+        <p className="mt-0.5 text-xs leading-4 text-text-muted">
+          {agent.short} answers questions, makes the changes asked for, and replies on each one you tick.
+        </p>
       </div>
       <div className="max-h-[320px] overflow-y-auto px-2 pb-2">
         {local.length > 0 && (
           <section>
             {(fromClaude.length > 0 || remote.length > 0) && <SectionHeader label="Your comments" />}
             {local.map((thread) => (
-              <ThreadRow key={thread.id} thread={thread} diffRef={diffRef} checked={!excluded.has(thread.id)} onToggle={() => toggle(thread.id)} />
+              <ThreadRow
+                key={thread.id}
+                thread={thread}
+                diffRef={diffRef}
+                checked={!excluded.has(thread.id)}
+                onToggle={() => toggle(thread.id)}
+              />
             ))}
           </section>
         )}
@@ -283,14 +335,24 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
             <SectionHeader
               icon={<SparkleIcon size="xs" className="text-claude" />}
               label="Agent comments"
-              action={(
-                <button type="button" onClick={toggleAllClaude} className="font-normal text-text-secondary hover:text-text cursor-pointer">
+              action={
+                <button
+                  type="button"
+                  onClick={toggleAllClaude}
+                  className="font-normal text-text-secondary hover:text-text cursor-pointer"
+                >
                   {allClaudePicked ? 'Select none' : 'Select all'}
                 </button>
-              )}
+              }
             />
             {fromClaude.map((thread) => (
-              <ThreadRow key={thread.id} thread={thread} diffRef={diffRef} checked={pickedClaude.has(thread.id)} onToggle={() => toggleClaude(thread.id)} />
+              <ThreadRow
+                key={thread.id}
+                thread={thread}
+                diffRef={diffRef}
+                checked={pickedClaude.has(thread.id)}
+                onToggle={() => toggleClaude(thread.id)}
+              />
             ))}
           </section>
         )}
@@ -298,15 +360,32 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
           <section className={cn((local.length > 0 || fromClaude.length > 0) && 'mt-2')}>
             <SectionHeader icon={<GitHubIcon size={11} />} label="Reviewer comments from GitHub" />
             {remote.map((thread) => (
-              <ThreadRow key={thread.id} thread={thread} diffRef={diffRef} checked={!excluded.has(thread.id)} onToggle={() => toggle(thread.id)} showAuthor />
+              <ThreadRow
+                key={thread.id}
+                thread={thread}
+                diffRef={diffRef}
+                checked={!excluded.has(thread.id)}
+                onToggle={() => toggle(thread.id)}
+                showAuthor
+              />
             ))}
             <label className="flex items-center gap-3 px-2 py-2 text-xs text-text-secondary cursor-pointer">
-              <input type="checkbox" checked={postReplies} onChange={() => setPostReplies(!postReplies)} className="shrink-0 accent-claude" disabled={remoteSelected.length === 0} />
+              <input
+                type="checkbox"
+                checked={postReplies}
+                onChange={() => setPostReplies(!postReplies)}
+                className="shrink-0 accent-claude"
+                disabled={remoteSelected.length === 0}
+              />
               Post {agent.short}’s replies to these GitHub threads
             </label>
           </section>
         )}
-        {pendingCount > 0 && <div className="px-2 py-2 text-xs text-text-secondary">+ {plural(pendingCount, 'draft comment')} (submitted first)</div>}
+        {pendingCount > 0 && (
+          <div className="px-2 py-2 text-xs text-text-secondary">
+            + {plural(pendingCount, 'draft comment')} (submitted first)
+          </div>
+        )}
       </div>
       <div className="px-4 pt-3 pb-4 border-t border-border">
         <MentionTextarea
@@ -320,10 +399,14 @@ export function SendCommentsPanel(props: SendCommentsPanelProps) {
         <div className="mt-2">
           <ReadableProjects repoPath={getRepoPath()} text={readableText} agentName={agent.short} edits />
         </div>
-        {claudeProblem && <div className="mt-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted">{claudeProblem}</div>}
+        {claudeProblem && (
+          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted">{claudeProblem}</div>
+        )}
         <div className="mt-3 flex items-center gap-2">
           <ModelPicker value={pick} onChange={setPicked} className="-ml-1.5 mr-auto h-7 px-2.5 text-[13px]" />
-          <button type="button" onClick={onClose} className={buttonGhost}>Cancel</button>
+          <button type="button" onClick={onClose} className={buttonGhost}>
+            Cancel
+          </button>
           <button
             type="submit"
             disabled={sendCount === 0 || submit.isPending}

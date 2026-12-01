@@ -109,7 +109,9 @@ function ImagePanel(props: { side: BinaryFileSide; alt: string; label?: string }
             src={side.url}
             alt={alt}
             className="max-w-full max-h-[480px] object-contain"
-            onLoad={(event) => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+            onLoad={(event) =>
+              setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })
+            }
           />
         ) : (
           <span className="text-xs text-text-muted italic">Too large to preview</span>

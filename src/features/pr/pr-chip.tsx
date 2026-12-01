@@ -6,7 +6,15 @@ import { useRepoNav } from '../../hooks/use-repo';
 import { buttonGroup, buttonGroupDivider } from '../../components/ui/button-styles';
 import { ChevronDownIcon, XIcon } from '../../components/ui/icon';
 import { PrStateIcon, headLabel } from './pr-meta';
-import { checksLabel, checksTone, openPrDetails, stateLabel, useLastSynced, usePrBack, useReviewRole } from './pr-session';
+import {
+  checksLabel,
+  checksTone,
+  openPrDetails,
+  stateLabel,
+  useLastSynced,
+  usePrBack,
+  useReviewRole,
+} from './pr-session';
 
 const HOVER_DELAY = 450;
 
@@ -26,16 +34,24 @@ function HoverCard(props: { pr: PullRequest; anchor: HTMLElement }) {
       <div className="text-[13px] leading-5 font-medium text-text line-clamp-2">{pr.title}</div>
       <div className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">
         <PrStateIcon pr={pr} className="h-3 w-3" />
-        <span>{stateLabel(pr)} · #{pr.number}</span>
+        <span>
+          {stateLabel(pr)} · #{pr.number}
+        </span>
         {role && <span className="min-w-0 truncate text-text-muted">· {role}</span>}
       </div>
-      <div className="mt-1 truncate font-mono text-[11px] text-text-secondary">{pr.baseRef} ← {headLabel(pr)}</div>
+      <div className="mt-1 truncate font-mono text-[11px] text-text-secondary">
+        {pr.baseRef} ← {headLabel(pr)}
+      </div>
       <div className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
         <span className={cn('size-1.5 shrink-0 rounded-full', checks ? checksTone(pr.checks) : 'bg-text-muted')} />
         <span>{checks ?? 'No checks reported'}</span>
       </div>
-      <div className="mt-0.5 text-xs text-text-muted">{syncFailed ? 'Comment sync failed' : syncedWhen ? `Comments synced ${syncedWhen}` : 'Comments not synced yet'}</div>
-      <div className="mt-2 pt-1.5 border-t border-overlay-border text-[11px] text-text-muted">Click for details, description and actions</div>
+      <div className="mt-0.5 text-xs text-text-muted">
+        {syncFailed ? 'Comment sync failed' : syncedWhen ? `Comments synced ${syncedWhen}` : 'Comments not synced yet'}
+      </div>
+      <div className="mt-2 pt-1.5 border-t border-overlay-border text-[11px] text-text-muted">
+        Click for details, description and actions
+      </div>
     </div>,
     document.body,
   );
@@ -89,13 +105,18 @@ export function PrRefChip(props: PrRefChipProps) {
         aria-label={`Pull request #${pr.number} details`}
       >
         <PrStateIcon pr={pr} className="w-3.5 h-3.5" />
-        <span className="truncate font-medium">PR #{pr.number} · {pr.title}</span>
+        <span className="truncate font-medium">
+          PR #{pr.number} · {pr.title}
+        </span>
         {checks && <span aria-label={checks} className={cn('shrink-0 size-1.5 rounded-full', checksTone(pr.checks))} />}
       </button>
       <span className={buttonGroupDivider} />
       <button
         onClick={onTogglePicker}
-        className={cn('flex items-center justify-center w-6 shrink-0 text-text-secondary hover:text-text hover:bg-control-hover transition-colors cursor-pointer', pickerOpen && 'bg-control-hover text-text')}
+        className={cn(
+          'flex items-center justify-center w-6 shrink-0 text-text-secondary hover:text-text hover:bg-control-hover transition-colors cursor-pointer',
+          pickerOpen && 'bg-control-hover text-text',
+        )}
         title="Choose what to review"
         aria-label="Choose what to review"
         aria-haspopup="dialog"

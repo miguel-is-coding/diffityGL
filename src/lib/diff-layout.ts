@@ -28,7 +28,10 @@ function write(key: string, value: ViewMode) {
   }
 }
 
-export const useDiffLayout = create<DiffLayoutState>(() => ({ diff: read(DIFF_KEY, 'split'), guide: read(GUIDE_KEY, 'unified') }));
+export const useDiffLayout = create<DiffLayoutState>(() => ({
+  diff: read(DIFF_KEY, 'split'),
+  guide: read(GUIDE_KEY, 'unified'),
+}));
 
 export function setDiffViewMode(mode: ViewMode) {
   write(DIFF_KEY, mode);

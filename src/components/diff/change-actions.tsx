@@ -1,6 +1,12 @@
 import type { DiffHunk } from '@/lib/diff-parser';
 import { cn } from '../../lib/cn';
-import { changeActionLabel, changeActionsFor, changeActionTitle, type ChangeAction, type WorkingView } from '../../lib/change-actions';
+import {
+  changeActionLabel,
+  changeActionsFor,
+  changeActionTitle,
+  type ChangeAction,
+  type WorkingView,
+} from '../../lib/change-actions';
 import { MinusIcon, PlusIcon, UndoIcon } from '../ui/icon';
 
 export interface ChangeActionsConfig {

@@ -35,8 +35,18 @@ describe('groupInbox', () => {
   it('lists each PR once, in the first group it matches', () => {
     const direct = pr('o/a', 1);
     const team = pr('o/b', 2);
-    const items = groupInbox({ reviewDirect: [direct], reviewRequested: [direct, team], assigned: [team, pr('o/c', 3)], authored: [pr('me/x', 4)] });
-    expect(items.map((item) => [item.group, item.pr.number])).toEqual([['review', 1], ['team', 2], ['assigned', 3], ['mine', 4]]);
+    const items = groupInbox({
+      reviewDirect: [direct],
+      reviewRequested: [direct, team],
+      assigned: [team, pr('o/c', 3)],
+      authored: [pr('me/x', 4)],
+    });
+    expect(items.map((item) => [item.group, item.pr.number])).toEqual([
+      ['review', 1],
+      ['team', 2],
+      ['assigned', 3],
+      ['mine', 4],
+    ]);
     expect(inboxCounts(items)).toEqual({ all: 4, review: 1, team: 1, assigned: 1, mine: 1 });
   });
 });

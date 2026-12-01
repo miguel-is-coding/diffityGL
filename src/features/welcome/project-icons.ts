@@ -122,7 +122,12 @@ function solidBox(image: HTMLImageElement): Box | null {
   let hits = 0;
   let total = 0;
   for (let offset = from; offset < to; offset++) {
-    const edges = [solid(left + offset, top + 1), solid(left + offset, bottom - 1), solid(left + 1, top + offset), solid(right - 1, top + offset)];
+    const edges = [
+      solid(left + offset, top + 1),
+      solid(left + offset, bottom - 1),
+      solid(left + 1, top + offset),
+      solid(right - 1, top + offset),
+    ];
     hits += edges.filter(Boolean).length;
     total += edges.length;
   }

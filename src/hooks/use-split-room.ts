@@ -28,14 +28,17 @@ export function useSplitRoom(): { ref: (node: HTMLElement | null) => void; fits:
   const charWidthRef = useRef(0);
   const observerRef = useRef<ResizeObserver | null>(null);
 
-  const evaluate = useCallback((width: number) => {
-    if (width <= 0) {
-      return;
-    }
-    const next = splitFits(fitsRef.current, splitCharsPerSide(width, codeSize, charWidthRef.current));
-    fitsRef.current = next;
-    setFits(next);
-  }, [codeSize]);
+  const evaluate = useCallback(
+    (width: number) => {
+      if (width <= 0) {
+        return;
+      }
+      const next = splitFits(fitsRef.current, splitCharsPerSide(width, codeSize, charWidthRef.current));
+      fitsRef.current = next;
+      setFits(next);
+    },
+    [codeSize],
+  );
 
   useEffect(() => {
     charWidthRef.current = measureCharWidth(codeSize);
@@ -44,23 +47,26 @@ export function useSplitRoom(): { ref: (node: HTMLElement | null) => void; fits:
     }
   }, [codeSize, codeFont, evaluate]);
 
-  const ref = useCallback((node: HTMLElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-    nodeRef.current = node;
-    if (!node) {
-      return;
-    }
-    if (charWidthRef.current === 0) {
-      charWidthRef.current = measureCharWidth(codeSize);
-    }
-    evaluate(node.clientWidth);
-    const observer = new ResizeObserver((entries) => {
-      evaluate(entries[0]?.contentRect.width ?? node.clientWidth);
-    });
-    observer.observe(node);
-    observerRef.current = observer;
-  }, [codeSize, evaluate]);
+  const ref = useCallback(
+    (node: HTMLElement | null) => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+      nodeRef.current = node;
+      if (!node) {
+        return;
+      }
+      if (charWidthRef.current === 0) {
+        charWidthRef.current = measureCharWidth(codeSize);
+      }
+      evaluate(node.clientWidth);
+      const observer = new ResizeObserver((entries) => {
+        evaluate(entries[0]?.contentRect.width ?? node.clientWidth);
+      });
+      observer.observe(node);
+      observerRef.current = observer;
+    },
+    [codeSize, evaluate],
+  );
 
   useEffect(() => () => observerRef.current?.disconnect(), []);
 

@@ -24,11 +24,30 @@ import { setDiffViewMode, useDiffLayout } from '../../lib/diff-layout';
 import type { ViewMode } from '../../lib/diff-utils';
 
 const PALETTES = {
-  light: { bg: '#ffffff', panel: '#f6f8fa', line: '#d0d7de', text: '#8b949e', add: '#abf2bc', del: '#ffc1bf', accent: '#0969da' },
-  dark: { bg: '#171717', panel: '#1f1f1f', line: '#2e2e2e', text: '#525252', add: 'rgba(34,197,94,0.4)', del: 'rgba(239,68,68,0.4)', accent: '#60a5fa' },
+  light: {
+    bg: '#ffffff',
+    panel: '#f6f8fa',
+    line: '#d0d7de',
+    text: '#8b949e',
+    add: '#abf2bc',
+    del: '#ffc1bf',
+    accent: '#0969da',
+  },
+  dark: {
+    bg: '#171717',
+    panel: '#1f1f1f',
+    line: '#2e2e2e',
+    text: '#525252',
+    add: 'rgba(34,197,94,0.4)',
+    del: 'rgba(239,68,68,0.4)',
+    accent: '#60a5fa',
+  },
 };
 
-const DIFF_COLOURS: Record<DiffPalette, Record<'light' | 'dark', { add: string; addText: string; del: string; delText: string }>> = {
+const DIFF_COLOURS: Record<
+  DiffPalette,
+  Record<'light' | 'dark', { add: string; addText: string; del: string; delText: string }>
+> = {
   default: {
     light: { add: '#d9f6e1', addText: '#1a7f37', del: '#fcdfdd', delText: '#cf222e' },
     dark: { add: '#1c3a27', addText: '#4ade80', del: '#3d1f21', delText: '#f87171' },
@@ -53,19 +72,26 @@ const THEMES: { value: ThemePreference; label: string; hint: string }[] = [
 function MiniWindow(props: { theme: 'light' | 'dark' }) {
   const { theme } = props;
   const diffPalette = useDiffPalette((state) => state.palette);
-  const palette = diffPalette === 'default'
-    ? PALETTES[theme]
-    : { ...PALETTES[theme], add: DIFF_COLOURS.colorblind[theme].add, del: DIFF_COLOURS.colorblind[theme].del };
+  const palette =
+    diffPalette === 'default'
+      ? PALETTES[theme]
+      : { ...PALETTES[theme], add: DIFF_COLOURS.colorblind[theme].add, del: DIFF_COLOURS.colorblind[theme].del };
 
   return (
     <div className="flex h-full w-full flex-col" style={{ background: palette.bg }}>
-      <div className="flex h-3.5 items-center gap-[3px] px-1.5" style={{ background: palette.panel, borderBottom: `1px solid ${palette.line}` }}>
+      <div
+        className="flex h-3.5 items-center gap-[3px] px-1.5"
+        style={{ background: palette.panel, borderBottom: `1px solid ${palette.line}` }}
+      >
         <span className="size-[5px] rounded-full bg-[#ff5f57]" />
         <span className="size-[5px] rounded-full bg-[#febc2e]" />
         <span className="size-[5px] rounded-full bg-[#28c840]" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="w-7 space-y-1 p-1.5" style={{ background: palette.panel, borderRight: `1px solid ${palette.line}` }}>
+        <div
+          className="w-7 space-y-1 p-1.5"
+          style={{ background: palette.panel, borderRight: `1px solid ${palette.line}` }}
+        >
           <div className="h-1 rounded-full" style={{ background: palette.line }} />
           <div className="h-1 w-3/4 rounded-full" style={{ background: palette.line }} />
           <div className="h-1 rounded-full" style={{ background: palette.line }} />
@@ -183,7 +209,10 @@ function DiffLayoutRow() {
   const mode = useDiffLayout((state) => state.diff);
 
   return (
-    <PreferencesRow label="Diff layout" hint="How diffs open. Switch any time with Unified | Split above the diff (U, S).">
+    <PreferencesRow
+      label="Diff layout"
+      hint="How diffs open. Switch any time with Unified | Split above the diff (U, S)."
+    >
       <SegmentedControl<ViewMode>
         ariaLabel="Diff layout"
         value={mode}
@@ -209,7 +238,12 @@ function withCurrent(names: string[], current: string | null) {
   return [current, ...names];
 }
 
-function SelectField(props: { value: string; ariaLabel: string; onChange: (value: string) => void; children: ReactNode }) {
+function SelectField(props: {
+  value: string;
+  ariaLabel: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
   const { value, ariaLabel, onChange, children } = props;
 
   return (
@@ -222,12 +256,22 @@ function SelectField(props: { value: string; ariaLabel: string; onChange: (value
       >
         {children}
       </select>
-      <ChevronDownIcon size="xs" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-muted" />
+      <ChevronDownIcon
+        size="xs"
+        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-muted"
+      />
     </div>
   );
 }
 
-function FontRow(props: { label: string; hint: string; defaultLabel: string; value: string | null; fonts: string[]; onChange: (font: string | null) => void }) {
+function FontRow(props: {
+  label: string;
+  hint: string;
+  defaultLabel: string;
+  value: string | null;
+  fonts: string[];
+  onChange: (font: string | null) => void;
+}) {
   const { label, hint, defaultLabel, value, fonts, onChange } = props;
 
   return (
@@ -292,7 +336,10 @@ function WrapLinesRow() {
   const wrapLines = useTypography((state) => state.wrapLines);
 
   return (
-    <PreferencesRow label="Long lines" hint="Off keeps each line on one row; scroll a file sideways with the trackpad, Shift-scroll or the bar under it.">
+    <PreferencesRow
+      label="Long lines"
+      hint="Off keeps each line on one row; scroll a file sideways with the trackpad, Shift-scroll or the bar under it."
+    >
       <SegmentedControl<'wrap' | 'scroll'>
         ariaLabel="Long lines"
         value={wrapLines ? 'wrap' : 'scroll'}
@@ -310,10 +357,18 @@ export function GeneralPane() {
   return (
     <PreferencesPane>
       <PreferencesGroup label="Appearance">
-        <PreferencesRow stacked label="Theme" hint={`System switches with your ${isMac ? 'macOS' : 'desktop'} appearance.`}>
+        <PreferencesRow
+          stacked
+          label="Theme"
+          hint={`System switches with your ${isMac ? 'macOS' : 'desktop'} appearance.`}
+        >
           <ThemePicker />
         </PreferencesRow>
-        <PreferencesRow stacked label="Diff colours" hint="Colours for added and removed lines, stats and status letters.">
+        <PreferencesRow
+          stacked
+          label="Diff colours"
+          hint="Colours for added and removed lines, stats and status letters."
+        >
           <DiffColoursPicker />
         </PreferencesRow>
       </PreferencesGroup>

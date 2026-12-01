@@ -25,7 +25,10 @@ function getHighlighter(): Promise<Highlighter> {
 function loadLang(instance: Highlighter, lang: BundledLanguage): Promise<boolean> {
   let loaded = langs.get(lang);
   if (!loaded) {
-    loaded = instance.loadLanguage(lang).then(() => true, () => false);
+    loaded = instance.loadLanguage(lang).then(
+      () => true,
+      () => false,
+    );
     langs.set(lang, loaded);
   }
   return loaded;

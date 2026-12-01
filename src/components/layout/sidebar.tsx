@@ -77,59 +77,85 @@ export function Sidebar(props: SidebarProps) {
   return (
     <SidebarFrame view="diff" disabledViews={files.length === 0 && !pending ? NO_GUIDE : undefined}>
       <>
-      <SidebarSearch
-        view="diff"
-        filter={search}
-        onFilterChange={setSearch}
-        commentedToggle={{ active: commentedFilesOnly, count: commentedFileCount, onToggle: () => setCommentedFilesOnly((prev) => !prev) }}
-        diffFiles={files}
-        onOpenResult={onOpenSearchResult}
-        menu={(close) => (
-          <>
-            <MenuLabel>Show files as</MenuLabel>
-            <MenuItem icon={<TreeIcon size="sm" />} label="Tree" checked={!flat} onSelect={() => { setFlat(false); close(); }} />
-            <MenuItem icon={<ListIcon size="sm" />} label="List" checked={flat} onSelect={() => { setFlat(true); close(); }} />
-            <MenuSeparator />
-            <MenuItem
-              icon={<ExpandAllIcon size="sm" />}
-              label="Expand all folders"
-              disabled={flat || allExpanded}
-              onSelect={() => { fileTreeRef.current?.expandAll(); close(); }}
-            />
-            <MenuItem
-              icon={<CollapseAllIcon size="sm" />}
-              label="Collapse all folders"
-              disabled={flat}
-              onSelect={() => { fileTreeRef.current?.collapseAll(); close(); }}
-            />
-          </>
-        )}
-      >
-      {files.length === 0 ? (
-        <div className="px-4 pt-6 text-center text-xs text-text-muted">{pending ? '' : 'Nothing changed here'}</div>
-      ) : (
-      <>
-      <SidebarSummary>
-        <span className="truncate">{countLabel}</span>
-        {stats && <DiffStats additions={stats.totalAdditions} deletions={stats.totalDeletions} />}
-      </SidebarSummary>
-      <FileTree
-        ref={fileTreeRef}
-        files={files}
-        search={search}
-        activeFile={activeFile}
-        reviewedFiles={reviewedFiles}
-        changedSinceViewed={changedSinceViewed}
-        commentCountsByFile={commentCountsByFile}
-        commentedFilesOnly={commentedFilesOnly}
-        flat={flat}
-        stateKey={stateKey}
-        onFileClick={handleTreeFileClick}
-        onExpandedStateChange={setAllExpanded}
-      />
-      </>
-      )}
-      </SidebarSearch>
+        <SidebarSearch
+          view="diff"
+          filter={search}
+          onFilterChange={setSearch}
+          commentedToggle={{
+            active: commentedFilesOnly,
+            count: commentedFileCount,
+            onToggle: () => setCommentedFilesOnly((prev) => !prev),
+          }}
+          diffFiles={files}
+          onOpenResult={onOpenSearchResult}
+          menu={(close) => (
+            <>
+              <MenuLabel>Show files as</MenuLabel>
+              <MenuItem
+                icon={<TreeIcon size="sm" />}
+                label="Tree"
+                checked={!flat}
+                onSelect={() => {
+                  setFlat(false);
+                  close();
+                }}
+              />
+              <MenuItem
+                icon={<ListIcon size="sm" />}
+                label="List"
+                checked={flat}
+                onSelect={() => {
+                  setFlat(true);
+                  close();
+                }}
+              />
+              <MenuSeparator />
+              <MenuItem
+                icon={<ExpandAllIcon size="sm" />}
+                label="Expand all folders"
+                disabled={flat || allExpanded}
+                onSelect={() => {
+                  fileTreeRef.current?.expandAll();
+                  close();
+                }}
+              />
+              <MenuItem
+                icon={<CollapseAllIcon size="sm" />}
+                label="Collapse all folders"
+                disabled={flat}
+                onSelect={() => {
+                  fileTreeRef.current?.collapseAll();
+                  close();
+                }}
+              />
+            </>
+          )}
+        >
+          {files.length === 0 ? (
+            <div className="px-4 pt-6 text-center text-xs text-text-muted">{pending ? '' : 'Nothing changed here'}</div>
+          ) : (
+            <>
+              <SidebarSummary>
+                <span className="truncate">{countLabel}</span>
+                {stats && <DiffStats additions={stats.totalAdditions} deletions={stats.totalDeletions} />}
+              </SidebarSummary>
+              <FileTree
+                ref={fileTreeRef}
+                files={files}
+                search={search}
+                activeFile={activeFile}
+                reviewedFiles={reviewedFiles}
+                changedSinceViewed={changedSinceViewed}
+                commentCountsByFile={commentCountsByFile}
+                commentedFilesOnly={commentedFilesOnly}
+                flat={flat}
+                stateKey={stateKey}
+                onFileClick={handleTreeFileClick}
+                onExpandedStateChange={setAllExpanded}
+              />
+            </>
+          )}
+        </SidebarSearch>
       </>
     </SidebarFrame>
   );

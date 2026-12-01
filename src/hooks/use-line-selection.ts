@@ -1,6 +1,13 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { CommentSide, LineSelection } from '../components/comments/types';
-import { extendLineDrag, finishLineDrag, isLineInDrag, lineDragRange, startLineDrag, type LineDrag } from '../lib/line-drag';
+import {
+  extendLineDrag,
+  finishLineDrag,
+  isLineInDrag,
+  lineDragRange,
+  startLineDrag,
+  type LineDrag,
+} from '../lib/line-drag';
 
 interface UseLineSelectionOptions {
   filePath: string;
@@ -56,18 +63,24 @@ export function useLineSelection(options: UseLineSelectionOptions): UseLineSelec
     setSelectionState(next);
   }, []);
 
-  const handleLineMouseDown = useCallback((line: number, side: CommentSide) => {
-    isDragging.current = true;
-    anchorX.current = 0;
-    updateDrag(startLineDrag(optionsRef.current.filePath, line, side));
-  }, [updateDrag]);
+  const handleLineMouseDown = useCallback(
+    (line: number, side: CommentSide) => {
+      isDragging.current = true;
+      anchorX.current = 0;
+      updateDrag(startLineDrag(optionsRef.current.filePath, line, side));
+    },
+    [updateDrag],
+  );
 
-  const handleLineMouseEnter = useCallback((line: number, side: CommentSide) => {
-    if (!isDragging.current) {
-      return;
-    }
-    updateDrag(extendLineDrag(dragRef.current, line, side));
-  }, [updateDrag]);
+  const handleLineMouseEnter = useCallback(
+    (line: number, side: CommentSide) => {
+      if (!isDragging.current) {
+        return;
+      }
+      updateDrag(extendLineDrag(dragRef.current, line, side));
+    },
+    [updateDrag],
+  );
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -111,9 +124,12 @@ export function useLineSelection(options: UseLineSelectionOptions): UseLineSelec
     };
   }, [updateDrag]);
 
-  const isLineInSelection = useCallback((line: number, side: CommentSide) => {
-    return isLineInDrag(selectionState, filePath, line, side);
-  }, [selectionState, filePath]);
+  const isLineInSelection = useCallback(
+    (line: number, side: CommentSide) => {
+      return isLineInDrag(selectionState, filePath, line, side);
+    },
+    [selectionState, filePath],
+  );
 
   const getSelectionRange = useCallback(() => {
     if (!selectionState || selectionState.filePath !== filePath) {

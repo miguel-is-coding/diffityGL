@@ -24,12 +24,21 @@ interface ChatMessage {
 export async function sendChatMessage(message: ChatMessage) {
   const { repoPath, ref, text, chips, pick, queue, editing } = message;
   const editsSent = editing?.kind === 'running';
-  const replaced = editsSent ? useClaude.getState().runs.find((run) => run.id === editing.id && run.state === 'running') ?? null : null;
+  const replaced = editsSent
+    ? (useClaude.getState().runs.find((run) => run.id === editing.id && run.state === 'running') ?? null)
+    : null;
   const steered = !editsSent && !queue ? steerTarget(repoPath, ref) : null;
   const stopping = replaced ?? steered;
   const sentAs: SentAs | undefined = editsSent ? 'edit' : steered ? 'steer' : undefined;
-  const [session, earlier] = await Promise.all([tauri.getSession(repoPath, ref).catch(() => null), earlierRuns(repoPath, ref)]);
-  enqueueClaude({ kind: 'chat' }, { repoPath, sessionId: session?.id ?? null, ref, pick, text, chips, sentAs, earlier, conversation: true }, !!stopping);
+  const [session, earlier] = await Promise.all([
+    tauri.getSession(repoPath, ref).catch(() => null),
+    earlierRuns(repoPath, ref),
+  ]);
+  enqueueClaude(
+    { kind: 'chat' },
+    { repoPath, sessionId: session?.id ?? null, ref, pick, text, chips, sentAs, earlier, conversation: true },
+    !!stopping,
+  );
   if (stopping) {
     await interruptRun(stopping.id);
   }
@@ -64,8 +73,12 @@ async function earlierRuns(repoPath: string, ref: string): Promise<EarlierRun[]>
   return summaries.filter((run): run is EarlierRun => run !== null);
 }
 
-export function messageToEdit(repoPath: string, ref: string): Omit<Editing, 'draft' | 'draftChips'> & { text: string; chips: ContextChip[] } | null {
-  const mine = (run: ClaudeRun) => run.context.repoPath === repoPath && !!run.context.conversation && sameView(run.ref, ref);
+export function messageToEdit(
+  repoPath: string,
+  ref: string,
+): (Omit<Editing, 'draft' | 'draftChips'> & { text: string; chips: ContextChip[] }) | null {
+  const mine = (run: ClaudeRun) =>
+    run.context.repoPath === repoPath && !!run.context.conversation && sameView(run.ref, ref);
   const runs = useClaude.getState().runs;
   const running = runs.find((run) => run.state === 'running' && mine(run));
   if (running) {

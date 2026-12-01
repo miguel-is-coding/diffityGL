@@ -53,7 +53,9 @@ const NOREPLY_EMAIL = /^(?:(\d+)\+)?([^@]+)@users\.noreply\.github\.com$/i;
 function githubAvatarUrl(email: string, hasGitHubRemote: boolean): string | null {
   const noreply = NOREPLY_EMAIL.exec(email);
   if (noreply) {
-    return noreply[1] ? `https://avatars.githubusercontent.com/u/${noreply[1]}?s=40` : `https://github.com/${noreply[2]}.png?size=40`;
+    return noreply[1]
+      ? `https://avatars.githubusercontent.com/u/${noreply[1]}?s=40`
+      : `https://github.com/${noreply[2]}.png?size=40`;
   }
   if (!hasGitHubRemote || !email.includes('@')) {
     return null;
@@ -113,14 +115,22 @@ function CommitRow(props: { commit: Commit; onOpen: () => void; onCompareFrom: (
   const [contextAt, setContextAt] = useState<{ x: number; y: number } | null>(null);
   const renderItems = (close: () => void) => (
     <>
-      <MenuItem icon={<GitCommitIcon size="sm" />} label="View commit" onSelect={() => {
-        close();
-        onOpen();
-      }} />
-      <MenuItem icon={<GitCompareIcon size="sm" />} label="View changes since this commit" onSelect={() => {
-        close();
-        onCompareFrom();
-      }} />
+      <MenuItem
+        icon={<GitCommitIcon size="sm" />}
+        label="View commit"
+        onSelect={() => {
+          close();
+          onOpen();
+        }}
+      />
+      <MenuItem
+        icon={<GitCompareIcon size="sm" />}
+        label="View changes since this commit"
+        onSelect={() => {
+          close();
+          onCompareFrom();
+        }}
+      />
     </>
   );
 
@@ -191,7 +201,8 @@ export function commitListOptions(term: string) {
     queryKey: ['commits', 'list', term],
     queryFn: ({ pageParam }) => fetchCommits(pageParam, PAGE_SIZE, term || undefined),
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.hasMore ? pages.reduce((sum, page) => sum + page.commits.length, 0) : undefined),
+    getNextPageParam: (last, pages) =>
+      last.hasMore ? pages.reduce((sum, page) => sum + page.commits.length, 0) : undefined,
   });
 }
 
@@ -237,11 +248,14 @@ export function CommitList(props: CommitListProps) {
     if (!node || !hasNextPage || capped) {
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting) && !isFetchingNextPage) {
-        void fetchNextPage();
-      }
-    }, { rootMargin: '200px' });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !isFetchingNextPage) {
+          void fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, capped]);
@@ -268,14 +282,21 @@ export function CommitList(props: CommitListProps) {
       return (
         <div className="px-3 py-4 text-[13px] text-deleted flex items-center gap-3">
           Could not load commits.
-          <button onClick={() => void query.refetch()} className="text-text underline decoration-text-muted/50 underline-offset-2 cursor-pointer">
+          <button
+            onClick={() => void query.refetch()}
+            className="text-text underline decoration-text-muted/50 underline-offset-2 cursor-pointer"
+          >
             Try again
           </button>
         </div>
       );
     }
     if (commits.length === 0) {
-      return <p className="text-[13px] text-text-secondary px-3 py-6">{term ? `No commits match “${term}”` : 'No commits yet'}</p>;
+      return (
+        <p className="text-[13px] text-text-secondary px-3 py-6">
+          {term ? `No commits match “${term}”` : 'No commits yet'}
+        </p>
+      );
     }
     return groups.map((group) => (
       <section key={group.label}>
@@ -301,14 +322,20 @@ export function CommitList(props: CommitListProps) {
       <div ref={sentinel} />
       {more && (
         <div className="px-3 py-2.5 border-t border-border/60">
-          <button onClick={() => setExpanded(true)} className="text-[13px] text-text-secondary hover:text-text cursor-pointer">
+          <button
+            onClick={() => setExpanded(true)}
+            className="text-[13px] text-text-secondary hover:text-text cursor-pointer"
+          >
             Show more history
           </button>
         </div>
       )}
       {!capped && hasNextPage && !isFetchingNextPage && (
         <div className="px-3 py-3">
-          <button onClick={() => void fetchNextPage()} className="text-[13px] text-text-secondary hover:text-text cursor-pointer">
+          <button
+            onClick={() => void fetchNextPage()}
+            className="text-[13px] text-text-secondary hover:text-text cursor-pointer"
+          >
             Load more commits
           </button>
         </div>

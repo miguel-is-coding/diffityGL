@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useRepoNav } from '../../hooks/use-repo';
-import { useBranches, useGitHubPr, useGitHubSignIn, useHasGitHubRemote, useWorktrees } from '../../hooks/use-repo-state';
+import {
+  useBranches,
+  useGitHubPr,
+  useGitHubSignIn,
+  useHasGitHubRemote,
+  useWorktrees,
+} from '../../hooks/use-repo-state';
 import { openRepoAt, shortPath } from '../welcome/recent-repos';
 import { cn } from '../../lib/cn';
 import { openSettingsAt } from '../../lib/ui-store';
@@ -45,9 +51,17 @@ function Row(props: RowProps) {
         }
       }}
       title={tooltip}
-      className={cn('flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-left cursor-pointer', active && 'bg-hover')}
+      className={cn(
+        'flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-left cursor-pointer',
+        active && 'bg-hover',
+      )}
     >
-      <span className={cn('flex items-center justify-center w-3.5 shrink-0', selected ? 'text-text' : 'text-text-secondary')}>
+      <span
+        className={cn(
+          'flex items-center justify-center w-3.5 shrink-0',
+          selected ? 'text-text' : 'text-text-secondary',
+        )}
+      >
         {selected ? <CheckIcon className="w-3.5 h-3.5" /> : icon}
       </span>
       <span className={cn('min-w-0 flex-1 truncate text-[13px] text-text', selected && 'font-medium')}>{title}</span>
@@ -85,7 +99,10 @@ function BranchSwitcherPanel(props: { current: string | null; onDone: () => void
     const localNames = new Set(all.filter((branch) => !branch.isRemote).map((branch) => branch.name));
     return {
       local: all.filter((branch) => !branch.isRemote && matchesText(branch.name, needle)),
-      remote: all.filter((branch) => branch.isRemote && !localNames.has(localNameFor(branch.name, true)) && matchesText(branch.name, needle)),
+      remote: all.filter(
+        (branch) =>
+          branch.isRemote && !localNames.has(localNameFor(branch.name, true)) && matchesText(branch.name, needle),
+      ),
     };
   }, [branches, needle]);
 
@@ -173,7 +190,13 @@ function BranchSwitcherPanel(props: { current: string | null; onDone: () => void
         }}
         placeholder={prsEnabled ? 'Branch, #PR or PR URL' : 'Switch branch'}
       />
-      <div ref={listRef} role="listbox" aria-label="Branches and pull requests" className="flex-1 min-h-0 overflow-y-auto p-1" onMouseLeave={() => setActive(-1)}>
+      <div
+        ref={listRef}
+        role="listbox"
+        aria-label="Branches and pull requests"
+        className="flex-1 min-h-0 overflow-y-auto p-1"
+        onMouseLeave={() => setActive(-1)}
+      >
         {prInput && prsEnabled && (
           <Row
             {...rowProps()}
@@ -190,7 +213,9 @@ function BranchSwitcherPanel(props: { current: string | null; onDone: () => void
             Loading branches…
           </div>
         )}
-        {!isLoading && local.length === 0 && <div className="h-8 px-2.5 flex items-center text-xs text-text-secondary">No matching branches</div>}
+        {!isLoading && local.length === 0 && (
+          <div className="h-8 px-2.5 flex items-center text-xs text-text-secondary">No matching branches</div>
+        )}
         {local.map((branch) => {
           const worktree = elsewhere.get(branch.name);
           return (
@@ -262,9 +287,13 @@ function BranchSwitcherPanel(props: { current: string | null; onDone: () => void
             Loading pull requests…
           </div>
         )}
-        {prsEnabled && prs.isError && <div className="h-8 px-2.5 flex items-center text-xs text-deleted">Could not load pull requests</div>}
+        {prsEnabled && prs.isError && (
+          <div className="h-8 px-2.5 flex items-center text-xs text-deleted">Could not load pull requests</div>
+        )}
         {prsEnabled && prs.data && pullRequests.length === 0 && (
-          <div className="h-8 px-2.5 flex items-center text-xs text-text-secondary">{needle ? 'No matching pull requests' : 'No open pull requests'}</div>
+          <div className="h-8 px-2.5 flex items-center text-xs text-text-secondary">
+            {needle ? 'No matching pull requests' : 'No open pull requests'}
+          </div>
         )}
         {pullRequests.map((pr) => (
           <Row
@@ -303,7 +332,9 @@ export function BranchSwitcher(props: { branch: string | null; className?: strin
       >
         {busy ? <Spinner className="w-3 h-3 shrink-0" /> : <GitBranchIcon className="w-3 h-3 shrink-0" />}
         <span className="truncate max-w-[220px] font-mono">{branch ?? 'detached'}</span>
-        <span className="text-text-muted shrink-0 flex"><ChevronUpDownIcon /></span>
+        <span className="text-text-muted shrink-0 flex">
+          <ChevronUpDownIcon />
+        </span>
       </button>
       <Popover open={open} onClose={close} anchorRef={ref} width={320} className="p-0 overflow-hidden flex flex-col">
         <BranchSwitcherPanel current={branch} onDone={close} />

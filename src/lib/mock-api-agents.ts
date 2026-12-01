@@ -33,9 +33,27 @@ export interface AgentMockDeps {
 }
 
 const efforts = (levels: [string, string][]) => levels.map(([value, name]) => ({ value, name }));
-const CLAUDE_EFFORTS = efforts([['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['max', 'Max']]);
-const PI_EFFORTS = efforts([['off', 'Off'], ['minimal', 'Minimal'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]);
-const PI_XHIGH = efforts([['off', 'Off'], ['minimal', 'Minimal'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Extra high']]);
+const CLAUDE_EFFORTS = efforts([
+  ['low', 'Low'],
+  ['medium', 'Medium'],
+  ['high', 'High'],
+  ['max', 'Max'],
+]);
+const PI_EFFORTS = efforts([
+  ['off', 'Off'],
+  ['minimal', 'Minimal'],
+  ['low', 'Low'],
+  ['medium', 'Medium'],
+  ['high', 'High'],
+]);
+const PI_XHIGH = efforts([
+  ['off', 'Off'],
+  ['minimal', 'Minimal'],
+  ['low', 'Low'],
+  ['medium', 'Medium'],
+  ['high', 'High'],
+  ['xhigh', 'Extra high'],
+]);
 
 /** Model lists as the agents report them. Pi's models carry their provider (`provider/Name`), as `pi.rs` sends them. */
 const MODEL_CATALOGS: Record<string, ModelCatalog> = {
@@ -77,7 +95,8 @@ function fixtureGuide(sessionId: string, ref: string, fingerprint: string): Guid
     summary:
       'The server now keeps the files it serves in an **in-memory cache**, so repeat requests skip the disk. Errors are split into *not found* and *internal error*, and a small health report is added for monitoring.',
     before: 'Every request read the file from disk, and any failure answered `404`.',
-    after: 'Repeat requests are answered from memory (up to 500 files), and only a missing file answers `404`; other failures answer `500`.',
+    after:
+      'Repeat requests are answered from memory (up to 500 files), and only a missing file answers `404`; other failures answer `500`.',
     diagram:
       'flowchart LR\n  req["Request"] --> handle["handle()"]\n  handle --> cached{"getCached()"}:::added\n  cached -- hit --> respond["Respond"]\n  cached -- miss --> disk["readFile()"]\n  disk --> store["setCached()"]:::added\n  store --> respond\n  handle -. error .-> status["404 or 500"]:::changed\n  handle -.-> notfound["404 on every error"]:::removed\n  %% ref node:handle [[src/server.ts#L42]]\n  %% ref node:cached [[src/server.ts#L45]]\n  %% ref node:store [[src/cache.ts#L8]]\n  %% ref edge:cached->disk [[src/server.ts#L47]]',
     flow: [
@@ -99,18 +118,41 @@ function fixtureGuide(sessionId: string, ref: string, fingerprint: string): Guid
         attention: 'high',
         files: ['src/cache.ts', 'src/server.ts'],
         notes: [
-          { path: 'src/cache.ts', line: 9, side: 'new', text: '`Map` keeps insertion order, so the first key is the oldest one *added*, not the least recently read.', critical: false },
-          { path: 'src/server.ts', line: 45, side: 'new', text: 'Nothing clears this entry when the file changes on disk, so edits are not served until the server restarts.', critical: true },
-          { path: 'src/server.ts', side: 'new', text: 'The cache is on by default (`cache: true` in `DEFAULT_OPTIONS`).', critical: false },
+          {
+            path: 'src/cache.ts',
+            line: 9,
+            side: 'new',
+            text: '`Map` keeps insertion order, so the first key is the oldest one *added*, not the least recently read.',
+            critical: false,
+          },
+          {
+            path: 'src/server.ts',
+            line: 45,
+            side: 'new',
+            text: 'Nothing clears this entry when the file changes on disk, so edits are not served until the server restarts.',
+            critical: true,
+          },
+          {
+            path: 'src/server.ts',
+            side: 'new',
+            text: 'The cache is on by default (`cache: true` in `DEFAULT_OPTIONS`).',
+            critical: false,
+          },
         ],
         impact: [
-          { site: 'startServer()', path: 'src/index.ts', line: 14, text: 'Passes `maxAge`, which is gone; it is now ignored without an error.' },
+          {
+            site: 'startServer()',
+            path: 'src/index.ts',
+            line: 14,
+            text: 'Passes `maxAge`, which is gone; it is now ignored without an error.',
+          },
         ],
       },
       {
         title: 'Report server health',
         phase: 'Server',
-        summary: 'A new `healthReport()` reads heap use and uptime, and `handleHealth()` answers `200` or `503` with the report as JSON. Nothing calls it yet.',
+        summary:
+          'A new `healthReport()` reads heap use and uptime, and `handleHealth()` answers `200` or `503` with the report as JSON. Nothing calls it yet.',
         focus: ['The 512 MB limit is hard-coded'],
         attention: 'normal',
         files: ['src/health.ts'],
@@ -119,16 +161,26 @@ function fixtureGuide(sessionId: string, ref: string, fingerprint: string): Guid
       {
         title: 'Format sizes and plurals',
         phase: 'Utilities',
-        summary: '`formatBytes()` now rounds exact kilobytes up a unit and prints whole bytes, and `pluralize()` returns the count with the word.',
+        summary:
+          '`formatBytes()` now rounds exact kilobytes up a unit and prints whole bytes, and `pluralize()` returns the count with the word.',
         focus: [],
         attention: 'normal',
         files: ['src/utils/format.ts'],
-        notes: [{ path: 'src/utils/format.ts', line: 26, side: 'new', text: '`pluralize()` now returns the count too, so callers that print the count themselves will show it twice.', critical: false }],
+        notes: [
+          {
+            path: 'src/utils/format.ts',
+            line: 26,
+            side: 'new',
+            text: '`pluralize()` now returns the count too, so callers that print the count themselves will show it twice.',
+            critical: false,
+          },
+        ],
       },
       {
         title: 'Docs, config and assets',
         phase: 'Utilities',
-        summary: 'The README documents `--no-cache` and the cache flow, the old `config.json` is removed and a logo is added.',
+        summary:
+          'The README documents `--no-cache` and the cache flow, the old `config.json` is removed and a logo is added.',
         focus: [],
         attention: 'low',
         files: ['README.md', 'config.json', 'docs/logo.svg'],
@@ -240,21 +292,51 @@ function inboxPr(repo: string, number: number, title: string, extra: Partial<Inb
 }
 
 const INBOX_DIRECT = [
-  inboxPr('demo/tiny-serve', 42, 'Add in-memory cache to the static file server', { reviewThreadCount: 2, commentCount: 1, checkCount: 8 }),
-  inboxPr('acme/payments-api', 1893, 'Retry webhook delivery with exponential backoff', { author: 'jdoe', checks: 'FAILURE', commentCount: 4 }),
-  inboxPr('acme/web', 772, 'Drop Node 18 from the CI matrix', { author: 'tlee', reviewDecision: 'CHANGES_REQUESTED', commentCount: 8 }),
+  inboxPr('demo/tiny-serve', 42, 'Add in-memory cache to the static file server', {
+    reviewThreadCount: 2,
+    commentCount: 1,
+    checkCount: 8,
+  }),
+  inboxPr('acme/payments-api', 1893, 'Retry webhook delivery with exponential backoff', {
+    author: 'jdoe',
+    checks: 'FAILURE',
+    commentCount: 4,
+  }),
+  inboxPr('acme/web', 772, 'Drop Node 18 from the CI matrix', {
+    author: 'tlee',
+    reviewDecision: 'CHANGES_REQUESTED',
+    commentCount: 8,
+  }),
 ];
 const INBOX: PrInbox = {
   reviewDirect: INBOX_DIRECT,
   reviewRequested: [
     ...INBOX_DIRECT,
-    inboxPr('acme/payments-api', 1889, 'Rename BillingAccount to Account across services', { author: 'nadia', checkCount: 31, commentCount: 5 }),
+    inboxPr('acme/payments-api', 1889, 'Rename BillingAccount to Account across services', {
+      author: 'nadia',
+      checkCount: 31,
+      commentCount: 5,
+    }),
     inboxPr('acme/gateway', 340, 'Add rate limit headers to public endpoints', { author: 'okafor', checks: 'PENDING' }),
   ],
-  assigned: [inboxPr('demo/diffity', 209, 'Docs: explain the .diffityignore file', { author: 'utvara', reviewDecision: 'APPROVED', commentCount: 2 })],
+  assigned: [
+    inboxPr('demo/diffity', 209, 'Docs: explain the .diffityignore file', {
+      author: 'utvara',
+      reviewDecision: 'APPROVED',
+      commentCount: 2,
+    }),
+  ],
   authored: [
-    inboxPr('demo/tiny-serve', 41, 'Fix formatBytes rounding for values under 1 KB', { author: 'demo-user', reviewDecision: 'APPROVED' }),
-    inboxPr('demo/diffity', 217, 'PR inbox in the open dialog', { author: 'demo-user', isDraft: true, reviewDecision: null, checks: 'PENDING' }),
+    inboxPr('demo/tiny-serve', 41, 'Fix formatBytes rounding for values under 1 KB', {
+      author: 'demo-user',
+      reviewDecision: 'APPROVED',
+    }),
+    inboxPr('demo/diffity', 217, 'PR inbox in the open dialog', {
+      author: 'demo-user',
+      isDraft: true,
+      reviewDecision: null,
+      checks: 'PENDING',
+    }),
   ],
 };
 
@@ -318,7 +400,11 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
       }
     };
 
-    for (const chunk of ['Let me look at the diff first, ', 'then check the cache logic ', 'and how errors are handled.']) {
+    for (const chunk of [
+      'Let me look at the diff first, ',
+      'then check the cache logic ',
+      'and how errors are handled.',
+    ]) {
       emit({ type: 'thought', delta: chunk });
       await wait(150);
     }
@@ -333,16 +419,50 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     emit({ type: 'toolCall', id: 't0', title: 'ToolSearch', kind: 'other', status: 'in_progress', locations: [] });
     await wait(200);
     emit({ type: 'toolCallUpdate', id: 't0', status: 'completed' });
-    emit({ type: 'toolCall', id: 't1', title: 'mcp__diffity_app__get_diff', kind: 'other', status: 'in_progress', locations: [] });
+    emit({
+      type: 'toolCall',
+      id: 't1',
+      title: 'mcp__diffity_app__get_diff',
+      kind: 'other',
+      status: 'in_progress',
+      locations: [],
+    });
     await wait(500);
     emit({ type: 'toolCallUpdate', id: 't1', status: 'completed' });
     emit({ type: 'toolCall', id: 't1b', title: 'Terminal', kind: 'execute', status: 'in_progress', locations: [] });
-    emit({ type: 'toolCallUpdate', id: 't1b', status: 'in_progress', title: `cd ${abs('')} && git log --oneline -5 && cat package.json 2>/dev/null | head -40` });
+    emit({
+      type: 'toolCallUpdate',
+      id: 't1b',
+      status: 'in_progress',
+      title: `cd ${abs('')} && git log --oneline -5 && cat package.json 2>/dev/null | head -40`,
+    });
     await wait(400);
     emit({ type: 'toolCallUpdate', id: 't1b', status: 'completed' });
-    emit({ type: 'toolCall', id: 't1d', title: 'grep -rn "openActivity\\b\\|toggleActivity\\|selected:" src --include=*.ts | grep -v "^src/features/claude/activity-panel.tsx"; grep -n "byRepo" src/features/claude/run-activity.ts | head -20', kind: 'execute', status: 'completed', locations: [] });
-    emit({ type: 'toolCall', id: 't1e', title: 'sed -n 205,240p src/features/claude/run-activity.ts', kind: 'execute', status: 'completed', locations: [] });
-    emit({ type: 'toolCall', id: 't1c', title: 'Read /private/tmp/claude-501/tool-results/mcp-diffity-get_diff-1792159442041.txt (1 - 500)', kind: 'read', status: 'completed', locations: [] });
+    emit({
+      type: 'toolCall',
+      id: 't1d',
+      title:
+        'grep -rn "openActivity\\b\\|toggleActivity\\|selected:" src --include=*.ts | grep -v "^src/features/claude/activity-panel.tsx"; grep -n "byRepo" src/features/claude/run-activity.ts | head -20',
+      kind: 'execute',
+      status: 'completed',
+      locations: [],
+    });
+    emit({
+      type: 'toolCall',
+      id: 't1e',
+      title: 'sed -n 205,240p src/features/claude/run-activity.ts',
+      kind: 'execute',
+      status: 'completed',
+      locations: [],
+    });
+    emit({
+      type: 'toolCall',
+      id: 't1c',
+      title: 'Read /private/tmp/claude-501/tool-results/mcp-diffity-get_diff-1792159442041.txt (1 - 500)',
+      kind: 'read',
+      status: 'completed',
+      locations: [],
+    });
     emit({
       type: 'toolCall',
       id: 't2',
@@ -353,7 +473,14 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     });
     await wait(600);
     emit({ type: 'toolCallUpdate', id: 't2', status: 'completed' });
-    emit({ type: 'toolCall', id: 't3', title: 'grep "setCached"', kind: 'search', status: 'in_progress', locations: [] });
+    emit({
+      type: 'toolCall',
+      id: 't3',
+      title: 'grep "setCached"',
+      kind: 'search',
+      status: 'in_progress',
+      locations: [],
+    });
     await wait(400);
     emit({ type: 'toolCallUpdate', id: 't3', status: 'failed', title: 'grep "setCached" (no matches in tests)' });
     emit({
@@ -432,7 +559,14 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
       });
       for (const thread of targets) {
         const id = `r-${thread.id}`;
-        emit({ type: 'toolCall', id, title: `reply ${thread.id.slice(0, 8)}`, kind: 'other', status: 'in_progress', locations: [] });
+        emit({
+          type: 'toolCall',
+          id,
+          title: `reply ${thread.id.slice(0, 8)}`,
+          kind: 'other',
+          status: 'in_progress',
+          locations: [],
+        });
         await wait(300);
         thread.comments.push({
           id: deps.newId(),
@@ -501,7 +635,14 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     const mode = chat?.mode ?? 'ask';
     const abs = (path: string) => `${deps.repoPath}/${path}`;
     const stop = () => cancelled.has(chatId);
-    const tool = async (id: string, title: string, kind: string, locations: string[] = [], status = 'completed', ms = 260) => {
+    const tool = async (
+      id: string,
+      title: string,
+      kind: string,
+      locations: string[] = [],
+      status = 'completed',
+      ms = 260,
+    ) => {
       emit({ type: 'toolCall', id, title, kind, status: 'in_progress', locations });
       await wait(ms);
       emit({ type: 'toolCallUpdate', id, status });
@@ -521,11 +662,32 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     if (action.kind === 'review') {
       const session = chat ? chat.sessionId : deps.sessionFor(deps.repoPath, 'work').id;
       const comments: Omit<NewThread, 'sessionId'>[] = [
-        { filePath: 'src/cache.ts', side: 'new', startLine: 9, endLine: 14, body: 'Eviction removes the oldest *inserted* key, so this is FIFO rather than LRU. Re-insert on read to keep hot files.', severity: 'suggestion' },
-        { filePath: 'src/server.ts', side: 'new', startLine: 45, endLine: 45, body: 'Cached bodies outlive edits on disk. Key the cache on `mtime` or drop the entry when the file changes.', severity: 'must-fix' },
+        {
+          filePath: 'src/cache.ts',
+          side: 'new',
+          startLine: 9,
+          endLine: 14,
+          body: 'Eviction removes the oldest *inserted* key, so this is FIFO rather than LRU. Re-insert on read to keep hot files.',
+          severity: 'suggestion',
+        },
+        {
+          filePath: 'src/server.ts',
+          side: 'new',
+          startLine: 45,
+          endLine: 45,
+          body: 'Cached bodies outlive edits on disk. Key the cache on `mtime` or drop the entry when the file changes.',
+          severity: 'must-fix',
+        },
       ];
       for (const [index, comment] of comments.entries()) {
-        emit({ type: 'toolCall', id: `pc${index}`, title: 'mcp__diffity_app__add_comment', kind: 'other', status: 'in_progress', locations: [] });
+        emit({
+          type: 'toolCall',
+          id: `pc${index}`,
+          title: 'mcp__diffity_app__add_comment',
+          kind: 'other',
+          status: 'in_progress',
+          locations: [],
+        });
         await wait(320);
         deps.touch(deps.insertThread({ ...comment, sessionId: session, authorType: 'agent', authorName: 'Pi' }));
         emit({ type: 'toolCallUpdate', id: `pc${index}`, status: 'completed' });
@@ -533,7 +695,14 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     }
     if (mode === 'edit' || mode === 'resolve') {
       const requestId = deps.newId();
-      emit({ type: 'toolCall', id: 'pe', title: `Edit ${abs('src/utils/format.ts')}`, kind: 'edit', status: 'in_progress', locations: [abs('src/utils/format.ts')] });
+      emit({
+        type: 'toolCall',
+        id: 'pe',
+        title: `Edit ${abs('src/utils/format.ts')}`,
+        kind: 'edit',
+        status: 'in_progress',
+        locations: [abs('src/utils/format.ts')],
+      });
       emit({
         type: 'permissionRequest',
         requestId,
@@ -569,9 +738,30 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
   return {
     agent_models: (args) => MODEL_CATALOGS[String(args.agentId)] ?? null,
     list_agents: () => [
-      { id: 'claude', name: 'Claude Code', installed: true, binaryPath: '/usr/local/bin/claude', authenticated: true, note: null },
-      { id: 'codex', name: 'Codex', installed: false, binaryPath: null, authenticated: null, note: '`codex` not found on PATH' },
-      { id: 'opencode', name: 'OpenCode', installed: false, binaryPath: null, authenticated: null, note: '`opencode` not found on PATH' },
+      {
+        id: 'claude',
+        name: 'Claude Code',
+        installed: true,
+        binaryPath: '/usr/local/bin/claude',
+        authenticated: true,
+        note: null,
+      },
+      {
+        id: 'codex',
+        name: 'Codex',
+        installed: false,
+        binaryPath: null,
+        authenticated: null,
+        note: '`codex` not found on PATH',
+      },
+      {
+        id: 'opencode',
+        name: 'OpenCode',
+        installed: false,
+        binaryPath: null,
+        authenticated: null,
+        note: '`opencode` not found on PATH',
+      },
       { id: 'pi', name: 'Pi', installed: true, binaryPath: '/opt/homebrew/bin/pi', authenticated: true, note: null },
     ],
     list_chats: (args) =>
@@ -580,7 +770,14 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
         .filter((chat) => !args.ref || chat.sessionId === deps.sessionFor(String(args.repoPath), String(args.ref)).id)
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
     start_chat: (args) => {
-      const input = args.input as { repoPath: string; agentId: string; mode: Chat['mode']; sessionId: string; title?: string; kind?: Chat['kind'] };
+      const input = args.input as {
+        repoPath: string;
+        agentId: string;
+        mode: Chat['mode'];
+        sessionId: string;
+        title?: string;
+        kind?: Chat['kind'];
+      };
       const chat = {
         id: `chat-${deps.newId()}`,
         repoPath: input.repoPath,
@@ -611,11 +808,19 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
         id: deps.newId(),
         chatId,
         role: 'user',
-        content: { text, context: (args.context as ContextChip[]) ?? [], sentAs: (args.sentAs as SentAs | null) ?? undefined },
+        content: {
+          text,
+          context: (args.context as ContextChip[]) ?? [],
+          sentAs: (args.sentAs as SentAs | null) ?? undefined,
+        },
         createdAt: deps.now(),
       });
       if (text.toLowerCase().includes('fail')) {
-        emit({ type: 'error', code: 'agent_auth_required', message: 'Authentication required: run `claude` in a terminal to log in.' });
+        emit({
+          type: 'error',
+          code: 'agent_auth_required',
+          message: 'Authentication required: run `claude` in a terminal to log in.',
+        });
         record(chatId, { id: deps.newId(), chatId, role: 'agent', content: events, createdAt: deps.now() });
         return null;
       }
@@ -664,7 +869,13 @@ export function createAgentMockHandlers(deps: AgentMockDeps): Record<string, (ar
     },
     github_device_start: () => {
       devicePolls = 0;
-      return { userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', deviceCode: 'dev-1', interval: 1, expiresIn: 900 };
+      return {
+        userCode: 'ABCD-1234',
+        verificationUri: 'https://github.com/login/device',
+        deviceCode: 'dev-1',
+        interval: 1,
+        expiresIn: 900,
+      };
     },
     github_device_poll: () => {
       devicePolls++;

@@ -44,7 +44,10 @@ onRunEnd((end) => {
     endedAt: Date.now(),
   };
   useFinishedRuns.setState((state) => ({
-    items: [item, ...state.items.filter((other) => other.repoPath !== repoPath || other.ref !== run.ref || other.ref === null)].slice(0, KEEP),
+    items: [
+      item,
+      ...state.items.filter((other) => other.repoPath !== repoPath || other.ref !== run.ref || other.ref === null),
+    ].slice(0, KEEP),
   }));
 });
 

@@ -20,11 +20,20 @@ function useWindowState() {
     const unlisteners = [
       current.onFocusChanged((event) => setFocused(event.payload)),
       current.onResized(() => {
-        current.isMaximized().then(setMaximized).catch(() => undefined);
+        current
+          .isMaximized()
+          .then(setMaximized)
+          .catch(() => undefined);
       }),
     ];
-    current.isFocused().then(setFocused).catch(() => undefined);
-    current.isMaximized().then(setMaximized).catch(() => undefined);
+    current
+      .isFocused()
+      .then(setFocused)
+      .catch(() => undefined);
+    current
+      .isMaximized()
+      .then(setMaximized)
+      .catch(() => undefined);
     return () => {
       for (const unlisten of unlisteners) {
         void unlisten.then((fn) => fn());
@@ -55,13 +64,28 @@ function WindowButtons() {
   const current = getCurrentWindow();
 
   return (
-    <div className={cn('window-buttons fixed top-0 left-0 z-[200] flex items-center gap-2 h-11 pl-4 pr-1', !focused && 'window-buttons-blurred')}>
-      <button type="button" aria-label="Close" className="window-button window-button-close" onClick={() => void current.close()}>
+    <div
+      className={cn(
+        'window-buttons fixed top-0 left-0 z-[200] flex items-center gap-2 h-11 pl-4 pr-1',
+        !focused && 'window-buttons-blurred',
+      )}
+    >
+      <button
+        type="button"
+        aria-label="Close"
+        className="window-button window-button-close"
+        onClick={() => void current.close()}
+      >
         <svg viewBox="0 0 12 12" aria-hidden>
           <path d="M3.75 3.75l4.5 4.5M8.25 3.75l-4.5 4.5" />
         </svg>
       </button>
-      <button type="button" aria-label="Minimise" className="window-button window-button-minimize" onClick={() => void current.minimize()}>
+      <button
+        type="button"
+        aria-label="Minimise"
+        className="window-button window-button-minimize"
+        onClick={() => void current.minimize()}
+      >
         <svg viewBox="0 0 12 12" aria-hidden>
           <path d="M3.25 6h5.5" />
         </svg>
@@ -73,7 +97,11 @@ function WindowButtons() {
         onClick={() => void current.toggleMaximize()}
       >
         <svg viewBox="0 0 12 12" aria-hidden>
-          {maximized ? <path className="fill" d="M6.4 2.9v2.7h2.7zM5.6 9.1V6.4H2.9z" /> : <path className="fill" d="M3.4 8.6V4.9l3.7 3.7zM8.6 3.4v3.7L4.9 3.4z" />}
+          {maximized ? (
+            <path className="fill" d="M6.4 2.9v2.7h2.7zM5.6 9.1V6.4H2.9z" />
+          ) : (
+            <path className="fill" d="M3.4 8.6V4.9l3.7 3.7zM8.6 3.4v3.7L4.9 3.4z" />
+          )}
         </svg>
       </button>
     </div>

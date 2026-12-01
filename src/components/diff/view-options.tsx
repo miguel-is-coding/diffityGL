@@ -3,7 +3,19 @@ import { cn } from '../../lib/cn';
 import type { ViewMode } from '../../lib/diff-utils';
 import { SegmentedToggle } from '../ui/segmented-toggle';
 import { buttonIconOutline } from '../ui/button-styles';
-import { CollapseAllIcon, CopyIcon, EllipsisIcon, EyeIcon, EyeOffIcon, ExpandAllIcon, SplitViewIcon, TrashIcon, UnifiedViewIcon, WrapIcon, XIcon } from '../ui/icon';
+import {
+  CollapseAllIcon,
+  CopyIcon,
+  EllipsisIcon,
+  EyeIcon,
+  EyeOffIcon,
+  ExpandAllIcon,
+  SplitViewIcon,
+  TrashIcon,
+  UnifiedViewIcon,
+  WrapIcon,
+  XIcon,
+} from '../ui/icon';
 import { MenuItem, MenuSeparator, Popover, useMenu } from '../ui/popover';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 import { toast } from 'sonner';
@@ -35,7 +47,11 @@ export function hiddenFilesLabel(count: number) {
   return `${count} file${count === 1 ? '' : 's'} hidden by .diffityignore`;
 }
 
-function IgnoredFilesChip(props: { hiddenCount: number; showing: boolean; onShowingChange: (showing: boolean) => void }) {
+function IgnoredFilesChip(props: {
+  hiddenCount: number;
+  showing: boolean;
+  onShowingChange: (showing: boolean) => void;
+}) {
   const { hiddenCount, showing, onShowingChange } = props;
 
   if (showing) {
@@ -69,7 +85,19 @@ function IgnoredFilesChip(props: { hiddenCount: number; showing: boolean; onShow
 }
 
 export function DiffBar(props: DiffBarProps) {
-  const { viewMode, splitUnavailable = false, onViewModeChange, hideWhitespace, onHideWhitespaceChange, ignored, onExpandAll, onCollapseAll, commentNav, leading, comments } = props;
+  const {
+    viewMode,
+    splitUnavailable = false,
+    onViewModeChange,
+    hideWhitespace,
+    onHideWhitespaceChange,
+    ignored,
+    onExpandAll,
+    onCollapseAll,
+    commentNav,
+    leading,
+    comments,
+  } = props;
   const menu = useMenu();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const wrapLines = useTypography((state) => state.wrapLines);
@@ -104,7 +132,9 @@ export function DiffBar(props: DiffBarProps) {
           {
             value: 'split',
             label: 'Split',
-            title: splitUnavailable ? `${SPLIT_NO_ROOM}. ${SPLIT_NO_ROOM_HINT}` : 'Split: before and after side by side (S)',
+            title: splitUnavailable
+              ? `${SPLIT_NO_ROOM}. ${SPLIT_NO_ROOM_HINT}`
+              : 'Split: before and after side by side (S)',
             icon: <SplitViewIcon size="sm" />,
             dimmed: splitUnavailable,
           },
@@ -120,23 +150,46 @@ export function DiffBar(props: DiffBarProps) {
         <EllipsisIcon size="md" />
       </button>
       <Popover open={menu.open} onClose={menu.close} anchorRef={menu.anchorRef} align="end" width={260}>
-        <MenuItem icon={<EyeOffIcon size="sm" />} label="Hide whitespace changes" checked={hideWhitespace} onSelect={run(() => onHideWhitespaceChange(!hideWhitespace))} />
-        <MenuItem icon={<WrapIcon size="sm" />} label="Wrap long lines" checked={wrapLines} onSelect={run(() => setWrapLines(!wrapLines))} />
+        <MenuItem
+          icon={<EyeOffIcon size="sm" />}
+          label="Hide whitespace changes"
+          checked={hideWhitespace}
+          onSelect={run(() => onHideWhitespaceChange(!hideWhitespace))}
+        />
+        <MenuItem
+          icon={<WrapIcon size="sm" />}
+          label="Wrap long lines"
+          checked={wrapLines}
+          onSelect={run(() => setWrapLines(!wrapLines))}
+        />
         <MenuSeparator />
         <MenuItem icon={<ExpandAllIcon size="sm" />} label="Expand all files" onSelect={run(onExpandAll)} />
-        <MenuItem icon={<CollapseAllIcon size="sm" />} label="Collapse all files" hint="⇧X" onSelect={run(onCollapseAll)} />
+        <MenuItem
+          icon={<CollapseAllIcon size="sm" />}
+          label="Collapse all files"
+          hint="⇧X"
+          onSelect={run(onCollapseAll)}
+        />
         {comments && comments.count > 0 && (
           <>
             <MenuSeparator />
-            <MenuItem icon={<CopyIcon size="sm" />} label="Copy comments as Markdown" onSelect={run(() => {
-              const text = comments.formatForCopy();
-              if (!text) {
-                toast.info('No open comments to copy');
-                return;
-              }
-              void navigator.clipboard.writeText(text).then(() => toast.success('Copied open comments'));
-            })} />
-            <MenuItem icon={<TrashIcon size="sm" />} label="Delete all comments…" onSelect={run(() => setConfirmDelete(true))} />
+            <MenuItem
+              icon={<CopyIcon size="sm" />}
+              label="Copy comments as Markdown"
+              onSelect={run(() => {
+                const text = comments.formatForCopy();
+                if (!text) {
+                  toast.info('No open comments to copy');
+                  return;
+                }
+                void navigator.clipboard.writeText(text).then(() => toast.success('Copied open comments'));
+              })}
+            />
+            <MenuItem
+              icon={<TrashIcon size="sm" />}
+              label="Delete all comments…"
+              onSelect={run(() => setConfirmDelete(true))}
+            />
           </>
         )}
       </Popover>

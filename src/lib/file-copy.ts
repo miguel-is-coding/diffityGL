@@ -49,7 +49,10 @@ export function copyAbsolutePath(path: string) {
   void writeClipboard(`${getRepoPath().replace(/\/$/, '')}/${path}`, 'absolute path');
 }
 
-async function loadContents(path: string, ref: string | null | undefined): Promise<{ text: string | null; binary: boolean; size: number }> {
+async function loadContents(
+  path: string,
+  ref: string | null | undefined,
+): Promise<{ text: string | null; binary: boolean; size: number }> {
   if (!ref || WORKING_REFS.has(ref)) {
     const file = await tauri.readFile(getRepoPath(), path);
     return { text: file.contents, binary: file.binary, size: file.size };
@@ -68,7 +71,9 @@ export async function copyFileContents(path: string, ref?: string | null, confir
       return;
     }
     if (text === null) {
-      toast.error('File too large or missing in this version', { description: `${path} (${Math.round(size / 1024)} KB)` });
+      toast.error('File too large or missing in this version', {
+        description: `${path} (${Math.round(size / 1024)} KB)`,
+      });
       return;
     }
     if (!confirmed && size > LARGE_BYTES) {
@@ -98,7 +103,13 @@ export function filePatch(file: DiffFile): string {
   if (file.status === 'deleted' && file.oldMode) {
     out.push(`deleted file mode ${file.oldMode}`);
   }
-  if (file.status !== 'added' && file.status !== 'deleted' && file.oldMode && file.newMode && file.oldMode !== file.newMode) {
+  if (
+    file.status !== 'added' &&
+    file.status !== 'deleted' &&
+    file.oldMode &&
+    file.newMode &&
+    file.oldMode !== file.newMode
+  ) {
     out.push(`old mode ${file.oldMode}`, `new mode ${file.newMode}`);
   }
   if ((file.status === 'renamed' || file.status === 'copied') && file.oldPath !== file.newPath) {
@@ -112,7 +123,11 @@ export function filePatch(file: DiffFile): string {
     out.push(`--- ${oldName}`, `+++ ${newName}`);
   }
   for (const hunk of file.hunks) {
-    out.push(hunk.header.startsWith('@@') ? hunk.header : `@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@${hunk.context ? ` ${hunk.context}` : ''}`);
+    out.push(
+      hunk.header.startsWith('@@')
+        ? hunk.header
+        : `@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@${hunk.context ? ` ${hunk.context}` : ''}`,
+    );
     for (const line of hunk.lines) {
       const prefix = line.type === 'add' ? '+' : line.type === 'delete' ? '-' : ' ';
       out.push(`${prefix}${line.content}`);
@@ -131,7 +146,9 @@ export async function copyFileDiff(file: DiffFile, hideWhitespace = false, ref?:
     return;
   }
   try {
-    const full = file.patchOmitted ? await queryClient.ensureQueryData(filePatchOptions(file, hideWhitespace, ref)) : file;
+    const full = file.patchOmitted
+      ? await queryClient.ensureQueryData(filePatchOptions(file, hideWhitespace, ref))
+      : file;
     const lines = full.hunks.reduce((sum, hunk) => sum + hunk.lines.length, 0);
     await writeClipboard(filePatch(full), `diff (${lines} line${lines === 1 ? '' : 's'})`);
   } catch (error) {

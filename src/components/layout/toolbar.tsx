@@ -32,12 +32,18 @@ interface ToolbarProps {
   focusedFile?: string | null;
 }
 
-function extractCodeContext(diff: ParsedDiff | undefined, filePath: string, side: 'old' | 'new', startLine: number, endLine: number): string[] {
+function extractCodeContext(
+  diff: ParsedDiff | undefined,
+  filePath: string,
+  side: 'old' | 'new',
+  startLine: number,
+  endLine: number,
+): string[] {
   if (!diff) {
     return [];
   }
 
-  const file = diff.files.find(f => getFilePath(f) === filePath);
+  const file = diff.files.find((f) => getFilePath(f) === filePath);
   if (!file) {
     return [];
   }
@@ -57,7 +63,7 @@ function extractCodeContext(diff: ParsedDiff | undefined, filePath: string, side
 }
 
 export function formatThreadsForCopy(threads: CommentThread[], diff?: ParsedDiff, diffRef?: string): string {
-  const unresolvedThreads = threads.filter(t => !isThreadResolved(t));
+  const unresolvedThreads = threads.filter((t) => !isThreadResolved(t));
   if (unresolvedThreads.length === 0) {
     return '';
   }
@@ -73,9 +79,8 @@ export function formatThreadsForCopy(threads: CommentThread[], diff?: ParsedDiff
     if (thread.filePath === GENERAL_THREAD_FILE_PATH) {
       parts.push('## General comment');
     } else {
-      const lineRange = thread.startLine === thread.endLine
-        ? `${thread.startLine}`
-        : `${thread.startLine}-${thread.endLine}`;
+      const lineRange =
+        thread.startLine === thread.endLine ? `${thread.startLine}` : `${thread.startLine}-${thread.endLine}`;
       const sideDesc = thread.side === 'old' ? 'before change' : 'after change';
       parts.push(`## ${thread.filePath}:${lineRange} (${sideDesc})`);
     }
@@ -87,7 +92,7 @@ export function formatThreadsForCopy(threads: CommentThread[], diff?: ParsedDiff
       parts.push('```');
     }
 
-    const uniqueAuthors = new Set(thread.comments.map(c => c.author.name));
+    const uniqueAuthors = new Set(thread.comments.map((c) => c.author.name));
     const singleAuthor = uniqueAuthors.size === 1;
 
     for (const comment of thread.comments) {
@@ -105,16 +110,7 @@ export function formatThreadsForCopy(threads: CommentThread[], diff?: ParsedDiff
 }
 
 export function Toolbar(props: ToolbarProps) {
-  const {
-    theme,
-    onToggleTheme,
-    onShowHelp,
-    diff,
-    diffRef,
-    threads,
-    repoName,
-    sessionId,
-  } = props;
+  const { theme, onToggleTheme, onShowHelp, diff, diffRef, threads, repoName, sessionId } = props;
   const { data: meta } = useRepoMeta();
   const hasChanges = !diff || diff.files.length > 0;
   const inTask = !!useTaskForPath(useRepoPath());
@@ -142,7 +138,11 @@ export function Toolbar(props: ToolbarProps) {
               threads={threads}
               formatForCopy={() => formatThreadsForCopy(threads, diff, diffRef)}
             />
-            {reserveReview ? <Skeleton className="w-[150px] @max-3xl/titlebar:w-[72px] h-7 rounded-md" /> : <FinishReview githubDetails={props.githubDetails ?? null} threads={threads} />}
+            {reserveReview ? (
+              <Skeleton className="w-[150px] @max-3xl/titlebar:w-[72px] h-7 rounded-md" />
+            ) : (
+              <FinishReview githubDetails={props.githubDetails ?? null} threads={threads} />
+            )}
           </>
         )}
         <OptionsMenu

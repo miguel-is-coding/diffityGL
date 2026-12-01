@@ -10,5 +10,7 @@ export function reportIssue() {
     window.open(BUG_REPORT_URL, '_blank', 'noopener');
     return;
   }
-  tauri.reportIssue().catch((error) => toast.error('Could not open GitHub', { description: tauri.errorMessage(error) }));
+  tauri
+    .reportIssue()
+    .catch((error) => toast.error('Could not open GitHub', { description: tauri.errorMessage(error) }));
 }

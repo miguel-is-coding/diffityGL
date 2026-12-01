@@ -18,7 +18,7 @@ interface GeneralCommentsProps {
 export function GeneralComments(props: GeneralCommentsProps) {
   const { threads: allThreads, commentActions } = props;
 
-  const threads = allThreads.filter(t => t.filePath === GENERAL_THREAD_FILE_PATH);
+  const threads = allThreads.filter((t) => t.filePath === GENERAL_THREAD_FILE_PATH);
   const { sessionId } = useReviewState();
   const draftOpen = hasDraft(sessionId, 'general');
   const [isExpanded, setIsExpanded] = useViewState(`general:${sessionId}:expanded`, threads.length > 0 || draftOpen);
@@ -41,14 +41,13 @@ export function GeneralComments(props: GeneralCommentsProps) {
         >
           <ChevronIcon expanded={isExpanded} />
         </button>
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-2 cursor-pointer"
-        >
+        <button onClick={() => setIsExpanded(!isExpanded)} className="flex items-center gap-2 cursor-pointer">
           <CommentIcon className="w-3.5 h-3.5 text-text-muted" />
           <span className="text-text-secondary">General comments</span>
           {threads.length > 0 && (
-            <span className="text-[11px] leading-4 font-medium bg-active text-text-secondary px-1.5 rounded-full">{threads.length}</span>
+            <span className="text-[11px] leading-4 font-medium bg-active text-text-secondary px-1.5 rounded-full">
+              {threads.length}
+            </span>
           )}
         </button>
         <div className="flex-1" />
@@ -97,10 +96,8 @@ export function GeneralComments(props: GeneralCommentsProps) {
                 />
               ))}
             </div>
-          ) : !showForm && (
-            <div className="px-3 py-4 text-center text-xs text-text-muted">
-              No general comments yet
-            </div>
+          ) : (
+            !showForm && <div className="px-3 py-4 text-center text-xs text-text-muted">No general comments yet</div>
           )}
         </div>
       )}

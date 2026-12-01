@@ -46,7 +46,14 @@ export function TaskStatusLine(props: { task: Task }) {
         <span className="flex items-center gap-2 h-5 px-1.5 min-w-0">
           <GitBranchIcon className="w-3 h-3 shrink-0 text-text-muted" />
           <span className="truncate font-mono text-[11px] text-text-secondary">{prSubtitle(task, pr?.headLabel)}</span>
-          {pr?.localBranch && <span className="truncate font-mono text-[11px] text-text-muted" title="The branch checked out in this worktree">on {pr.localBranch}</span>}
+          {pr?.localBranch && (
+            <span
+              className="truncate font-mono text-[11px] text-text-muted"
+              title="The branch checked out in this worktree"
+            >
+              on {pr.localBranch}
+            </span>
+          )}
         </span>
         <button
           onClick={() => copyWorktreePath(task)}
@@ -64,7 +71,9 @@ export function TaskStatusLine(props: { task: Task }) {
   return (
     <span className="flex items-center gap-2 h-5 px-1.5 min-w-0">
       <GitBranchIcon className="w-3 h-3 shrink-0 text-text-muted" />
-      <span className="truncate font-mono text-[11px] text-text-secondary" title={task.branch}>{task.branch}</span>
+      <span className="truncate font-mono text-[11px] text-text-secondary" title={task.branch}>
+        {task.branch}
+      </span>
       <span className="shrink-0 text-text-muted">
         from {task.baseRef}
         {behind > 0 && ` · ${task.baseRef} has ${behind} new commit${behind === 1 ? '' : 's'}`}

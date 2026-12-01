@@ -233,78 +233,87 @@ export function useHighlighter() {
    * Whether `tokenize` can highlight this file now. Until its grammar has loaded it says no and starts the load; the
    * component renders again once it lands. Files with no grammar are ready at once (they show plain).
    */
-  const languageReady = useCallback((filePath: string): boolean => {
-    if (!highlighter) {
+  const languageReady = useCallback(
+    (filePath: string): boolean => {
+      if (!highlighter) {
+        return false;
+      }
+      const lang = getLang(filePath);
+      if (!lang || settledLangs.has(lang)) {
+        return true;
+      }
+      loadLang(lang);
       return false;
-    }
-    const lang = getLang(filePath);
-    if (!lang || settledLangs.has(lang)) {
-      return true;
-    }
-    loadLang(lang);
-    return false;
-    // langCount gives this a new identity once a grammar lands, so memos and effects that use it run again.
-  }, [highlighter, langCount]);
+      // langCount gives this a new identity once a grammar lands, so memos and effects that use it run again.
+    },
+    [highlighter, langCount],
+  );
 
   /** Tokens of a code block, or null while its grammar loads (the caller renders again once it has). */
-  const highlight = useCallback((code: string, filePath: string, theme: 'light' | 'dark'): HighlightedCode | null => {
-    const lang = getLang(filePath);
-    if (!highlighter || !lang || !languageReady(filePath)) {
-      return null;
-    }
+  const highlight = useCallback(
+    (code: string, filePath: string, theme: 'light' | 'dark'): HighlightedCode | null => {
+      const lang = getLang(filePath);
+      if (!highlighter || !lang || !languageReady(filePath)) {
+        return null;
+      }
 
-    const shikiTheme = theme === 'dark' ? 'github-dark' : 'github-light';
-    const key = `${shikiTheme}\0${lang}\0${code}`;
-    const cached = highlightCache.get(key);
-    if (cached) {
-      return cached;
-    }
+      const shikiTheme = theme === 'dark' ? 'github-dark' : 'github-light';
+      const key = `${shikiTheme}\0${lang}\0${code}`;
+      const cached = highlightCache.get(key);
+      if (cached) {
+        return cached;
+      }
 
-    try {
-      const result = highlighter.codeToTokens(code, {
-        lang,
-        theme: shikiTheme,
-      });
+      try {
+        const result = highlighter.codeToTokens(code, {
+          lang,
+          theme: shikiTheme,
+        });
 
-      // About half the tokens are in the theme's text color; leaving their color to the block saves a span each.
-      const fg = (result.fg ?? '').toLowerCase();
-      const lines = result.tokens.map(line => ({
-        tokens: line.map(token => ({
-          text: token.content,
-          color: token.color?.toLowerCase() === fg ? undefined : token.color,
-        })),
-      }));
-      const highlighted = { lines, fg: result.fg ?? '' };
-      rememberHighlight(key, highlighted);
-      return highlighted;
-    } catch {
-      return null;
-    }
-  }, [highlighter, languageReady]);
+        // About half the tokens are in the theme's text color; leaving their color to the block saves a span each.
+        const fg = (result.fg ?? '').toLowerCase();
+        const lines = result.tokens.map((line) => ({
+          tokens: line.map((token) => ({
+            text: token.content,
+            color: token.color?.toLowerCase() === fg ? undefined : token.color,
+          })),
+        }));
+        const highlighted = { lines, fg: result.fg ?? '' };
+        rememberHighlight(key, highlighted);
+        return highlighted;
+      } catch {
+        return null;
+      }
+    },
+    [highlighter, languageReady],
+  );
 
-  const tokenize = useCallback((code: string, filePath: string, theme: 'light' | 'dark', state?: GrammarState): HighlightChunk | null => {
-    if (!highlighter) {
-      return null;
-    }
-    const lang = getLang(filePath);
-    if (!lang) {
-      return null;
-    }
-    try {
-      const result = highlighter.codeToTokens(code, {
-        lang,
-        theme: theme === 'dark' ? 'github-dark' : 'github-light',
-        grammarState: state,
-        tokenizeMaxLineLength: TOKENIZE_MAX_LINE_LENGTH,
-      });
-      return {
-        lines: result.tokens.map((line) => line.map((token) => ({ text: token.content, color: token.color }))),
-        state: result.grammarState,
-      };
-    } catch {
-      return null;
-    }
-  }, [highlighter]);
+  const tokenize = useCallback(
+    (code: string, filePath: string, theme: 'light' | 'dark', state?: GrammarState): HighlightChunk | null => {
+      if (!highlighter) {
+        return null;
+      }
+      const lang = getLang(filePath);
+      if (!lang) {
+        return null;
+      }
+      try {
+        const result = highlighter.codeToTokens(code, {
+          lang,
+          theme: theme === 'dark' ? 'github-dark' : 'github-light',
+          grammarState: state,
+          tokenizeMaxLineLength: TOKENIZE_MAX_LINE_LENGTH,
+        });
+        return {
+          lines: result.tokens.map((line) => line.map((token) => ({ text: token.content, color: token.color }))),
+          state: result.grammarState,
+        };
+      } catch {
+        return null;
+      }
+    },
+    [highlighter],
+  );
 
   return { highlight, tokenize, languageReady };
 }

@@ -18,7 +18,14 @@ export function conversationTitle(text: string): string {
  * switching between them keeps the conversation.
  */
 function sharedRef(ref: string | null): string {
-  if (!ref || ref.includes('..') || ref === TREE_REF || ref === '__home__' || isWorkingTreeRef(ref) || parseCommitRef(ref)) {
+  if (
+    !ref ||
+    ref.includes('..') ||
+    ref === TREE_REF ||
+    ref === '__home__' ||
+    isWorkingTreeRef(ref) ||
+    parseCommitRef(ref)
+  ) {
     return ref ?? '';
   }
   return `${ref}...HEAD`;
@@ -55,7 +62,9 @@ function read(): Record<string, ViewConversation> {
 }
 
 function write(byView: Record<string, ViewConversation>) {
-  const entries = Object.entries(byView).sort((a, b) => b[1].since - a[1].since).slice(0, MAX_VIEWS);
+  const entries = Object.entries(byView)
+    .sort((a, b) => b[1].since - a[1].since)
+    .slice(0, MAX_VIEWS);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
   } catch {
@@ -86,10 +95,20 @@ export function defaultSince(chats: Chat[]): number {
 }
 
 /** Messages now go to `chat`; what the panel already shows (from `shownSince` when the view had no conversation) stays. */
-export function continueConversation(repoPath: string, ref: string | null, chat: Pick<Chat, 'id' | 'agentId' | 'mode' | 'createdAt'>, shownSince?: number) {
+export function continueConversation(
+  repoPath: string,
+  ref: string | null,
+  chat: Pick<Chat, 'id' | 'agentId' | 'mode' | 'createdAt'>,
+  shownSince?: number,
+) {
   const current = conversationFor(repoPath, ref);
   const since = Math.min(current?.since ?? shownSince ?? Infinity, Date.parse(chat.createdAt) || Date.now());
-  setConversation(repoPath, ref, { chatId: chat.id, agentId: chat.agentId, editable: chat.mode !== 'review' && chat.mode !== 'ask', since });
+  setConversation(repoPath, ref, {
+    chatId: chat.id,
+    agentId: chat.agentId,
+    editable: chat.mode !== 'review' && chat.mode !== 'ask',
+    since,
+  });
 }
 
 /** Clears the panel for the view; the next message starts a new chat. */

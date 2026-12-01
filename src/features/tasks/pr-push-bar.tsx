@@ -27,7 +27,9 @@ async function pullLatest(task: Task): Promise<boolean> {
   } catch (error) {
     refreshPrWorktree(task);
     if (tauri.isAppError(error) && error.code === 'conflict') {
-      toast.error(`Your edits conflict with ${label}`, { action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) } });
+      toast.error(`Your edits conflict with ${label}`, {
+        action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) },
+      });
       return false;
     }
     toast.error(`Could not pull from ${label}`, { description: tauri.errorMessage(error) });
@@ -45,11 +47,15 @@ async function pushChanges(task: Task, message: string): Promise<boolean> {
   } catch (error) {
     refreshPrWorktree(task);
     if (tauri.isAppError(error) && error.code === 'behind') {
-      toast.error(`${label} has new commits. Pull them first.`, { action: { label: 'Pull latest', onClick: () => void pullLatest(task) } });
+      toast.error(`${label} has new commits. Pull them first.`, {
+        action: { label: 'Pull latest', onClick: () => void pullLatest(task) },
+      });
       return false;
     }
     if (tauri.isAppError(error) && error.code === 'merging') {
-      toast.error(`Resolve the conflicts with ${label} first`, { action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) } });
+      toast.error(`Resolve the conflicts with ${label} first`, {
+        action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) },
+      });
       return false;
     }
     if (tauri.isAppError(error) && error.code === 'no_push_access') {
@@ -71,7 +77,9 @@ async function finishPull(task: Task): Promise<void> {
   } catch (error) {
     refreshPrWorktree(task);
     if (tauri.isAppError(error) && error.code === 'conflict') {
-      toast.error('Some conflicts are still unresolved', { action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) } });
+      toast.error('Some conflicts are still unresolved', {
+        action: { label: 'Resolve with agent', onClick: () => void resolvePullConflicts(task) },
+      });
       return;
     }
     toast.error(`Could not pull from ${label}`, { description: tauri.errorMessage(error) });
@@ -140,9 +148,12 @@ function PushButton(props: { task: Task; localBranch: string; pushTarget: string
           }}
         >
           <p className="text-xs leading-4 text-text-secondary">
-            Pushes <span className="font-mono text-text">{localBranch}</span> to <span className="font-mono text-text">{pushTarget}</span>
+            Pushes <span className="font-mono text-text">{localBranch}</span> to{' '}
+            <span className="font-mono text-text">{pushTarget}</span>
           </p>
-          <label htmlFor="pr-push-message" className="text-xs text-text-secondary">Commit message</label>
+          <label htmlFor="pr-push-message" className="text-xs text-text-secondary">
+            Commit message
+          </label>
           <GrowingTextarea
             id="pr-push-message"
             value={message}
@@ -152,7 +163,9 @@ function PushButton(props: { task: Task; localBranch: string; pushTarget: string
             autoFocus
             className={cn(inputField, 'h-auto py-2 leading-5 text-xs')}
           />
-          <p className="text-[11.5px] leading-4 text-text-muted">Tests and typecheck don’t run here (no dependencies installed). CI will check.</p>
+          <p className="text-[11.5px] leading-4 text-text-muted">
+            Tests and typecheck don’t run here (no dependencies installed). CI will check.
+          </p>
           <div className="flex justify-end">
             <button type="submit" disabled={busy} className={buttonPrimary}>
               {busy && <Spinner className="w-3.5 h-3.5" />}
@@ -165,16 +178,26 @@ function PushButton(props: { task: Task; localBranch: string; pushTarget: string
   );
 }
 
-const SHELL = 'flex flex-wrap items-center gap-x-4 gap-y-3 min-h-[62px] px-4 py-3 rounded-lg border border-border bg-bg-secondary';
+const SHELL =
+  'flex flex-wrap items-center gap-x-4 gap-y-3 min-h-[62px] px-4 py-3 rounded-lg border border-border bg-bg-secondary';
 
-function Shell(props: { label: string; title?: string; detail?: ReactNode; titleMuted?: boolean; children?: ReactNode; busy?: boolean }) {
+function Shell(props: {
+  label: string;
+  title?: string;
+  detail?: ReactNode;
+  titleMuted?: boolean;
+  children?: ReactNode;
+  busy?: boolean;
+}) {
   const { label, title, detail, titleMuted = false, children, busy } = props;
 
   return (
     <section aria-label={label} aria-busy={busy} className={SHELL}>
       <div className="flex-1 min-w-[240px]">
         {title ? (
-          <h3 className={cn('text-[13px] font-medium leading-5', titleMuted ? 'text-text-muted' : 'text-text')}>{title}</h3>
+          <h3 className={cn('text-[13px] font-medium leading-5', titleMuted ? 'text-text-muted' : 'text-text')}>
+            {title}
+          </h3>
         ) : (
           <Skeleton className="w-40 h-3.5" />
         )}
@@ -202,16 +225,16 @@ export function PrPushBar(props: { task: Task }) {
   }
 
   const retry = (
-    <button onClick={() => void refetch()} disabled={isFetching} className="inline-flex items-center gap-1 text-text-secondary underline-offset-2 hover:text-text hover:underline cursor-pointer disabled:cursor-default">
+    <button
+      onClick={() => void refetch()}
+      disabled={isFetching}
+      className="inline-flex items-center gap-1 text-text-secondary underline-offset-2 hover:text-text hover:underline cursor-pointer disabled:cursor-default"
+    >
       {isFetching && <Spinner className="w-3 h-3" />}
       Retry
     </button>
   );
-  const offline = (
-    <span className="text-text-muted">
-      Couldn’t reach GitHub · {retry}
-    </span>
-  );
+  const offline = <span className="text-text-muted">Couldn’t reach GitHub · {retry}</span>;
 
   if (!status) {
     return <Shell label={regionLabel} title={`Couldn’t check ${label}`} titleMuted detail={offline} />;
@@ -221,8 +244,18 @@ export function PrPushBar(props: { task: Task }) {
   if (ended) {
     return (
       <>
-        <Shell label={regionLabel} title={`${label} was ${ended}`} detail={ended === 'merged' ? 'Nothing left to push. You can remove this worktree.' : 'You can remove this worktree when you’re done.'}>
-          <button onClick={() => setRemoving(true)} className={buttonOutline}>Remove worktree</button>
+        <Shell
+          label={regionLabel}
+          title={`${label} was ${ended}`}
+          detail={
+            ended === 'merged'
+              ? 'Nothing left to push. You can remove this worktree.'
+              : 'You can remove this worktree when you’re done.'
+          }
+        >
+          <button onClick={() => setRemoving(true)} className={buttonOutline}>
+            Remove worktree
+          </button>
         </Shell>
         {removing && (
           <RemoveWorktreeDialog
@@ -237,7 +270,11 @@ export function PrPushBar(props: { task: Task }) {
   if (status.merging) {
     const count = status.conflicts.length;
     return (
-      <Shell label={regionLabel} title={count > 0 ? `Conflicts with ${label} in ${plural(count, 'file')}` : `Finishing the merge with ${label}`} detail="Resolve them, then finish the pull.">
+      <Shell
+        label={regionLabel}
+        title={count > 0 ? `Conflicts with ${label} in ${plural(count, 'file')}` : `Finishing the merge with ${label}`}
+        detail="Resolve them, then finish the pull."
+      >
         <button
           onClick={() => {
             setAborting(true);
@@ -275,7 +312,11 @@ export function PrPushBar(props: { task: Task }) {
       setPulling(false);
     };
     return (
-      <Shell label={regionLabel} title={`${label} has ${plural(status.behind, 'new commit')}`} detail={status.offline ? offline : 'Pull them in to stay in sync.'}>
+      <Shell
+        label={regionLabel}
+        title={`${label} has ${plural(status.behind, 'new commit')}`}
+        detail={status.offline ? offline : 'Pull them in to stay in sync.'}
+      >
         <button onClick={() => void pull()} disabled={pulling} className={buttonOutline}>
           {pulling && <Spinner className="w-3.5 h-3.5" />}
           Pull latest
@@ -286,7 +327,12 @@ export function PrPushBar(props: { task: Task }) {
   const hasChanges = status.dirty || status.unpushed > 0;
   if (!status.canPush) {
     return (
-      <Shell label={regionLabel} title={status.reason ?? `You can’t push to ${label}`} titleMuted detail={hasChanges ? 'Your edits stay here. Copy them as a patch to share.' : undefined}>
+      <Shell
+        label={regionLabel}
+        title={status.reason ?? `You can’t push to ${label}`}
+        titleMuted
+        detail={hasChanges ? 'Your edits stay here. Copy them as a patch to share.' : undefined}
+      >
         {hasChanges && (
           <button onClick={() => void copyPatch(task)} className={buttonOutline}>
             <CopyIcon size="sm" />
@@ -297,12 +343,23 @@ export function PrPushBar(props: { task: Task }) {
     );
   }
   if (!hasChanges) {
-    return <Shell label={regionLabel} title={`Up to date with ${label}`} titleMuted detail={status.offline ? offline : undefined} />;
+    return (
+      <Shell
+        label={regionLabel}
+        title={`Up to date with ${label}`}
+        titleMuted
+        detail={status.offline ? offline : undefined}
+      />
+    );
   }
   return (
     <Shell
       label={regionLabel}
-      title={status.unpushed > 0 ? `${plural(status.unpushed, 'change')} not pushed to ${label}` : `Changes not pushed to ${label}`}
+      title={
+        status.unpushed > 0
+          ? `${plural(status.unpushed, 'change')} not pushed to ${label}`
+          : `Changes not pushed to ${label}`
+      }
       detail={status.offline ? offline : undefined}
     >
       <PushButton task={task} localBranch={status.localBranch} pushTarget={status.pushTarget} />

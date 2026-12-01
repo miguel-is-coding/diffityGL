@@ -1,11 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { DiffHunk } from '@/lib/diff-parser';
-import {
-  computeGaps,
-  createContextLines,
-  getExpandRange,
-  type ExpandableGap,
-} from '../src/lib/context-expansion';
+import { computeGaps, createContextLines, getExpandRange, type ExpandableGap } from '../src/lib/context-expansion';
 
 function makeHunk(oldStart: number, oldCount: number, newStart: number, newCount: number): DiffHunk {
   return {
@@ -97,11 +92,7 @@ describe('computeGaps', () => {
   });
 
   it('creates multiple between gaps for multiple non-adjacent hunks', () => {
-    const hunks = [
-      makeHunk(1, 5, 1, 5),
-      makeHunk(20, 5, 20, 5),
-      makeHunk(50, 5, 50, 5),
-    ];
+    const hunks = [makeHunk(1, 5, 1, 5), makeHunk(20, 5, 20, 5), makeHunk(50, 5, 50, 5)];
     const gaps = computeGaps(hunks, null);
 
     expect(gaps).toHaveLength(2);

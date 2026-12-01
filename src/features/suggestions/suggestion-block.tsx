@@ -78,7 +78,14 @@ export function SuggestionBlock(props: { code: string }) {
     const repoPath = getRepoPath();
     setBusy(true);
     try {
-      const result = await tauri.applySuggestion(repoPath, thread.filePath, thread.startLine, thread.endLine, current, code);
+      const result = await tauri.applySuggestion(
+        repoPath,
+        thread.filePath,
+        thread.startLine,
+        thread.endLine,
+        current,
+        code,
+      );
       void queryClient.invalidateQueries({ queryKey: ['diff'] });
       const wasOpen = thread.status === 'open';
       if (wasOpen) {
@@ -87,7 +94,10 @@ export function SuggestionBlock(props: { code: string }) {
       toast.success('Suggestion applied', {
         description: thread.filePath,
         duration: 8000,
-        action: { label: 'Undo', onClick: () => void undo(repoPath, result.startLine, result.endLine, current, wasOpen) },
+        action: {
+          label: 'Undo',
+          onClick: () => void undo(repoPath, result.startLine, result.endLine, current, wasOpen),
+        },
       });
     } catch (error) {
       toast.error('Could not apply the suggestion', { description: tauri.errorMessage(error) });
@@ -107,13 +117,21 @@ export function SuggestionBlock(props: { code: string }) {
             Applied
           </span>
         )}
-        {state === 'outdated' && <span className="text-[11px] text-text-muted" title="These lines changed after the suggestion was made">Outdated</span>}
+        {state === 'outdated' && (
+          <span className="text-[11px] text-text-muted" title="These lines changed after the suggestion was made">
+            Outdated
+          </span>
+        )}
         {onNewSide && state === 'ready' && (
           <button
             onClick={() => void apply()}
             disabled={!canApply || busy}
             className="inline-flex items-center gap-1.5 h-5 px-2 rounded text-[11px] font-medium bg-raised border border-control-border text-text hover:bg-control-hover disabled:opacity-50 disabled:cursor-default cursor-pointer"
-            title={canApply ? 'Replace these lines in your working tree' : 'Open Uncommitted changes, a branch view or a checked-out pull request to apply it'}
+            title={
+              canApply
+                ? 'Replace these lines in your working tree'
+                : 'Open Uncommitted changes, a branch view or a checked-out pull request to apply it'
+            }
           >
             {busy && <Spinner className="w-3 h-3" />}
             Apply
@@ -124,9 +142,18 @@ export function SuggestionBlock(props: { code: string }) {
         {rows.map((row, index) => (
           <div
             key={index}
-            className={cn('flex px-2', row.kind === 'add' && 'bg-diff-add-line', row.kind === 'del' && 'bg-diff-del-line')}
+            className={cn(
+              'flex px-2',
+              row.kind === 'add' && 'bg-diff-add-line',
+              row.kind === 'del' && 'bg-diff-del-line',
+            )}
           >
-            <span className={cn('w-4 shrink-0 select-none', row.kind === 'add' ? 'text-added' : row.kind === 'del' ? 'text-deleted' : 'text-text-muted')}>
+            <span
+              className={cn(
+                'w-4 shrink-0 select-none',
+                row.kind === 'add' ? 'text-added' : row.kind === 'del' ? 'text-deleted' : 'text-text-muted',
+              )}
+            >
               {row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}
             </span>
             <SuggestionLineText html={(row.kind === 'add' ? newHtml : oldHtml)?.[row.index]} text={row.text} />

@@ -1,9 +1,4 @@
-import type {
-  DiffFile,
-  DiffHunk,
-  DiffLine,
-  ParsedDiff,
-} from './types.js';
+import type { DiffFile, DiffHunk, DiffLine, ParsedDiff } from './types.js';
 import { computeWordDiff } from './word-diff.js';
 
 const DIFF_HEADER_RE = /^diff --git a\/(.*) b\/(.*)$/;
@@ -102,8 +97,8 @@ export function pairChangedLines(deleted: string[], added: string[]): Array<[num
 
   const delBags = deleted.map(tokenCounts);
   const addBags = added.map(tokenCounts);
-  const delTotals = delBags.map(bag => (bag ? countTotal(bag) : 0));
-  const addTotals = addBags.map(bag => (bag ? countTotal(bag) : 0));
+  const delTotals = delBags.map((bag) => (bag ? countTotal(bag) : 0));
+  const addTotals = addBags.map((bag) => (bag ? countTotal(bag) : 0));
   const score = (i: number, j: number): number => {
     const a = delBags[i];
     const b = addBags[j];
@@ -191,7 +186,10 @@ function attachWordDiffs(hunk: DiffHunk): void {
 
     const deleted = lines.slice(deleteStart, deleteEnd);
     const added = lines.slice(addStart, addEnd);
-    const pairs = pairChangedLines(deleted.map(l => l.content), added.map(l => l.content));
+    const pairs = pairChangedLines(
+      deleted.map((l) => l.content),
+      added.map((l) => l.content),
+    );
     for (const [d, a] of pairs) {
       const segments = computeWordDiff(deleted[d].content, added[a].content);
       deleted[d].wordDiff = segments;

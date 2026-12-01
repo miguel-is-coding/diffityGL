@@ -19,7 +19,10 @@ describe('descriptionForRef', () => {
 
 describe('parseGitHubRemote', () => {
   it('parses https and ssh remotes', () => {
-    expect(parseGitHubRemote('https://github.com/kamranahmedse/diffity.git')).toEqual({ owner: 'kamranahmedse', repo: 'diffity' });
+    expect(parseGitHubRemote('https://github.com/kamranahmedse/diffity.git')).toEqual({
+      owner: 'kamranahmedse',
+      repo: 'diffity',
+    });
     expect(parseGitHubRemote('git@github.com:owner/name.git')).toEqual({ owner: 'owner', repo: 'name' });
   });
 

@@ -81,13 +81,10 @@ export function deletedToast(snapshots: ThreadSnapshot[]) {
 
 /** Deletes a thread with an Undo toast. */
 export function deleteThreadWithUndo(threadId: string): Promise<void> {
-  return api.deleteThread(threadId).then(
-    (snapshot) => {
-      refreshThreads();
-      deletedToast([snapshot]);
-    },
-    reportError,
-  );
+  return api.deleteThread(threadId).then((snapshot) => {
+    refreshThreads();
+    deletedToast([snapshot]);
+  }, reportError);
 }
 
 function mentionFollowUp(thread: CommentThread, askClaude = false) {
@@ -95,7 +92,10 @@ function mentionFollowUp(thread: CommentThread, askClaude = false) {
   if (!newest || newest.pending || !(newest.mentionsAgent || askClaude)) {
     return;
   }
-  enqueueClaude({ kind: 'thread', threadId: thread.id }, { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null });
+  enqueueClaude(
+    { kind: 'thread', threadId: thread.id },
+    { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null },
+  );
 }
 
 export function useCommentActions(sessionId: string | null, enabled: boolean, viewRef?: string) {
@@ -106,101 +106,152 @@ export function useCommentActions(sessionId: string | null, enabled: boolean, vi
     queryClient.invalidateQueries({ queryKey: ['reviews', sessionId] });
   }, [queryClient, sessionId]);
 
-  const addThread = useCallback((filePath: string, side: CommentSide, startLine: number, endLine: number, body: string, author: CommentAuthor, anchorContent?: string, options?: SubmitOptions) => {
-    if (!enabled || !sessionId) {
-      return;
-    }
-    api.createThread({ sessionId, filePath, side, startLine, endLine, body, author, anchorContent, options, viewRef }).then((thread) => {
-      invalidateThreads();
-      mentionFollowUp(thread);
-      const prNumber = options?.postToGitHub;
-      if (!prNumber) {
+  const addThread = useCallback(
+    (
+      filePath: string,
+      side: CommentSide,
+      startLine: number,
+      endLine: number,
+      body: string,
+      author: CommentAuthor,
+      anchorContent?: string,
+      options?: SubmitOptions,
+    ) => {
+      if (!enabled || !sessionId) {
         return;
       }
-      const id = toast.loading(`Posting to GitHub PR #${prNumber}…`);
-      api.pushCommentsToGitHub(sessionId, prNumber, [thread.id]).then((result) => {
+      api
+        .createThread({ sessionId, filePath, side, startLine, endLine, body, author, anchorContent, options, viewRef })
+        .then((thread) => {
+          invalidateThreads();
+          mentionFollowUp(thread);
+          const prNumber = options?.postToGitHub;
+          if (!prNumber) {
+            return;
+          }
+          const id = toast.loading(`Posting to GitHub PR #${prNumber}…`);
+          api.pushCommentsToGitHub(sessionId, prNumber, [thread.id]).then(
+            (result) => {
+              invalidateThreads();
+              if (result.failed > 0) {
+                toast.error('Saved here, but GitHub did not accept it', { id, description: result.errors[0] });
+                return;
+              }
+              toast.success(`Posted to GitHub PR #${prNumber}`, { id });
+            },
+            (error) => {
+              toast.error('Saved here, but could not post to GitHub', { id, description: api.errorMessage(error) });
+            },
+          );
+        }, reportError);
+    },
+    [enabled, sessionId, invalidateThreads],
+  );
+
+  const addReply = useCallback(
+    (threadId: string, body: string, author: CommentAuthor, options?: SubmitOptions) => {
+      if (!enabled) {
+        return;
+      }
+      api.replyToThread(threadId, body, author, options).then((thread) => {
         invalidateThreads();
-        if (result.failed > 0) {
-          toast.error('Saved here, but GitHub did not accept it', { id, description: result.errors[0] });
-          return;
+        mentionFollowUp(thread, options?.askClaude);
+      }, reportError);
+    },
+    [enabled, invalidateThreads],
+  );
+
+  const setLocalStatus = useCallback(
+    (threadId: string, status: CommentThread['status']) => {
+      queryClient.setQueryData<CommentThread[]>(['threads', sessionId], (threads) => {
+        if (!threads) {
+          return threads;
         }
-        toast.success(`Posted to GitHub PR #${prNumber}`, { id });
-      }, (error) => {
-        toast.error('Saved here, but could not post to GitHub', { id, description: api.errorMessage(error) });
+        return threads.map((thread) => (thread.id === threadId ? { ...thread, status } : thread));
       });
-    }, reportError);
-  }, [enabled, sessionId, invalidateThreads]);
+    },
+    [queryClient, sessionId],
+  );
 
-  const addReply = useCallback((threadId: string, body: string, author: CommentAuthor, options?: SubmitOptions) => {
-    if (!enabled) {
-      return;
-    }
-    api.replyToThread(threadId, body, author, options).then((thread) => {
-      invalidateThreads();
-      mentionFollowUp(thread, options?.askClaude);
-    }, reportError);
-  }, [enabled, invalidateThreads]);
-
-  const setLocalStatus = useCallback((threadId: string, status: CommentThread['status']) => {
-    queryClient.setQueryData<CommentThread[]>(['threads', sessionId], (threads) => {
-      if (!threads) {
-        return threads;
+  const unresolveThread = useCallback(
+    (threadId: string) => {
+      if (!enabled) {
+        return;
       }
-      return threads.map((thread) => (thread.id === threadId ? { ...thread, status } : thread));
-    });
-  }, [queryClient, sessionId]);
+      setLocalStatus(threadId, 'open');
+      void changeThreadStatus(threadId, 'open');
+    },
+    [enabled, setLocalStatus],
+  );
 
-  const unresolveThread = useCallback((threadId: string) => {
-    if (!enabled) {
-      return;
-    }
-    setLocalStatus(threadId, 'open');
-    void changeThreadStatus(threadId, 'open');
-  }, [enabled, setLocalStatus]);
-
-  const resolveThread = useCallback((threadId: string) => {
-    if (!enabled) {
-      return;
-    }
-    setLocalStatus(threadId, 'resolved');
-    void changeThreadStatus(threadId, 'resolved');
-  }, [enabled, setLocalStatus]);
-
-  const dismissThread = useCallback((threadId: string) => {
-    if (!enabled) {
-      return;
-    }
-    api.updateThreadStatus(threadId, 'dismissed').then(invalidateThreads, reportError);
-  }, [enabled, invalidateThreads]);
-
-  const editComment = useCallback((commentId: string, body: string) => {
-    if (!enabled) {
-      return;
-    }
-    const thread = queryClient.getQueryData<CommentThread[]>(['threads', sessionId])?.find((item) => item.comments.some((comment) => comment.id === commentId));
-    const comment = thread?.comments.find((item) => item.id === commentId);
-    const newMention = !!comment && comment.author.type === 'user' && !comment.pending && !mentionsAgent(comment.body) && mentionsAgent(body);
-    api.editComment(commentId, body).then(() => {
-      invalidateThreads();
-      if (thread && newMention) {
-        enqueueClaude({ kind: 'thread', threadId: thread.id }, { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null });
+  const resolveThread = useCallback(
+    (threadId: string) => {
+      if (!enabled) {
+        return;
       }
-    }, reportError);
-  }, [enabled, invalidateThreads, queryClient, sessionId]);
+      setLocalStatus(threadId, 'resolved');
+      void changeThreadStatus(threadId, 'resolved');
+    },
+    [enabled, setLocalStatus],
+  );
 
-  const deleteComment = useCallback((_threadId: string, commentId: string) => {
-    if (!enabled) {
-      return;
-    }
-    api.deleteComment(commentId).then(invalidateThreads, reportError);
-  }, [enabled, invalidateThreads]);
+  const dismissThread = useCallback(
+    (threadId: string) => {
+      if (!enabled) {
+        return;
+      }
+      api.updateThreadStatus(threadId, 'dismissed').then(invalidateThreads, reportError);
+    },
+    [enabled, invalidateThreads],
+  );
 
-  const deleteThread = useCallback((threadId: string) => {
-    if (!enabled) {
-      return;
-    }
-    void deleteThreadWithUndo(threadId);
-  }, [enabled]);
+  const editComment = useCallback(
+    (commentId: string, body: string) => {
+      if (!enabled) {
+        return;
+      }
+      const thread = queryClient
+        .getQueryData<CommentThread[]>(['threads', sessionId])
+        ?.find((item) => item.comments.some((comment) => comment.id === commentId));
+      const comment = thread?.comments.find((item) => item.id === commentId);
+      const newMention =
+        !!comment &&
+        comment.author.type === 'user' &&
+        !comment.pending &&
+        !mentionsAgent(comment.body) &&
+        mentionsAgent(body);
+      api.editComment(commentId, body).then(() => {
+        invalidateThreads();
+        if (thread && newMention) {
+          enqueueClaude(
+            { kind: 'thread', threadId: thread.id },
+            { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null },
+          );
+        }
+      }, reportError);
+    },
+    [enabled, invalidateThreads, queryClient, sessionId],
+  );
+
+  const deleteComment = useCallback(
+    (_threadId: string, commentId: string) => {
+      if (!enabled) {
+        return;
+      }
+      api.deleteComment(commentId).then(invalidateThreads, reportError);
+    },
+    [enabled, invalidateThreads],
+  );
+
+  const deleteThread = useCallback(
+    (threadId: string) => {
+      if (!enabled) {
+        return;
+      }
+      void deleteThreadWithUndo(threadId);
+    },
+    [enabled],
+  );
 
   const deleteAllThreads = useCallback(() => {
     if (!enabled || !sessionId) {

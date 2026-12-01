@@ -67,7 +67,11 @@ export function hasDraft(sessionId: string | null, key: string): boolean {
 }
 
 /** Said only when it isn't obvious: a draft waits for the review, and a mentioned agent will reply. */
-function destinationHint(input: { reviewMode: boolean; prNumber: number | null; mentioned: string | null }): string | null {
+function destinationHint(input: {
+  reviewMode: boolean;
+  prNumber: number | null;
+  mentioned: string | null;
+}): string | null {
   const { reviewMode, prNumber, mentioned } = input;
   if (reviewMode && prNumber) {
     return mentioned ? `${mentioned} will reply` : `Posted to #${prNumber} when you submit`;
@@ -204,7 +208,12 @@ export function CommentForm(props: CommentFormProps) {
     }
     if (threadPending) {
       return (
-        <button onClick={() => submit(true)} disabled={!body.trim()} className={primaryClass} title="Saved as a draft with the rest of your review">
+        <button
+          onClick={() => submit(true)}
+          disabled={!body.trim()}
+          className={primaryClass}
+          title="Saved as a draft with the rest of your review"
+        >
           Add draft reply
         </button>
       );
@@ -245,25 +254,23 @@ export function CommentForm(props: CommentFormProps) {
     );
   };
 
-  const hint = !review.enabled
-    ? null
-    : replyAgent && !mentionsAgent(body)
-      ? (
-        <>
-          {sendToClaude ? `${replyAgent} will reply` : `Not sent to ${replyAgent}`}
-          {' · '}
-          <button
-            type="button"
-            onClick={() => setSendToClaude(!sendToClaude)}
-            className="underline decoration-text-muted/50 underline-offset-2 hover:text-text cursor-pointer"
-          >
-            {sendToClaude ? 'don’t send' : 'send'}
-          </button>
-        </>
-      )
-      : threadPending && mentioned
-        ? `${agentMeta(mentioned).short} replies when you submit`
-        : destinationHint({ reviewMode, prNumber, mentioned: mentioned ? agentMeta(mentioned).short : null });
+  const hint = !review.enabled ? null : replyAgent && !mentionsAgent(body) ? (
+    <>
+      {sendToClaude ? `${replyAgent} will reply` : `Not sent to ${replyAgent}`}
+      {' · '}
+      <button
+        type="button"
+        onClick={() => setSendToClaude(!sendToClaude)}
+        className="underline decoration-text-muted/50 underline-offset-2 hover:text-text cursor-pointer"
+      >
+        {sendToClaude ? 'don’t send' : 'send'}
+      </button>
+    </>
+  ) : threadPending && mentioned ? (
+    `${agentMeta(mentioned).short} replies when you submit`
+  ) : (
+    destinationHint({ reviewMode, prNumber, mentioned: mentioned ? agentMeta(mentioned).short : null })
+  );
 
   return (
     <div className="rounded-lg border border-border bg-bg transition-colors focus-within:border-focus">
@@ -302,7 +309,11 @@ export function CommentForm(props: CommentFormProps) {
             <TrashIcon size="sm" />
           </button>
         )}
-        <button onClick={onCancel} className={buttonGhost} title={body.trim() && storageKey ? 'Close. Your text is kept for next time.' : undefined}>
+        <button
+          onClick={onCancel}
+          className={buttonGhost}
+          title={body.trim() && storageKey ? 'Close. Your text is kept for next time.' : undefined}
+        >
           Cancel
         </button>
         {renderButtons()}

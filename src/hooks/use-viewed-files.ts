@@ -10,7 +10,11 @@ import { computeViewedState, fileHash, isLegacyHash, legacyFileHash } from '../l
 export function useViewedFiles(sessionId: string | null, diff: ParsedDiff | undefined, viewRef: string) {
   const queryClient = useQueryClient();
   const queryKey = ['viewed', sessionId];
-  const { data: viewed, isPending, isError } = useQuery({
+  const {
+    data: viewed,
+    isPending,
+    isError,
+  } = useQuery({
     queryKey,
     queryFn: () => tauri.listViewed(sessionId ?? ''),
     enabled: sessionId !== null,
@@ -34,7 +38,11 @@ export function useViewedFiles(sessionId: string | null, diff: ParsedDiff | unde
     return map;
   }, [diff, viewed]);
 
-  const { reviewed: reviewedFiles, changed: changedFiles, upgrade } = useMemo(() => computeViewedState(viewed ?? [], hashes, legacy), [viewed, hashes, legacy]);
+  const {
+    reviewed: reviewedFiles,
+    changed: changedFiles,
+    upgrade,
+  } = useMemo(() => computeViewedState(viewed ?? [], hashes, legacy), [viewed, hashes, legacy]);
   const upgraded = useRef(new Set<string>());
 
   useEffect(() => {
@@ -48,32 +56,37 @@ export function useViewedFiles(sessionId: string | null, diff: ParsedDiff | unde
         continue;
       }
       upgraded.current.add(key);
-      queryClient.setQueryData<ViewedFile[]>(['viewed', sessionId], (prev) => (prev ?? []).map((entry) => (entry.filePath === path ? { ...entry, contentHash } : entry)));
+      queryClient.setQueryData<ViewedFile[]>(['viewed', sessionId], (prev) =>
+        (prev ?? []).map((entry) => (entry.filePath === path ? { ...entry, contentHash } : entry)),
+      );
       tauri.setViewed(sessionId, path, contentHash, true, viewRef).catch(() => undefined);
     }
   }, [sessionId, upgrade, hashes, queryClient, viewRef]);
 
-  const setReviewed = useCallback((path: string, reviewed: boolean) => {
-    if (!sessionId) {
-      return;
-    }
-    const contentHash = hashes.get(path) ?? '';
-    queryClient.setQueryData<ViewedFile[]>(['viewed', sessionId], (prev) => {
-      const rest = (prev ?? []).filter((entry) => entry.filePath !== path);
-      return reviewed ? [...rest, { filePath: path, contentHash, blobId: null }] : rest;
-    });
-    tauri.setViewed(sessionId, path, contentHash, reviewed, viewRef).then(
-      () => {
-        if (reviewed) {
+  const setReviewed = useCallback(
+    (path: string, reviewed: boolean) => {
+      if (!sessionId) {
+        return;
+      }
+      const contentHash = hashes.get(path) ?? '';
+      queryClient.setQueryData<ViewedFile[]>(['viewed', sessionId], (prev) => {
+        const rest = (prev ?? []).filter((entry) => entry.filePath !== path);
+        return reviewed ? [...rest, { filePath: path, contentHash, blobId: null }] : rest;
+      });
+      tauri.setViewed(sessionId, path, contentHash, reviewed, viewRef).then(
+        () => {
+          if (reviewed) {
+            queryClient.invalidateQueries({ queryKey: ['viewed', sessionId] });
+          }
+        },
+        (error) => {
+          toast.error(tauri.errorMessage(error));
           queryClient.invalidateQueries({ queryKey: ['viewed', sessionId] });
-        }
-      },
-      (error) => {
-        toast.error(tauri.errorMessage(error));
-        queryClient.invalidateQueries({ queryKey: ['viewed', sessionId] });
-      },
-    );
-  }, [sessionId, hashes, queryClient, viewRef]);
+        },
+      );
+    },
+    [sessionId, hashes, queryClient, viewRef],
+  );
 
   return { reviewedFiles, changedFiles, hashes, setReviewed, loading: sessionId !== null && isPending && !isError };
 }

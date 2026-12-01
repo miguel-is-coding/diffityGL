@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseDiff } from '../../src/lib/diff-parser/parse.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const fixture = (name: string) =>
-  readFileSync(resolve(__dirname, './fixtures', name), 'utf-8');
+const fixture = (name: string) => readFileSync(resolve(__dirname, './fixtures', name), 'utf-8');
 
 describe('parseDiff', () => {
   describe('basic formats', () => {
@@ -25,13 +24,13 @@ describe('parseDiff', () => {
       expect(hunk.newStart).toBe(1);
       expect(hunk.newCount).toBe(6);
 
-      const addLines = hunk.lines.filter(l => l.type === 'add');
+      const addLines = hunk.lines.filter((l) => l.type === 'add');
       expect(addLines).toHaveLength(3);
       expect(addLines[0].content).toBe("const name = 'world';");
       expect(addLines[0].newLineNumber).toBe(2);
       expect(addLines[0].oldLineNumber).toBeNull();
 
-      const contextLines = hunk.lines.filter(l => l.type === 'context');
+      const contextLines = hunk.lines.filter((l) => l.type === 'context');
       expect(contextLines).toHaveLength(3);
       expect(contextLines[0].oldLineNumber).toBe(1);
       expect(contextLines[0].newLineNumber).toBe(1);
@@ -45,7 +44,7 @@ describe('parseDiff', () => {
 
       expect(result.files).toHaveLength(1);
       const hunk = result.files[0].hunks[0];
-      const delLines = hunk.lines.filter(l => l.type === 'delete');
+      const delLines = hunk.lines.filter((l) => l.type === 'delete');
       expect(delLines).toHaveLength(3);
       expect(delLines[0].content).toBe("  console.log('adding', a, b);");
       expect(delLines[0].oldLineNumber).toBe(2);
@@ -61,9 +60,9 @@ describe('parseDiff', () => {
       expect(result.files).toHaveLength(1);
       const hunk = result.files[0].hunks[0];
 
-      expect(hunk.lines.filter(l => l.type === 'add')).toHaveLength(3);
-      expect(hunk.lines.filter(l => l.type === 'delete')).toHaveLength(2);
-      expect(hunk.lines.filter(l => l.type === 'context')).toHaveLength(5);
+      expect(hunk.lines.filter((l) => l.type === 'add')).toHaveLength(3);
+      expect(hunk.lines.filter((l) => l.type === 'delete')).toHaveLength(2);
+      expect(hunk.lines.filter((l) => l.type === 'context')).toHaveLength(5);
 
       expect(result.files[0].additions).toBe(3);
       expect(result.files[0].deletions).toBe(2);
@@ -89,12 +88,8 @@ describe('parseDiff', () => {
       expect(result.files[1].newPath).toBe('runner.ts');
 
       expect(result.stats.filesChanged).toBe(2);
-      expect(result.stats.totalAdditions).toBe(
-        result.files[0].additions + result.files[1].additions
-      );
-      expect(result.stats.totalDeletions).toBe(
-        result.files[0].deletions + result.files[1].deletions
-      );
+      expect(result.stats.totalAdditions).toBe(result.files[0].additions + result.files[1].additions);
+      expect(result.stats.totalDeletions).toBe(result.files[0].deletions + result.files[1].deletions);
     });
 
     it('parses empty diff', () => {
@@ -143,9 +138,7 @@ describe('parseDiff', () => {
   describe('line number assignment', () => {
     it('assigns correct line numbers to context lines', () => {
       const result = parseDiff(fixture('single-file-additions.diff'));
-      const contextLines = result.files[0].hunks[0].lines.filter(
-        l => l.type === 'context'
-      );
+      const contextLines = result.files[0].hunks[0].lines.filter((l) => l.type === 'context');
 
       expect(contextLines[0].oldLineNumber).toBe(1);
       expect(contextLines[0].newLineNumber).toBe(1);
@@ -153,9 +146,7 @@ describe('parseDiff', () => {
 
     it('assigns correct line numbers to addition lines', () => {
       const result = parseDiff(fixture('single-file-additions.diff'));
-      const addLines = result.files[0].hunks[0].lines.filter(
-        l => l.type === 'add'
-      );
+      const addLines = result.files[0].hunks[0].lines.filter((l) => l.type === 'add');
 
       expect(addLines[0].oldLineNumber).toBeNull();
       expect(addLines[0].newLineNumber).toBe(2);
@@ -165,9 +156,7 @@ describe('parseDiff', () => {
 
     it('assigns correct line numbers to deletion lines', () => {
       const result = parseDiff(fixture('single-file-deletions.diff'));
-      const delLines = result.files[0].hunks[0].lines.filter(
-        l => l.type === 'delete'
-      );
+      const delLines = result.files[0].hunks[0].lines.filter((l) => l.type === 'delete');
 
       expect(delLines[0].newLineNumber).toBeNull();
       expect(delLines[0].oldLineNumber).toBe(2);
@@ -234,7 +223,7 @@ describe('parseDiff', () => {
     it('handles no newline at end of file', () => {
       const result = parseDiff(fixture('no-newline.diff'));
       const lines = result.files[0].hunks[0].lines;
-      const lastContext = lines.filter(l => l.type === 'context').pop();
+      const lastContext = lines.filter((l) => l.type === 'context').pop();
 
       expect(lastContext?.noNewline).toBe(true);
     });
@@ -274,7 +263,7 @@ describe('parseDiff', () => {
       const result = parseDiff(fixture('unicode-content.diff'));
 
       expect(result.files).toHaveLength(1);
-      const addLine = result.files[0].hunks[0].lines.find(l => l.type === 'add' && l.content.includes('emoji'));
+      const addLine = result.files[0].hunks[0].lines.find((l) => l.type === 'add' && l.content.includes('emoji'));
       expect(addLine).toBeDefined();
     });
 

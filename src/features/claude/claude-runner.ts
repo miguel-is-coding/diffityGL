@@ -4,7 +4,21 @@ import { toast } from 'sonner';
 import * as tauri from '../../lib/tauri';
 import { queryClient } from '../../lib/query-client';
 import { openComments, openSettingsAt } from '../../lib/ui-store';
-import type { AgentAction, AgentInfo, AgentMode, ContextChip, EarlierRun, GitStatus, LinkedProject, SentAs, PermissionDiff, PermissionOption, RepoThread, RunModel, Thread } from '../../lib/types';
+import type {
+  AgentAction,
+  AgentInfo,
+  AgentMode,
+  ContextChip,
+  EarlierRun,
+  GitStatus,
+  LinkedProject,
+  SentAs,
+  PermissionDiff,
+  PermissionOption,
+  RepoThread,
+  RunModel,
+  Thread,
+} from '../../lib/types';
 import { getRepoPathOrNull, refForSession, type GitHubDetails } from '../../lib/api';
 import { TREE_REF } from '../../lib/types';
 import { goToGuide, goToThread, viewLabel } from '../../lib/thread-location';
@@ -26,7 +40,12 @@ import { linkedEditTracker, noteLinkedChanges } from '../groups/linked-changes';
 
 export type ClaudeAction = Extract<
   AgentAction,
-  { kind: 'review' } | { kind: 'guide' } | { kind: 'chat' } | { kind: 'resolve' } | { kind: 'thread' } | { kind: 'reviewFeedback' }
+  | { kind: 'review' }
+  | { kind: 'guide' }
+  | { kind: 'chat' }
+  | { kind: 'resolve' }
+  | { kind: 'thread' }
+  | { kind: 'reviewFeedback' }
 >;
 
 export interface ClaudeRunContext {
@@ -315,7 +334,10 @@ export function enqueueClaude(action: ClaudeAction, context: ClaudeRunContext, f
     commentsAdded: 0,
     chatId: null,
     sessionId: null,
-    ref: action.kind === 'review' || action.kind === 'guide' ? action.ref : context.ref ?? refForSession(context.sessionId),
+    ref:
+      action.kind === 'review' || action.kind === 'guide'
+        ? action.ref
+        : (context.ref ?? refForSession(context.sessionId)),
     newThreadIds: [],
     agentId: null,
     skipsPrompts: false,
@@ -414,7 +436,15 @@ export async function sendQueuedNow(runId: string, interrupt = true) {
 
 /** The running turn of the chat open in this view, which a message typed now stops and goes ahead of (a steer). */
 export function steerTarget(repoPath: string, ref: string | null): ClaudeRun | null {
-  const run = useClaude.getState().runs.find((item) => item.state === 'running' && item.context.repoPath === repoPath && !!item.context.conversation && sameView(item.ref, ref));
+  const run = useClaude
+    .getState()
+    .runs.find(
+      (item) =>
+        item.state === 'running' &&
+        item.context.repoPath === repoPath &&
+        !!item.context.conversation &&
+        sameView(item.ref, ref),
+    );
   if (!run || isTaskPath(repoPath)) {
     return null;
   }
@@ -428,7 +458,15 @@ export function canSteer(repoPath: string, ref: string | null): boolean {
 
 function entryOf(run: ClaudeRun): QueueEntry {
   const repoPath = run.context.repoPath;
-  return { id: run.id, state: run.state, repoPath, lane: laneOf(run.action.kind), onCheckout: run.onCheckout, inTask: isTaskPath(repoPath), held: run.held };
+  return {
+    id: run.id,
+    state: run.state,
+    repoPath,
+    lane: laneOf(run.action.kind),
+    onCheckout: run.onCheckout,
+    inTask: isTaskPath(repoPath),
+    held: run.held,
+  };
 }
 
 /** The running run a new one would wait for, given what it does: an edit, or a review of the checked-out code. */
@@ -475,7 +513,9 @@ export async function stopRun(runId: string) {
   }
   if (run.context.conversation) {
     useClaude.setState((state) => ({
-      runs: state.runs.map((item) => (item.state === 'queued' && inView(item, run.context.repoPath, run.ref) ? { ...item, held: true } : item)),
+      runs: state.runs.map((item) =>
+        item.state === 'queued' && inView(item, run.context.repoPath, run.ref) ? { ...item, held: true } : item,
+      ),
     }));
   }
   await cancelRunning(run);
@@ -523,12 +563,21 @@ export function cancelQueuedRun(runId: string) {
 }
 
 export async function stopProject(repoPath: string) {
-  const running = useClaude.getState().runs.filter((run) => run.state === 'running' && run.context.repoPath === repoPath);
-  useClaude.setState((state) => ({ runs: state.runs.filter((run) => run.context.repoPath !== repoPath || run.state === 'running') }));
+  const running = useClaude
+    .getState()
+    .runs.filter((run) => run.state === 'running' && run.context.repoPath === repoPath);
+  useClaude.setState((state) => ({
+    runs: state.runs.filter((run) => run.context.repoPath !== repoPath || run.state === 'running'),
+  }));
   await Promise.all(running.map(cancelRunning));
 }
 
-export async function answerClaudePermission(requestId: string, optionId: string | null, forRun = false, skipPrompts = false) {
+export async function answerClaudePermission(
+  requestId: string,
+  optionId: string | null,
+  forRun = false,
+  skipPrompts = false,
+) {
   const permission = useClaude.getState().permissions.find((item) => item.requestId === requestId);
   if (!permission) {
     return;
@@ -657,7 +706,12 @@ function summarize(message: string): string {
 }
 
 /** Plain message for known failures; raw output stays behind "Copy details". */
-function showFailure(title: string, failure: ClaudeFailure, meta: AgentMeta | null, again?: { label: string; onClick: () => void }) {
+function showFailure(
+  title: string,
+  failure: ClaudeFailure,
+  meta: AgentMeta | null,
+  again?: { label: string; onClick: () => void },
+) {
   const name = meta?.name ?? 'The agent';
   if (failure.code === 'agent_auth_required') {
     toast.error(title, {
@@ -675,7 +729,10 @@ function showFailure(title: string, failure: ClaudeFailure, meta: AgentMeta | nu
   }
   const multiline = failure.message.trim().includes('\n');
   const details = multiline
-    ? { label: 'Copy details', onClick: () => void navigator.clipboard.writeText(failure.message).catch(() => undefined) }
+    ? {
+        label: 'Copy details',
+        onClick: () => void navigator.clipboard.writeText(failure.message).catch(() => undefined),
+      }
     : undefined;
   toast.error(title, {
     description: summarize(failure.message) || undefined,
@@ -702,7 +759,11 @@ function checkedOutPrLabel(repoPath: string, ref: string): string | null {
 }
 
 export function runViewLabel(repoPath: string, ref: string): string {
-  return checkedOutPrLabel(repoPath, ref) ?? cachedRepoThreads(repoPath).find((thread) => thread.ref === ref)?.refLabel ?? viewLabel(ref);
+  return (
+    checkedOutPrLabel(repoPath, ref) ??
+    cachedRepoThreads(repoPath).find((thread) => thread.ref === ref)?.refLabel ??
+    viewLabel(ref)
+  );
 }
 
 function refForThread(repoPath: string, threadId: string): string | null {
@@ -719,7 +780,9 @@ export function openRunResult(repoPath: string, ref: string | null, threadIds: s
     return;
   }
   const repoThreads = cachedRepoThreads(repoPath);
-  const onDiff = threadIds.filter((id) => (repoThreads.find((thread) => thread.id === id)?.anchor ?? 'current') === 'current');
+  const onDiff = threadIds.filter(
+    (id) => (repoThreads.find((thread) => thread.id === id)?.anchor ?? 'current') === 'current',
+  );
   if (threadIds.length > 1 || onDiff.length < threadIds.length) {
     openComments();
   }
@@ -751,7 +814,8 @@ function projectPrefix(repoPath: string): string {
 }
 
 function finishedMessage(run: ClaudeRun, added: number, name: string): string {
-  const where = run.ref && !diffOnScreen(run.context.repoPath, run.ref) ? ` on ${runViewLabel(run.context.repoPath, run.ref)}` : '';
+  const where =
+    run.ref && !diffOnScreen(run.context.repoPath, run.ref) ? ` on ${runViewLabel(run.context.repoPath, run.ref)}` : '';
   if (run.action.kind === 'review') {
     if (added === 0) {
       return `${name} finished reviewing${where} — no comments`;
@@ -791,14 +855,23 @@ async function postRepliesToGitHub(sessionId: string, threadIds: string[], name:
   return posted;
 }
 
-function batchOutcome(threads: Thread[], threadIds: string[], name: string): { title: string; detail: string | null } | null {
+function batchOutcome(
+  threads: Thread[],
+  threadIds: string[],
+  name: string,
+): { title: string; detail: string | null } | null {
   if (threadIds.length === 0) {
     return null;
   }
   const worked = threads.filter((thread) => threadIds.includes(thread.id));
   // Your threads stay open once the agent is done with them, marked addressed, until you resolve them.
   const resolved = worked.filter((thread) => thread.status !== 'open' || !!thread.addressedBy).length;
-  const replied = worked.filter((thread) => thread.status === 'open' && !thread.addressedBy && thread.comments[thread.comments.length - 1]?.authorType === 'agent').length;
+  const replied = worked.filter(
+    (thread) =>
+      thread.status === 'open' &&
+      !thread.addressedBy &&
+      thread.comments[thread.comments.length - 1]?.authorType === 'agent',
+  ).length;
   const untouched = worked.length - resolved - replied;
   const plural = (count: number) => `${count} comment${count === 1 ? '' : 's'}`;
   if (resolved + replied === 0) {
@@ -855,7 +928,9 @@ async function execute(run: ClaudeRun) {
     actionKind: run.action.kind,
     commentId: commentOf(run.action),
     startedAt,
-    prompt: run.context.conversation ? { text: run.context.text ?? '', chips: run.context.chips ?? [], sentAs: run.context.sentAs ?? null } : null,
+    prompt: run.context.conversation
+      ? { text: run.context.text ?? '', chips: run.context.chips ?? [], sentAs: run.context.sentAs ?? null }
+      : null,
   });
   queryClient.invalidateQueries({ queryKey: ['chats', repoPath] });
   if (useClaude.getState().runs.find((item) => item.id === run.id)?.stopRequested) {
@@ -895,7 +970,14 @@ async function execute(run: ClaudeRun) {
         run.id,
         threads
           .filter((thread) => fresh.has(thread.id))
-          .map((thread) => ({ kind: 'comment' as const, id: thread.id, filePath: thread.filePath, line: thread.startLine, body: thread.comments[0]?.body ?? '', at: Date.now() })),
+          .map((thread) => ({
+            kind: 'comment' as const,
+            id: thread.id,
+            filePath: thread.filePath,
+            line: thread.startLine,
+            body: thread.comments[0]?.body ?? '',
+            at: Date.now(),
+          })),
       );
     })
     .catch(() => null);
@@ -903,29 +985,39 @@ async function execute(run: ClaudeRun) {
   let failed: ClaudeFailure | null = null;
   let cancelled = false;
   try {
-    await tauri.sendPrompt(chat.id, run.context.text ?? '', run.context.chips ?? [], run.context.sentAs ?? null, [...(chat.carried ? [chat.carried] : []), ...(run.context.earlier ?? [])], run.action, model, projects, (event) => {
-      if (event.type === 'permissionRequest') {
-        const permission: ClaudePermission = {
-          runId: run.id,
-          repoPath: run.context.repoPath,
-          requestId: event.requestId,
-          title: event.title,
-          options: event.options,
-          diff: event.diff ?? null,
-        };
-        useClaude.setState((state) => ({ permissions: [...state.permissions, permission] }));
-        return;
-      }
-      linkedEdits.record(event);
-      recordEvent(run.id, event);
-      if (event.type === 'error') {
-        failed = { code: event.code ?? '', message: event.message };
-        return;
-      }
-      if (event.type === 'done' && event.stopReason === 'cancelled') {
-        cancelled = true;
-      }
-    });
+    await tauri.sendPrompt(
+      chat.id,
+      run.context.text ?? '',
+      run.context.chips ?? [],
+      run.context.sentAs ?? null,
+      [...(chat.carried ? [chat.carried] : []), ...(run.context.earlier ?? [])],
+      run.action,
+      model,
+      projects,
+      (event) => {
+        if (event.type === 'permissionRequest') {
+          const permission: ClaudePermission = {
+            runId: run.id,
+            repoPath: run.context.repoPath,
+            requestId: event.requestId,
+            title: event.title,
+            options: event.options,
+            diff: event.diff ?? null,
+          };
+          useClaude.setState((state) => ({ permissions: [...state.permissions, permission] }));
+          return;
+        }
+        linkedEdits.record(event);
+        recordEvent(run.id, event);
+        if (event.type === 'error') {
+          failed = { code: event.code ?? '', message: event.message };
+          return;
+        }
+        if (event.type === 'done' && event.stopReason === 'cancelled') {
+          cancelled = true;
+        }
+      },
+    );
   } catch (error) {
     failed = toFailure(error);
   } finally {
@@ -980,14 +1072,17 @@ async function execute(run: ClaudeRun) {
     if (run.action.kind === 'guide') {
       const guide = await tauri.getGuide(sessionId).catch(() => null);
       if (!guide || Date.parse(guide.createdAt) < startedAt) {
-        toast.error(`${projectPrefix(repoPath)}${meta.short} finished without saving a guide`, { description: 'Open the activity to see what it did, then try again.' });
+        toast.error(`${projectPrefix(repoPath)}${meta.short} finished without saving a guide`, {
+          description: 'Open the activity to see what it did, then try again.',
+        });
         return;
       }
       const chapters = `${guide.chapters.length} chapter${guide.chapters.length === 1 ? '' : 's'}`;
       const elsewhere = !!ref && !isGuideOnScreen(run.context.repoPath, ref);
       toast.success(`${projectPrefix(repoPath)}${meta.short} wrote a guide · ${chapters}`, {
         description: elsewhere && ref ? runViewLabel(run.context.repoPath, ref) : undefined,
-        action: elsewhere && ref ? { label: 'Open guide', onClick: () => goToGuide(run.context.repoPath, ref) } : undefined,
+        action:
+          elsewhere && ref ? { label: 'Open guide', onClick: () => goToGuide(run.context.repoPath, ref) } : undefined,
       });
       return;
     }
@@ -996,23 +1091,48 @@ async function execute(run: ClaudeRun) {
     const after = await tauri.listThreads(sessionId).catch(() => []);
     // Only threads still open need the user; resolved ones are done and would just bury them.
     const touched = new Set([...newThreadIds, ...finished.threadIds]);
-    const needsYou = after.filter((thread) => touched.has(thread.id) && thread.status === 'open').map((thread) => thread.id);
+    const needsYou = after
+      .filter((thread) => touched.has(thread.id) && thread.status === 'open')
+      .map((thread) => thread.id);
     const addressed = addressedThreadIds(after, touched);
     const hasTarget = !!ref && needsYou.length > 0;
     const batch = run.action.kind === 'resolve' ? batchOutcome(after, finished.threadIds, meta.short) : null;
     const posted = await postRepliesToGitHub(sessionId, run.context.postRepliesToGitHub ?? [], meta.short);
     const postedNote = posted > 0 ? `Posted ${posted} repl${posted === 1 ? 'y' : 'ies'} to GitHub` : null;
-    const checkNote = addressed.length > 0 ? `Check ${addressed.length === 1 ? 'it' : 'each'}, then resolve. ] goes to the next.` : null;
-    const description = (batch ? [batch.detail, postedNote, checkNote] : [postedNote, checkNote]).filter(Boolean).join(' · ') || undefined;
+    const checkNote =
+      addressed.length > 0
+        ? `Check ${addressed.length === 1 ? 'it' : 'each'}, then resolve. ] goes to the next.`
+        : null;
+    const description =
+      (batch ? [batch.detail, postedNote, checkNote] : [postedNote, checkNote]).filter(Boolean).join(' · ') ||
+      undefined;
     // The panel shows this view: the run's card there has the outcome and its comments, so a toast would only cover it.
-    if (usePanel.getState().open && ref && viewOnScreen(repoPath, ref) && !batch && addressed.length === 0 && !postedNote) {
+    if (
+      usePanel.getState().open &&
+      ref &&
+      viewOnScreen(repoPath, ref) &&
+      !batch &&
+      addressed.length === 0 &&
+      !postedNote
+    ) {
       return;
     }
-    const showAction = hasTarget ? { label: needsYou.length === 1 ? 'Show comment' : `Show ${needsYou.length} open`, onClick: () => openRunResult(run.context.repoPath, ref, needsYou) } : undefined;
+    const showAction = hasTarget
+      ? {
+          label: needsYou.length === 1 ? 'Show comment' : `Show ${needsYou.length} open`,
+          onClick: () => openRunResult(run.context.repoPath, ref, needsYou),
+        }
+      : undefined;
     toast.success(`${projectPrefix(repoPath)}${batch?.title ?? finishedMessage(finished, added, meta.short)}`, {
       description,
       duration: hasTarget ? 12_000 : undefined,
-      action: ref && addressed.length > 0 ? { label: reviewFixesLabel(addressed.length), onClick: () => reviewAddressed(run.context.repoPath, ref, addressed) } : showAction,
+      action:
+        ref && addressed.length > 0
+          ? {
+              label: reviewFixesLabel(addressed.length),
+              onClick: () => reviewAddressed(run.context.repoPath, ref, addressed),
+            }
+          : showAction,
     });
   }
 }
@@ -1041,19 +1161,34 @@ async function chatFor(run: ClaudeRun, setup: ChatSetup): Promise<{ id: string; 
   }
   const current = conversationFor(repoPath, ref);
   if (current?.chatId && current.agentId === agentId && current.editable === editable) {
-    const stillThere = await tauri.getChatMessages(current.chatId).then(() => true, () => false);
+    const stillThere = await tauri.getChatMessages(current.chatId).then(
+      () => true,
+      () => false,
+    );
     if (stillThere) {
       return { id: current.chatId };
     }
   }
-  const shownSince = current ? undefined : defaultSince(await tauri.listChats(repoPath, ref ?? undefined).catch(() => []));
+  const shownSince = current
+    ? undefined
+    : defaultSince(await tauri.listChats(repoPath, ref ?? undefined).catch(() => []));
   const before = current?.chatId ? transcriptOf(await tauri.getChatMessages(current.chatId).catch(() => [])) : '';
-  const chat = await tauri.startChat({ repoPath, agentId, mode, sessionId, title: conversationTitle(run.context.text ?? ''), kind: 'conversation' });
+  const chat = await tauri.startChat({
+    repoPath,
+    agentId,
+    mode,
+    sessionId,
+    title: conversationTitle(run.context.text ?? ''),
+    kind: 'conversation',
+  });
   continueConversation(repoPath, ref, chat, shownSince);
   if (!before) {
     return chat;
   }
-  return { id: chat.id, carried: { title: 'Your conversation so far in this view, from an earlier chat', summary: before } };
+  return {
+    id: chat.id,
+    carried: { title: 'Your conversation so far in this view, from an earlier chat', summary: before },
+  };
 }
 
 function threadRef(run: ClaudeRun): string | null {
@@ -1068,10 +1203,7 @@ function threadRef(run: ClaudeRun): string | null {
  * switches runs to running with no await in between, so a slot that just opened is never taken twice. */
 function schedule() {
   const runs = useClaude.getState().runs;
-  const ids = startable(
-    runs.map(entryOf),
-    taskLimit,
-  );
+  const ids = startable(runs.map(entryOf), taskLimit);
   for (const id of ids) {
     const run = runs.find((item) => item.id === id);
     if (!run) {
@@ -1129,7 +1261,10 @@ export function useBusyThreadIds(): Set<string> {
 /** Oldest first. */
 export function useRunningRuns(repoPath: string): ClaudeRun[] {
   const runs = useClaude((state) => state.runs);
-  return useMemo(() => runs.filter((run) => run.state === 'running' && run.context.repoPath === repoPath), [runs, repoPath]);
+  return useMemo(
+    () => runs.filter((run) => run.state === 'running' && run.context.repoPath === repoPath),
+    [runs, repoPath],
+  );
 }
 
 export function useRunInTheWay(repoPath: string, lane: Lane, onCheckout = true): ClaudeRun | null {
@@ -1153,7 +1288,9 @@ export function useThreadRunLabel(threadId: string): string {
 }
 
 export function useQueuedCount(repoPath: string): number {
-  return useClaude((state) => state.runs.filter((run) => run.state === 'queued' && run.context.repoPath === repoPath).length);
+  return useClaude(
+    (state) => state.runs.filter((run) => run.state === 'queued' && run.context.repoPath === repoPath).length,
+  );
 }
 
 /** Projects with an agent run going. */

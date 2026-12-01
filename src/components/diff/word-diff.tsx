@@ -45,7 +45,7 @@ function applySyntaxToText(text: string, offset: number, syntaxTokens: SyntaxTok
     nodes.push(
       <span key={`${tokenIdx}-${sliceStart}`} style={token.color ? { color: token.color } : undefined}>
         {slice}
-      </span>
+      </span>,
     );
 
     textPos = sliceEnd;

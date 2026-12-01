@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo } from '../../hooks/use-info';
-import { expectsPullRequest, useBaseBranchState, useBranches, useGitHubAuth, useGitHubPr, useGitStatus, useRecentCommits, useRepoMeta } from '../../hooks/use-repo-state';
+import {
+  expectsPullRequest,
+  useBaseBranchState,
+  useBranches,
+  useGitHubAuth,
+  useGitHubPr,
+  useGitStatus,
+  useRecentCommits,
+  useRepoMeta,
+} from '../../hooks/use-repo-state';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -8,7 +17,16 @@ import { diffOptions } from '../../queries/diff';
 import { ReviewPopover, requestAskClaude } from '../../features/claude/review-form';
 import { agentMeta } from '../../features/claude/agents';
 import { usePullRequests } from '../../features/pr/pull-requests-dialog';
-import { checkoutPullRequest, openPrWorktree, openPullRequestIn, openViewedReview, reviewEnded, useMergeLeftoverReview, usePrWorkMode, useViewedPrs } from '../../features/pr/pr-checkout';
+import {
+  checkoutPullRequest,
+  openPrWorktree,
+  openPullRequestIn,
+  openViewedReview,
+  reviewEnded,
+  useMergeLeftoverReview,
+  usePrWorkMode,
+  useViewedPrs,
+} from '../../features/pr/pr-checkout';
 import { prViewRefFor, viewedPrNumber } from '../../lib/pr-ref';
 import { WorkingBadge } from '../ui/working-badge';
 import { BranchSwitcher } from '../../features/pr/branch-switcher';
@@ -19,7 +37,15 @@ import { DiffStatBar } from '../ui/diff-stat-bar';
 import { ListRow, ListRowSkeleton, StatCell } from '../ui/list-row';
 import { NewTaskButton, TaskSections } from '../../features/tasks/task-list';
 import { RemoveWorktreeDialog } from '../../features/tasks/remove-worktree';
-import { isBusy, isPrTask, prTitleOf, statusLabel, useRepoTasks, useTaskStatuses, useUnsavedWorktrees } from '../../features/tasks/tasks';
+import {
+  isBusy,
+  isPrTask,
+  prTitleOf,
+  statusLabel,
+  useRepoTasks,
+  useTaskStatuses,
+  useUnsavedWorktrees,
+} from '../../features/tasks/tasks';
 import { openTask } from '../../features/tasks/task-menu';
 import type { Task } from '../../lib/types';
 import { Skeleton, useElapsed, useLatch, useRevealClass } from '../ui/skeleton';
@@ -37,21 +63,50 @@ import { isOpenThread, useRepoThreads } from '../../hooks/use-repo-threads';
 import { openSettingsAt } from '../../lib/ui-store';
 import { cn } from '../../lib/cn';
 import { buttonClaude, buttonGhost, buttonOutline, buttonPrimary, inputField } from '../ui/button-styles';
-import { ArrowLeftIcon, ChangesIcon, CheckCircleIcon, ChevronDownIcon, CommentIcon, GitCommitIcon, EditorIcon, FilesIcon, FolderSimpleIcon, GitCompareIcon, GitHubIcon, GitPullRequestIcon, SearchIcon, SparkleIcon, TrashIcon, XIcon } from '../ui/icon';
+import {
+  ArrowLeftIcon,
+  ChangesIcon,
+  CheckCircleIcon,
+  ChevronDownIcon,
+  CommentIcon,
+  GitCommitIcon,
+  EditorIcon,
+  FilesIcon,
+  FolderSimpleIcon,
+  GitCompareIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  SearchIcon,
+  SparkleIcon,
+  TrashIcon,
+  XIcon,
+} from '../ui/icon';
 import { Popover } from '../ui/popover';
 import { Panel } from '../ui/panel';
 import { CompareForm } from './compare-form';
 import { useRestoredScroll, useViewState } from '../../lib/view-state';
 import { useNavigate } from 'react-router';
 import { clearSkippedView, diffRefOf, useSkippedView } from '../../features/welcome/resume';
-import { commentOf, runLabel, runVerb, runViewLabel, showRun, useRunningRuns } from '../../features/claude/claude-runner';
+import {
+  commentOf,
+  runLabel,
+  runVerb,
+  runViewLabel,
+  showRun,
+  useRunningRuns,
+} from '../../features/claude/claude-runner';
 import { sameView } from '../../features/claude/conversation';
 
 interface DashboardProps {
   onNavigate: (ref: string) => void;
 }
 
-function ComparePopover(props: { onNavigate: (ref: string) => void; defaultBase: string | null; label?: string; className?: string }) {
+function ComparePopover(props: {
+  onNavigate: (ref: string) => void;
+  defaultBase: string | null;
+  label?: string;
+  className?: string;
+}) {
   const { onNavigate, defaultBase, label, className } = props;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -66,9 +121,7 @@ function ComparePopover(props: { onNavigate: (ref: string) => void; defaultBase:
       >
         <GitCompareIcon className="w-3.5 h-3.5 text-text-secondary" />
         {label ?? 'Compare'}
-        {!label && (
-          <ChevronDownIcon className="w-3 h-3 text-text-secondary" />
-        )}
+        {!label && <ChevronDownIcon className="w-3 h-3 text-text-secondary" />}
       </button>
       <Popover open={open} onClose={close} anchorRef={ref} align="end" width={340} className="p-3 overflow-visible">
         <CompareForm
@@ -94,7 +147,11 @@ function useDiffSummary(ref: string | null): { summary: DiffSummary | null; load
     return { summary: null, loading: query.isPending && !query.isError };
   }
   return {
-    summary: { files: query.data.files.length, additions: query.data.stats.totalAdditions, deletions: query.data.stats.totalDeletions },
+    summary: {
+      files: query.data.files.length,
+      additions: query.data.stats.totalAdditions,
+      deletions: query.data.stats.totalDeletions,
+    },
     loading: false,
   };
 }
@@ -104,7 +161,9 @@ function StatLine(props: { summary: DiffSummary }) {
 
   return (
     <span className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xs tabular-nums">
-      <span className="text-text-secondary">{summary.files} file{summary.files === 1 ? '' : 's'}</span>
+      <span className="text-text-secondary">
+        {summary.files} file{summary.files === 1 ? '' : 's'}
+      </span>
       {summary.additions > 0 && <span className="font-mono text-diff-added">+{summary.additions}</span>}
       {summary.deletions > 0 && <span className="font-mono text-diff-deleted">−{summary.deletions}</span>}
       <DiffStatBar additions={summary.additions} deletions={summary.deletions} />
@@ -116,7 +175,10 @@ function OpenComments(props: { count: number }) {
   const { count } = props;
 
   return (
-    <span className="shrink-0 inline-flex items-center gap-1 tabular-nums" title={`${count} open comment${count === 1 ? '' : 's'}`}>
+    <span
+      className="shrink-0 inline-flex items-center gap-1 tabular-nums"
+      title={`${count} open comment${count === 1 ? '' : 's'}`}
+    >
       <CommentIcon size="xs" />
       {count}
     </span>
@@ -138,17 +200,31 @@ interface Candidate {
 }
 
 /** What to look at first, as one bar: what it is and its size on the left, the actions on the right. */
-function Hero(props: { item: Candidate; working: { label: string; open: () => void } | null; onReview: (ref: string) => void; className?: string }) {
+function Hero(props: {
+  item: Candidate;
+  working: { label: string; open: () => void } | null;
+  onReview: (ref: string) => void;
+  className?: string;
+}) {
   const { item, working, onReview, className } = props;
   const [asking, setAsking] = useState(false);
   const askRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <section className={cn('mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-bg-secondary px-4 py-3.5', className)}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-text-secondary">{item.icon}</span>
+    <section
+      className={cn(
+        'mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-bg-secondary px-4 py-3.5',
+        className,
+      )}
+    >
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-text-secondary">
+        {item.icon}
+      </span>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate text-[14px] font-semibold text-text" title={item.title}>{item.title}</h2>
+          <h2 className="truncate text-[14px] font-semibold text-text" title={item.title}>
+            {item.title}
+          </h2>
           <span className="shrink-0 text-[11px] font-medium text-text-muted">Up next · {item.eyebrow}</span>
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-3">
@@ -222,7 +298,11 @@ function HomeActions(props: { editorName: string }) {
         Browse files
       </button>
       <button
-        onClick={() => openInEditor('').catch((error) => toast.error('Could not open the editor', { description: errorMessage(error) }))}
+        onClick={() =>
+          openInEditor('').catch((error) =>
+            toast.error('Could not open the editor', { description: errorMessage(error) }),
+          )
+        }
         className={cn(buttonOutline, 'h-7')}
       >
         <EditorIcon size="sm" className="text-text-secondary" />
@@ -281,7 +361,10 @@ export function Dashboard(props: DashboardProps) {
   const historyQuery = useInfiniteQuery(commitListOptions(''));
   const editor = useEditorNameState();
   const branchPrKey = `${nav.repoPath}\n${status?.branch ?? info?.branch ?? ''}`;
-  const expectPr = hasRemote && auth?.authenticated !== false && expectsPullRequest(branchPrKey, status?.branch ?? null, status?.upstream);
+  const expectPr =
+    hasRemote &&
+    auth?.authenticated !== false &&
+    expectsPullRequest(branchPrKey, status?.branch ?? null, status?.upstream);
   const prBudgetSpent = useElapsed(expectPr ? 1500 : 600);
   const listBudgetSpent = useElapsed(600);
   const localBudgetSpent = useElapsed(3000);
@@ -293,11 +376,28 @@ export function Dashboard(props: DashboardProps) {
   const unsavedWorktrees = useUnsavedWorktrees(worktrees, worktreeStatuses);
   const { mode: workMode } = usePrWorkMode();
   const workActions = (number: number, stayOn?: string) => {
-    const worktree = { label: 'Open in worktree', title: 'Edit in a separate folder; your branch stays as it is', icon: <FolderSimpleIcon size="sm" />, onSelect: () => void openPrWorktree(nav.repoPath, number, nav) };
-    const checkout = { label: 'Check out', title: 'Switch this folder to the PR’s branch to edit it', icon: <GitPullRequestIcon size="sm" />, onSelect: () => void checkoutPullRequest(nav.repoPath, `#${number}`, nav, stayOn) };
-    return workMode === 'checkout' ? [{ ...checkout, separated: true }, worktree] : [{ ...worktree, separated: true }, checkout];
+    const worktree = {
+      label: 'Open in worktree',
+      title: 'Edit in a separate folder; your branch stays as it is',
+      icon: <FolderSimpleIcon size="sm" />,
+      onSelect: () => void openPrWorktree(nav.repoPath, number, nav),
+    };
+    const checkout = {
+      label: 'Check out',
+      title: 'Switch this folder to the PR’s branch to edit it',
+      icon: <GitPullRequestIcon size="sm" />,
+      onSelect: () => void checkoutPullRequest(nav.repoPath, `#${number}`, nav, stayOn),
+    };
+    return workMode === 'checkout'
+      ? [{ ...checkout, separated: true }, worktree]
+      : [{ ...worktree, separated: true }, checkout];
   };
-  const githubAction = (url: string) => ({ label: 'Open on GitHub', icon: <GitHubIcon size="sm" />, separated: true, onSelect: () => void openUrl(url) });
+  const githubAction = (url: string) => ({
+    label: 'Open on GitHub',
+    icon: <GitHubIcon size="sm" />,
+    separated: true,
+    onSelect: () => void openUrl(url),
+  });
   const [removing, setRemoving] = useState<Task | null>(null);
   const runs = useRunningRuns(nav.repoPath);
   const runOn = (ref: string) => runs.find((item) => sameView(item.ref, ref) && !commentOf(item.action)) ?? null;
@@ -321,7 +421,8 @@ export function Dashboard(props: DashboardProps) {
   }, []);
 
   const uncommitted = status ? status.staged + status.unstaged + status.untracked : 0;
-  const branchBase = !details && base && branch && branch !== base && base.replace(/^(origin|upstream)\//, '') !== branch ? base : null;
+  const branchBase =
+    !details && base && branch && branch !== base && base.replace(/^(origin|upstream)\//, '') !== branch ? base : null;
   const branchRef = branchBase ? `${branchBase}...HEAD` : null;
   const prRef = details?.pr.state === 'OPEN' ? prDiffRef(details) : null;
   const last = recent?.commits[0] ?? null;
@@ -335,13 +436,22 @@ export function Dashboard(props: DashboardProps) {
   useMergeLeftoverReview(nav.repoPath, viewedQuery.data, details?.prNumber ?? null);
   const viewedReviews = (viewedQuery.data ?? []).filter((pr) => pr.number !== details?.prNumber);
   const openReviews = viewedReviews.filter((pr) => !reviewEnded(pr) && !worktreeNumbers.has(pr.number));
-  const reviewRef = (pr: { number: number; baseRef: string; baseRemote: string | null }) => (pr.baseRef ? prViewRefFor(pr) : null);
+  const reviewRef = (pr: { number: number; baseRef: string; baseRemote: string | null }) =>
+    pr.baseRef ? prViewRefFor(pr) : null;
   const reviewRefs = new Set(viewedReviews.map(reviewRef).filter((ref): ref is string => !!ref));
   const reviewNumbers = new Set(viewedReviews.map((pr) => pr.number));
 
-  const settled = (query: { isPending: boolean; isError: boolean; fetchStatus: string }) => !query.isPending || query.isError || query.fetchStatus === 'idle';
-  const localSettled = settled(statusQuery) && settled(metaQuery) && settled(branchesQuery) && settled(threadsQuery) && settled(recentQuery) && settled(historyQuery) && settled(viewedQuery)
-    && (localBudgetSpent || (!basePending && !work.loading && !branchDiff.loading));
+  const settled = (query: { isPending: boolean; isError: boolean; fetchStatus: string }) =>
+    !query.isPending || query.isError || query.fetchStatus === 'idle';
+  const localSettled =
+    settled(statusQuery) &&
+    settled(metaQuery) &&
+    settled(branchesQuery) &&
+    settled(threadsQuery) &&
+    settled(recentQuery) &&
+    settled(historyQuery) &&
+    settled(viewedQuery) &&
+    (localBudgetSpent || (!basePending && !work.loading && !branchDiff.loading));
   const prSettled = settled(metaQuery) && (!hasRemote || (settled(authQuery) && !prLoading));
   const ready = useLatch(localSettled && (prSettled || prBudgetSpent) && (!prsLoading || listBudgetSpent));
   const reveal = useRevealClass(!ready);
@@ -350,9 +460,18 @@ export function Dashboard(props: DashboardProps) {
   if (uncommitted > 0) {
     const files = work.summary?.files ?? uncommitted;
     candidates.push({
-      key: 'work', ref: 'work', icon: <ChangesIcon size="sm" />, eyebrow: 'Uncommitted changes',
+      key: 'work',
+      ref: 'work',
+      icon: <ChangesIcon size="sm" />,
+      eyebrow: 'Uncommitted changes',
       title: `${files} file${files === 1 ? '' : 's'} changed since your last commit`,
-      explain: [status?.staged ? `${status.staged} staged` : null, status?.unstaged ? `${status.unstaged} unstaged` : null, status?.untracked ? `${status.untracked} new` : null].filter(Boolean).join(' · '),
+      explain: [
+        status?.staged ? `${status.staged} staged` : null,
+        status?.unstaged ? `${status.unstaged} unstaged` : null,
+        status?.untracked ? `${status.untracked} new` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       summary: work.summary,
       summaryLoading: work.loading,
       action: 'View changes',
@@ -360,7 +479,10 @@ export function Dashboard(props: DashboardProps) {
   }
   if (branchRef && base && branchDiff.summary && branchDiff.summary.files > 0) {
     candidates.push({
-      key: 'branch', ref: base, icon: <GitCompareIcon size="sm" />, eyebrow: 'This branch',
+      key: 'branch',
+      ref: base,
+      icon: <GitCompareIcon size="sm" />,
+      eyebrow: 'This branch',
       title: `${branch} vs ${base.replace(/^origin\//, '')}`,
       explain: `Everything on this branch since it split from ${base.replace(/^origin\//, '')}`,
       summary: branchDiff.summary,
@@ -373,10 +495,16 @@ export function Dashboard(props: DashboardProps) {
   };
 
   const signedOutEarly = hasRemote && !!auth && !auth.authenticated;
-  const openThreads = (repoThreads ?? []).filter((thread) => isOpenThread(thread) && !thread.otherBranch && !thread.unassigned);
+  const openThreads = (repoThreads ?? []).filter(
+    (thread) => isOpenThread(thread) && !thread.otherBranch && !thread.unassigned,
+  );
   const threadGroups = new Map<string, { label: string; count: number; claude: number }>();
   for (const thread of openThreads) {
-    const group = threadGroups.get(thread.ref) ?? { label: runViewLabel(nav.repoPath, thread.ref), count: 0, claude: 0 };
+    const group = threadGroups.get(thread.ref) ?? {
+      label: runViewLabel(nav.repoPath, thread.ref),
+      count: 0,
+      claude: 0,
+    };
     group.count += 1;
     if (thread.authorType === 'agent') {
       group.claude += 1;
@@ -390,13 +518,18 @@ export function Dashboard(props: DashboardProps) {
     }
     onNavigate(ref);
   };
-  const ownCommentGroups = [...threadGroups.entries()].filter(([ref]) => !reviewRefs.has(ref) && viewedPrNumber(ref) === null);
+  const ownCommentGroups = [...threadGroups.entries()].filter(
+    ([ref]) => !reviewRefs.has(ref) && viewedPrNumber(ref) === null,
+  );
   const ownCommentCount = ownCommentGroups.reduce((sum, [, group]) => sum + group.count, 0);
   const firstCommentGroup = ownCommentGroups.find(([ref]) => ref !== prRef);
   if (candidates.length === 0 && firstCommentGroup) {
     const [ref, group] = firstCommentGroup;
     candidates.push({
-      key: 'comments', ref, icon: <CommentIcon size="sm" className={group.claude > 0 ? 'text-claude' : undefined} />, eyebrow: 'Open comments',
+      key: 'comments',
+      ref,
+      icon: <CommentIcon size="sm" className={group.claude > 0 ? 'text-claude' : undefined} />,
+      eyebrow: 'Open comments',
       title: `${ownCommentCount} open comment${ownCommentCount === 1 ? '' : 's'} to address`,
       explain: `${group.count} in ${group.label}${ownCommentGroups.length > 1 ? ` and more in ${ownCommentGroups.length - 1} other view${ownCommentGroups.length === 2 ? '' : 's'}` : ''}`,
       summary: null,
@@ -408,18 +541,28 @@ export function Dashboard(props: DashboardProps) {
   for (const candidate of candidates) {
     const group = threadGroups.get(candidate.ref);
     if (group && candidate.key !== 'comments') {
-      candidate.explain = [candidate.explain, `${group.count} open comment${group.count === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+      candidate.explain = [candidate.explain, `${group.count} open comment${group.count === 1 ? '' : 's'}`]
+        .filter(Boolean)
+        .join(' · ');
     }
   }
   const candidateRefs = new Set(candidates.map((candidate) => candidate.ref));
-  const otherCommentGroups = [...threadGroups.entries()].filter(([ref]) => !candidateRefs.has(ref) && !reviewRefs.has(ref) && ref !== prRef);
+  const otherCommentGroups = [...threadGroups.entries()].filter(
+    ([ref]) => !candidateRefs.has(ref) && !reviewRefs.has(ref) && ref !== prRef,
+  );
   const [hero, ...queue] = candidates;
   const firstHeroKey = useRef<string | null | undefined>(undefined);
   if (ready && firstHeroKey.current === undefined) {
     firstHeroKey.current = hero?.key ?? null;
   }
   const heroUpgraded = ready && firstHeroKey.current !== (hero?.key ?? null);
-  const otherPrs = signedOutEarly ? [] : (prs.data ?? []).filter((pr) => pr.number !== details?.prNumber && !reviewNumbers.has(pr.number) && !worktreeNumbers.has(pr.number)).slice(0, 5);
+  const otherPrs = signedOutEarly
+    ? []
+    : (prs.data ?? [])
+        .filter(
+          (pr) => pr.number !== details?.prNumber && !reviewNumbers.has(pr.number) && !worktreeNumbers.has(pr.number),
+        )
+        .slice(0, 5);
   const prPlaceholderRows = prsLoading ? readPrRows(nav.repoPath) : 0;
 
   useEffect(() => {
@@ -431,50 +574,92 @@ export function Dashboard(props: DashboardProps) {
 
   const statusParts: ReactNode[] = [];
   const uncommittedFiles = work.summary?.files ?? uncommitted;
-  statusParts.push(uncommitted > 0 ? `${uncommittedFiles} uncommitted file${uncommittedFiles === 1 ? '' : 's'}` : <span key="clean" className="inline-flex items-center gap-1 text-added"><CheckCircleIcon size="xs" />Working tree clean</span>);
-  statusParts.push(ownCommentCount > 0 ? `${ownCommentCount} open comment${ownCommentCount === 1 ? '' : 's'}` : 'No open comments');
+  statusParts.push(
+    uncommitted > 0 ? (
+      `${uncommittedFiles} uncommitted file${uncommittedFiles === 1 ? '' : 's'}`
+    ) : (
+      <span key="clean" className="inline-flex items-center gap-1 text-added">
+        <CheckCircleIcon size="xs" />
+        Working tree clean
+      </span>
+    ),
+  );
+  statusParts.push(
+    ownCommentCount > 0 ? `${ownCommentCount} open comment${ownCommentCount === 1 ? '' : 's'}` : 'No open comments',
+  );
   if (status?.upstream && (status.ahead > 0 || status.behind > 0)) {
     const sync = [
       status.ahead > 0 ? `${status.ahead} commit${status.ahead === 1 ? '' : 's'} to push` : null,
       status.behind > 0 ? `${status.behind} to pull` : null,
-    ].filter(Boolean).join(' · ');
-    statusParts.push(<span key="sync" className="tabular-nums" title={`Compared with ${status.upstream}`}>{sync}</span>);
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    statusParts.push(
+      <span key="sync" className="tabular-nums" title={`Compared with ${status.upstream}`}>
+        {sync}
+      </span>,
+    );
   }
 
   const signedOut = signedOutEarly;
   const checkedOutPr = details && prRef ? details : null;
-  const checkedOutComments = prRef ? threadGroups.get(prRef)?.count ?? 0 : 0;
+  const checkedOutComments = prRef ? (threadGroups.get(prRef)?.count ?? 0) : 0;
   const prCount = (checkedOutPr ? 1 : 0) + worktrees.length + openReviews.length + otherPrs.length;
-  const heroComments = hero ? threadGroups.get(hero.ref)?.count ?? 0 : 0;
-  const checkoutRow = hasTasks && hero ? (
-    <ListRow
-      key="checkout"
-      icon={hero.icon}
-      title={hero.title}
-      meta={<span className="truncate">{['Your copy', hero.key === 'comments' ? null : hero.eyebrow, heroComments > 0 && hero.key !== 'comments' ? `${heroComments} open comment${heroComments === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}</span>}
-      stats={
-        <span className="flex items-center gap-3">
-          {hero.summary && <StatCell additions={hero.summary.additions} deletions={hero.summary.deletions} bar={<DiffStatBar additions={hero.summary.additions} deletions={hero.summary.deletions} />} />}
-          <button
-            onClick={(event) => {
-              event.stopPropagation();
-              if (hero.run) {
-                hero.run();
-                return;
-              }
-              onNavigate(hero.ref);
-            }}
-            className={cn(buttonOutline, 'h-7 px-2.5 text-xs')}
-          >
-            Review
-          </button>
-        </span>
-      }
-      onClick={() => (hero.run ? hero.run() : onNavigate(hero.ref))}
-      tooltip={hero.action}
-      actions={[{ label: 'Review changes', icon: <SparkleIcon size="sm" className="text-claude" />, onSelect: () => askClaudeFor(hero.ref) }]}
-    />
-  ) : null;
+  const heroComments = hero ? (threadGroups.get(hero.ref)?.count ?? 0) : 0;
+  const checkoutRow =
+    hasTasks && hero ? (
+      <ListRow
+        key="checkout"
+        icon={hero.icon}
+        title={hero.title}
+        meta={
+          <span className="truncate">
+            {[
+              'Your copy',
+              hero.key === 'comments' ? null : hero.eyebrow,
+              heroComments > 0 && hero.key !== 'comments'
+                ? `${heroComments} open comment${heroComments === 1 ? '' : 's'}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        }
+        stats={
+          <span className="flex items-center gap-3">
+            {hero.summary && (
+              <StatCell
+                additions={hero.summary.additions}
+                deletions={hero.summary.deletions}
+                bar={<DiffStatBar additions={hero.summary.additions} deletions={hero.summary.deletions} />}
+              />
+            )}
+            <button
+              onClick={(event) => {
+                event.stopPropagation();
+                if (hero.run) {
+                  hero.run();
+                  return;
+                }
+                onNavigate(hero.ref);
+              }}
+              className={cn(buttonOutline, 'h-7 px-2.5 text-xs')}
+            >
+              Review
+            </button>
+          </span>
+        }
+        onClick={() => (hero.run ? hero.run() : onNavigate(hero.ref))}
+        tooltip={hero.action}
+        actions={[
+          {
+            label: 'Review changes',
+            icon: <SparkleIcon size="sm" className="text-claude" />,
+            onSelect: () => askClaudeFor(hero.ref),
+          },
+        ]}
+      />
+    ) : null;
 
   return (
     <div className="flex flex-col h-screen bg-frame text-text font-sans">
@@ -486,16 +671,17 @@ export function Dashboard(props: DashboardProps) {
             <header className="flex items-center gap-3">
               <h1 className="text-[18px] leading-6 font-semibold text-text truncate">{info?.name ?? 'Repository'}</h1>
               {branch && (
-                <BranchSwitcher branch={branch} className="inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-xs text-text-secondary" />
+                <BranchSwitcher
+                  branch={branch}
+                  className="inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-xs text-text-secondary"
+                />
               )}
               <span className="flex-1" />
               <HomeActions editorName={editor.loading ? 'editor' : editor.name} />
               <NewTaskButton repoPath={nav.repoPath} />
             </header>
             <ContinueView repoPath={nav.repoPath} />
-            {!ready && (
-              <HomeSkeletonBody />
-            )}
+            {!ready && <HomeSkeletonBody />}
             {ready && (
               <div className={reveal}>
                 <p className="mt-1 text-xs text-text-muted flex flex-wrap items-center gap-x-2">
@@ -510,7 +696,13 @@ export function Dashboard(props: DashboardProps) {
                 <TaskSections repoPath={nav.repoPath} checkoutRow={checkoutRow} />
 
                 {hasTasks ? null : hero ? (
-                  <Hero key={hero.key} item={hero} working={heroWorking(hero.ref)} onReview={onNavigate} className={heroUpgraded ? 'reveal' : undefined} />
+                  <Hero
+                    key={hero.key}
+                    item={hero}
+                    working={heroWorking(hero.ref)}
+                    onReview={onNavigate}
+                    className={heroUpgraded ? 'reveal' : undefined}
+                  />
                 ) : (
                   <div className="mt-6 flex items-center gap-3 px-4 py-3 rounded-lg border border-added/25 bg-added/[0.06]">
                     <span className="flex items-center justify-center w-7 h-7 rounded-full bg-added/15 text-added shrink-0">
@@ -518,14 +710,25 @@ export function Dashboard(props: DashboardProps) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13px] font-semibold text-text">You're all caught up</span>
-                      <span className="block truncate text-xs text-text-secondary">Nothing to review on {branch ?? 'this branch'}</span>
+                      <span className="block truncate text-xs text-text-secondary">
+                        Nothing to review on {branch ?? 'this branch'}
+                      </span>
                     </span>
                     {last && (
-                      <button onClick={() => onNavigate(commitRef(last.hash))} className={cn(buttonGhost, 'h-7 px-2.5 text-xs shrink-0')} title={last.message}>
+                      <button
+                        onClick={() => onNavigate(commitRef(last.hash))}
+                        className={cn(buttonGhost, 'h-7 px-2.5 text-xs shrink-0')}
+                        title={last.message}
+                      >
                         Latest commit <code className="font-mono text-[11px]">{last.shortHash}</code>
                       </button>
                     )}
-                    <ComparePopover onNavigate={onNavigate} defaultBase={base} label="Compare branches" className="h-7 px-2.5 text-xs" />
+                    <ComparePopover
+                      onNavigate={onNavigate}
+                      defaultBase={base}
+                      label="Compare branches"
+                      className="h-7 px-2.5 text-xs"
+                    />
                   </div>
                 )}
 
@@ -538,23 +741,42 @@ export function Dashboard(props: DashboardProps) {
                           icon={item.icon}
                           title={item.title}
                           meta={
-                            threadGroups.has(item.ref) ? (
-                              `${item.eyebrow} · ${threadGroups.get(item.ref)?.count} open comment${threadGroups.get(item.ref)?.count === 1 ? '' : 's'}`
-                            ) : (
-                              item.eyebrow
-                            )
+                            threadGroups.has(item.ref)
+                              ? `${item.eyebrow} · ${threadGroups.get(item.ref)?.count} open comment${threadGroups.get(item.ref)?.count === 1 ? '' : 's'}`
+                              : item.eyebrow
                           }
                           stats={
                             <span className="flex items-center gap-3">
                               {verbOn(item.ref) && <WorkingBadge label={verbOn(item.ref)!} />}
-                              {item.summary ? <StatCell additions={item.summary.additions} deletions={item.summary.deletions} bar={<DiffStatBar additions={item.summary.additions} deletions={item.summary.deletions} />} /> : item.summaryLoading && <Skeleton className="w-24 h-3" />}
+                              {item.summary ? (
+                                <StatCell
+                                  additions={item.summary.additions}
+                                  deletions={item.summary.deletions}
+                                  bar={
+                                    <DiffStatBar
+                                      additions={item.summary.additions}
+                                      deletions={item.summary.deletions}
+                                    />
+                                  }
+                                />
+                              ) : (
+                                item.summaryLoading && <Skeleton className="w-24 h-3" />
+                              )}
                             </span>
                           }
                           onClick={() => onNavigate(item.ref)}
                           tooltip={item.action}
                           actions={[
-                            { label: item.action, icon: item.icon, onSelect: () => (item.run ? item.run() : onNavigate(item.ref)) },
-                            { label: 'Review changes', icon: <SparkleIcon size="sm" className="text-claude" />, onSelect: () => askClaudeFor(item.ref) },
+                            {
+                              label: item.action,
+                              icon: item.icon,
+                              onSelect: () => (item.run ? item.run() : onNavigate(item.ref)),
+                            },
+                            {
+                              label: 'Review changes',
+                              icon: <SparkleIcon size="sm" className="text-claude" />,
+                              onSelect: () => askClaudeFor(item.ref),
+                            },
                           ]}
                         />
                       ))}
@@ -571,8 +793,17 @@ export function Dashboard(props: DashboardProps) {
                   </Panel>
                 )}
 
-                {(checkedOutPr || worktrees.length > 0 || openReviews.length > 0 || otherPrs.length > 0 || signedOut || prPlaceholderRows > 0) && (
-                  <Panel title="Pull requests" icon={<GitPullRequestIcon size="sm" />} count={prCount > 0 ? `${prCount} open` : undefined}>
+                {(checkedOutPr ||
+                  worktrees.length > 0 ||
+                  openReviews.length > 0 ||
+                  otherPrs.length > 0 ||
+                  signedOut ||
+                  prPlaceholderRows > 0) && (
+                  <Panel
+                    title="Pull requests"
+                    icon={<GitPullRequestIcon size="sm" />}
+                    count={prCount > 0 ? `${prCount} open` : undefined}
+                  >
                     <ul>
                       {checkedOutPr && prRef && (
                         <ListRow
@@ -582,22 +813,53 @@ export function Dashboard(props: DashboardProps) {
                           meta={
                             <>
                               <span className="tabular-nums">#{checkedOutPr.prNumber}</span>
-                              {checkedOutPr.pr.author && <><span aria-hidden>·</span><span className="truncate">{checkedOutPr.pr.author}</span></>}
+                              {checkedOutPr.pr.author && (
+                                <>
+                                  <span aria-hidden>·</span>
+                                  <span className="truncate">{checkedOutPr.pr.author}</span>
+                                </>
+                              )}
                               {checkedOutComments > 0 && <OpenComments count={checkedOutComments} />}
-                              <span className="shrink-0 px-1.5 rounded-full bg-accent/12 text-[10px] font-medium text-accent" title={`On ${branch ?? 'its branch'}, so agents can edit it`}>Checked out</span>
+                              <span
+                                className="shrink-0 px-1.5 rounded-full bg-accent/12 text-[10px] font-medium text-accent"
+                                title={`On ${branch ?? 'its branch'}, so agents can edit it`}
+                              >
+                                Checked out
+                              </span>
                             </>
                           }
                           stats={
                             <span className="flex items-center gap-2">
                               {verbOn(prRef) && <WorkingBadge label={verbOn(prRef)!} />}
-                              {prDiff.summary ? <StatCell additions={prDiff.summary.additions} deletions={prDiff.summary.deletions} bar={<DiffStatBar additions={prDiff.summary.additions} deletions={prDiff.summary.deletions} />} /> : prDiff.loading && <Skeleton className="w-24 h-3" />}
+                              {prDiff.summary ? (
+                                <StatCell
+                                  additions={prDiff.summary.additions}
+                                  deletions={prDiff.summary.deletions}
+                                  bar={
+                                    <DiffStatBar
+                                      additions={prDiff.summary.additions}
+                                      deletions={prDiff.summary.deletions}
+                                    />
+                                  }
+                                />
+                              ) : (
+                                prDiff.loading && <Skeleton className="w-24 h-3" />
+                              )}
                             </span>
                           }
                           tooltip="View PR diff"
                           onClick={() => onNavigate(prRef)}
                           actions={[
-                            { label: 'Review changes', icon: <SparkleIcon size="sm" className="text-claude" />, onSelect: () => askClaudeFor(prRef) },
-                            { label: 'Open on GitHub', icon: <GitHubIcon size="sm" />, onSelect: () => void openUrl(checkedOutPr.pr.url) },
+                            {
+                              label: 'Review changes',
+                              icon: <SparkleIcon size="sm" className="text-claude" />,
+                              onSelect: () => askClaudeFor(prRef),
+                            },
+                            {
+                              label: 'Open on GitHub',
+                              icon: <GitHubIcon size="sm" />,
+                              onSelect: () => void openUrl(checkedOutPr.pr.url),
+                            },
                           ]}
                         />
                       )}
@@ -607,28 +869,76 @@ export function Dashboard(props: DashboardProps) {
                         const status = worktreeStatuses.get(task.id);
                         const ended = status === 'merged' || status === 'closed';
                         const unsaved = ended && unsavedWorktrees.has(task.id);
-                        const tag = status === 'missing' ? 'Folder missing' : ended ? `${statusLabel(task, status)}${unsaved ? ' · unpushed edits' : ''}` : 'In worktree';
-                        const tagClass = status === 'missing' ? 'bg-deleted/12 text-deleted' : unsaved ? 'bg-modified/12 text-modified' : ended ? 'bg-fill text-text-secondary' : 'bg-accent/12 text-accent';
-                        const tagTitle = status === 'missing'
-                          ? 'Its folder was deleted. Opening it restores the worktree'
-                          : unsaved
-                            ? `#${task.prNumber} is ${status}. This worktree has edits that weren’t pushed`
+                        const tag =
+                          status === 'missing'
+                            ? 'Folder missing'
                             : ended
-                              ? `#${task.prNumber} is ${status}. You can remove the worktree`
-                              : `#${task.prNumber} is open in a worktree, so your branch stays as it is`;
-                        const remove = isBusy(status) ? [] : [{ label: 'Remove worktree', icon: <TrashIcon size="sm" />, onSelect: () => setRemoving(task) }];
-                        const open = { label: status === 'missing' ? 'Restore worktree' : 'Open worktree', icon: <GitPullRequestIcon size="sm" />, onSelect: () => void openTask(task, nav.navigate) };
-                        const github = url ? [{ label: 'Open on GitHub', icon: <GitHubIcon size="sm" />, onSelect: () => void openUrl(url) }] : [];
+                              ? `${statusLabel(task, status)}${unsaved ? ' · unpushed edits' : ''}`
+                              : 'In worktree';
+                        const tagClass =
+                          status === 'missing'
+                            ? 'bg-deleted/12 text-deleted'
+                            : unsaved
+                              ? 'bg-modified/12 text-modified'
+                              : ended
+                                ? 'bg-fill text-text-secondary'
+                                : 'bg-accent/12 text-accent';
+                        const tagTitle =
+                          status === 'missing'
+                            ? 'Its folder was deleted. Opening it restores the worktree'
+                            : unsaved
+                              ? `#${task.prNumber} is ${status}. This worktree has edits that weren’t pushed`
+                              : ended
+                                ? `#${task.prNumber} is ${status}. You can remove the worktree`
+                                : `#${task.prNumber} is open in a worktree, so your branch stays as it is`;
+                        const remove = isBusy(status)
+                          ? []
+                          : [
+                              {
+                                label: 'Remove worktree',
+                                icon: <TrashIcon size="sm" />,
+                                onSelect: () => setRemoving(task),
+                              },
+                            ];
+                        const open = {
+                          label: status === 'missing' ? 'Restore worktree' : 'Open worktree',
+                          icon: <GitPullRequestIcon size="sm" />,
+                          onSelect: () => void openTask(task, nav.navigate),
+                        };
+                        const github = url
+                          ? [
+                              {
+                                label: 'Open on GitHub',
+                                icon: <GitHubIcon size="sm" />,
+                                onSelect: () => void openUrl(url),
+                              },
+                            ]
+                          : [];
                         return (
                           <ListRow
                             key={`worktree-${task.id}`}
-                            icon={<GitPullRequestIcon size="sm" className={live?.isDraft || ended ? 'text-text-muted' : 'text-added'} />}
+                            icon={
+                              <GitPullRequestIcon
+                                size="sm"
+                                className={live?.isDraft || ended ? 'text-text-muted' : 'text-added'}
+                              />
+                            }
                             title={prTitleOf(task)}
                             meta={
                               <>
                                 <span className="tabular-nums">#{task.prNumber}</span>
-                                {live?.author && <><span aria-hidden>·</span><span className="truncate">{live.author}</span></>}
-                                <span className={cn('shrink-0 px-1.5 rounded-full text-[10px] font-medium', tagClass)} title={tagTitle}>{tag}</span>
+                                {live?.author && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <span className="truncate">{live.author}</span>
+                                  </>
+                                )}
+                                <span
+                                  className={cn('shrink-0 px-1.5 rounded-full text-[10px] font-medium', tagClass)}
+                                  title={tagTitle}
+                                >
+                                  {tag}
+                                </span>
                               </>
                             }
                             stats={status === 'working' ? <WorkingBadge label="Working" /> : undefined}
@@ -640,35 +950,84 @@ export function Dashboard(props: DashboardProps) {
                       })}
                       {openReviews.map((pr) => {
                         const ref = reviewRef(pr);
-                        const comments = ref ? threadGroups.get(ref)?.count ?? 0 : 0;
+                        const comments = ref ? (threadGroups.get(ref)?.count ?? 0) : 0;
                         const working = ref ? verbOn(ref) : null;
                         const live = prs.data?.find((item) => item.number === pr.number);
                         return (
                           <ListRow
                             key={`review-${pr.number}`}
-                            icon={<GitPullRequestIcon size="sm" className={live?.isDraft ? 'text-text-muted' : 'text-added'} />}
+                            icon={
+                              <GitPullRequestIcon
+                                size="sm"
+                                className={live?.isDraft ? 'text-text-muted' : 'text-added'}
+                              />
+                            }
                             title={pr.title}
                             meta={
                               <>
                                 <span className="tabular-nums">#{pr.number}</span>
-                                {pr.author && <><span aria-hidden>·</span><span className="truncate">{pr.author}</span></>}
+                                {pr.author && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <span className="truncate">{pr.author}</span>
+                                  </>
+                                )}
                                 {comments > 0 && <OpenComments count={comments} />}
-                                {comments === 0 && live?.updatedAt && <><span aria-hidden>·</span><span className="shrink-0">updated {relative(live.updatedAt)}</span></>}
-                                {live?.isDraft && <span className="shrink-0 px-1.5 rounded-full bg-fill text-[10px] font-medium text-text-secondary">Draft</span>}
-                                {live?.reviewDecision === 'REVIEW_REQUIRED' && <span className="shrink-0 px-1.5 rounded-full bg-modified/12 text-[10px] font-medium text-modified">Review required</span>}
-                                {live?.checks && <span className={cn('shrink-0 w-1.5 h-1.5 rounded-full', live.checks === 'SUCCESS' ? 'bg-added' : live.checks === 'FAILURE' || live.checks === 'ERROR' ? 'bg-deleted' : 'bg-modified')} title={`Checks: ${live.checks.toLowerCase()}`} />}
+                                {comments === 0 && live?.updatedAt && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <span className="shrink-0">updated {relative(live.updatedAt)}</span>
+                                  </>
+                                )}
+                                {live?.isDraft && (
+                                  <span className="shrink-0 px-1.5 rounded-full bg-fill text-[10px] font-medium text-text-secondary">
+                                    Draft
+                                  </span>
+                                )}
+                                {live?.reviewDecision === 'REVIEW_REQUIRED' && (
+                                  <span className="shrink-0 px-1.5 rounded-full bg-modified/12 text-[10px] font-medium text-modified">
+                                    Review required
+                                  </span>
+                                )}
+                                {live?.checks && (
+                                  <span
+                                    className={cn(
+                                      'shrink-0 w-1.5 h-1.5 rounded-full',
+                                      live.checks === 'SUCCESS'
+                                        ? 'bg-added'
+                                        : live.checks === 'FAILURE' || live.checks === 'ERROR'
+                                          ? 'bg-deleted'
+                                          : 'bg-modified',
+                                    )}
+                                    title={`Checks: ${live.checks.toLowerCase()}`}
+                                  />
+                                )}
                               </>
                             }
                             stats={
                               <span className="flex items-center gap-2">
                                 {working && <WorkingBadge label={working} />}
-                                {(pr.additions > 0 || pr.deletions > 0) && <StatCell additions={pr.additions} deletions={pr.deletions} bar={<DiffStatBar additions={pr.additions} deletions={pr.deletions} />} />}
+                                {(pr.additions > 0 || pr.deletions > 0) && (
+                                  <StatCell
+                                    additions={pr.additions}
+                                    deletions={pr.deletions}
+                                    bar={<DiffStatBar additions={pr.additions} deletions={pr.deletions} />}
+                                  />
+                                )}
                               </span>
                             }
                             tooltip="Open read-only"
                             onClick={() => void openViewedReview(nav.repoPath, pr, nav)}
                             actions={[
-                              ...(ref ? [{ label: 'Review changes', icon: <SparkleIcon size="sm" className="text-claude" />, onSelect: () => askClaudeFor(ref) }] : []),
+                              ...(ref
+                                ? [
+                                    {
+                                      label: 'Review changes',
+                                      icon: <SparkleIcon size="sm" className="text-claude" />,
+                                      onSelect: () => askClaudeFor(ref),
+                                    },
+                                  ]
+                                : []),
                               ...workActions(pr.number, ref ?? undefined),
                               ...(pr.url ? [githubAction(pr.url)] : []),
                             ]}
@@ -683,30 +1042,62 @@ export function Dashboard(props: DashboardProps) {
                           onClick={() => openSettingsAt('github')}
                         />
                       )}
-                      {Array.from({ length: prPlaceholderRows }, (_, index) => <ListRowSkeleton key={`pr-skeleton-${index}`} index={index} />)}
+                      {Array.from({ length: prPlaceholderRows }, (_, index) => (
+                        <ListRowSkeleton key={`pr-skeleton-${index}`} index={index} />
+                      ))}
                       {otherPrs.map((pr) => (
                         <ListRow
                           key={`pr-${pr.number}`}
-                          icon={<GitPullRequestIcon size="sm" className={pr.isDraft ? 'text-text-muted' : 'text-added'} />}
+                          icon={
+                            <GitPullRequestIcon size="sm" className={pr.isDraft ? 'text-text-muted' : 'text-added'} />
+                          }
                           title={pr.title}
                           meta={
                             <>
                               <span className="tabular-nums">#{pr.number}</span>
                               <span aria-hidden>·</span>
                               <span className="truncate">{pr.author}</span>
-                              {pr.updatedAt && <><span aria-hidden>·</span><span className="shrink-0">updated {relative(pr.updatedAt)}</span></>}
-                              {pr.isDraft && <span className="shrink-0 px-1.5 rounded-full bg-fill text-[10px] font-medium text-text-secondary">Draft</span>}
-                              {pr.reviewDecision === 'REVIEW_REQUIRED' && <span className="shrink-0 px-1.5 rounded-full bg-modified/12 text-[10px] font-medium text-modified">Review required</span>}
-                              {pr.checks && <span className={cn('shrink-0 w-1.5 h-1.5 rounded-full', pr.checks === 'SUCCESS' ? 'bg-added' : pr.checks === 'FAILURE' || pr.checks === 'ERROR' ? 'bg-deleted' : 'bg-modified')} title={`Checks: ${pr.checks.toLowerCase()}`} />}
+                              {pr.updatedAt && (
+                                <>
+                                  <span aria-hidden>·</span>
+                                  <span className="shrink-0">updated {relative(pr.updatedAt)}</span>
+                                </>
+                              )}
+                              {pr.isDraft && (
+                                <span className="shrink-0 px-1.5 rounded-full bg-fill text-[10px] font-medium text-text-secondary">
+                                  Draft
+                                </span>
+                              )}
+                              {pr.reviewDecision === 'REVIEW_REQUIRED' && (
+                                <span className="shrink-0 px-1.5 rounded-full bg-modified/12 text-[10px] font-medium text-modified">
+                                  Review required
+                                </span>
+                              )}
+                              {pr.checks && (
+                                <span
+                                  className={cn(
+                                    'shrink-0 w-1.5 h-1.5 rounded-full',
+                                    pr.checks === 'SUCCESS'
+                                      ? 'bg-added'
+                                      : pr.checks === 'FAILURE' || pr.checks === 'ERROR'
+                                        ? 'bg-deleted'
+                                        : 'bg-modified',
+                                  )}
+                                  title={`Checks: ${pr.checks.toLowerCase()}`}
+                                />
+                              )}
                             </>
                           }
-                          stats={<StatCell additions={pr.additions} deletions={pr.deletions} bar={<DiffStatBar additions={pr.additions} deletions={pr.deletions} />} />}
+                          stats={
+                            <StatCell
+                              additions={pr.additions}
+                              deletions={pr.deletions}
+                              bar={<DiffStatBar additions={pr.additions} deletions={pr.deletions} />}
+                            />
+                          }
                           tooltip="Open read-only"
                           onClick={() => void openPullRequestIn(nav.repoPath, `#${pr.number}`, nav)}
-                          actions={[
-                            ...workActions(pr.number),
-                            githubAction(pr.url),
-                          ]}
+                          actions={[...workActions(pr.number), githubAction(pr.url)]}
                         />
                       ))}
                     </ul>
@@ -722,7 +1113,10 @@ export function Dashboard(props: DashboardProps) {
                     <>
                       {showHistory && (
                         <div className="relative w-[200px]">
-                          <SearchIcon size="sm" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+                          <SearchIcon
+                            size="sm"
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+                          />
                           <input
                             autoComplete="off"
                             autoCorrect="off"

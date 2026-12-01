@@ -6,11 +6,20 @@ type Args = Record<string, unknown>;
 const WORKTREES = '/Users/demo/.diffity/worktrees';
 
 function slugify(title: string): string {
-  const slug = title.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 6).join('-');
+  const slug = title
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .slice(0, 6)
+    .join('-');
   return slug || 'task';
 }
 
-export function createTaskMockHandlers(repoPath: string, now: () => string, newId: () => string): Record<string, (args: Args) => unknown> {
+export function createTaskMockHandlers(
+  repoPath: string,
+  now: () => string,
+  newId: () => string,
+): Record<string, (args: Args) => unknown> {
   const repoName = repoPath.split('/').filter(Boolean).pop() ?? 'repo';
   const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
   const seed = (title: string, state: TaskState, rounds: number, minutes: number): Task => {
@@ -45,7 +54,11 @@ export function createTaskMockHandlers(repoPath: string, now: () => string, newI
     seed('Add a health check endpoint', 'ready', 2, 40),
     seed('Retry failed static file reads', 'idle', 1, 90),
     seed('Cache headers for SVG files', 'failed', 0, 15),
-    { ...seed('Dark mode tokens for the docs', 'idle', 3, 600), prNumber: 42, prUrl: 'https://github.com/demo/tiny-serve/pull/42' },
+    {
+      ...seed('Dark mode tokens for the docs', 'idle', 3, 600),
+      prNumber: 42,
+      prUrl: 'https://github.com/demo/tiny-serve/pull/42',
+    },
     { ...seed('Fix persist hydration', 'idle', 1, 1500), mergedAt: minutesAgo(200) },
   ];
   const changed = (path: string) => void emit('tasks-changed', { repoPath: path });
@@ -150,7 +163,21 @@ export function createTaskMockHandlers(repoPath: string, now: () => string, newI
       changed(task.repoPath);
       return { task, created: true, reviewMoved: true };
     },
-    pr_worktree_status: () => ({ unpushed: 1, dirty: false, behind: 0, canPush: true, reason: null, headLabel: 'demo:feature', localBranch: 'feature', pushTarget: 'demo/feature', merging: false, conflicts: [], ended: null, offline: false, fork: false }),
+    pr_worktree_status: () => ({
+      unpushed: 1,
+      dirty: false,
+      behind: 0,
+      canPush: true,
+      reason: null,
+      headLabel: 'demo:feature',
+      localBranch: 'feature',
+      pushTarget: 'demo/feature',
+      merging: false,
+      conflicts: [],
+      ended: null,
+      offline: false,
+      fork: false,
+    }),
     abort_pr_pull: () => null,
     pr_worktree_patch: () => 'diff --git a/README.md b/README.md\n',
     push_pr_worktree: () => ({ pushed: 1 }),
@@ -179,9 +206,16 @@ export function createTaskMockHandlers(repoPath: string, now: () => string, newI
       return task;
     },
     list_archived_tasks: (args) => tasks.filter((task) => task.archivedAt && task.repoPath === args.repoPath),
-    task_storage: () => ({ root: WORKTREES, tasks: active().map((task, index) => ({ taskId: task.id, bytes: (index + 1) * 180_000_000 })) }),
+    task_storage: () => ({
+      root: WORKTREES,
+      tasks: active().map((task, index) => ({ taskId: task.id, bytes: (index + 1) * 180_000_000 })),
+    }),
     adopt_worktree: (args) => {
-      const task: Task = { ...seed(String(args.path).split('/').pop() ?? 'worktree', 'idle', 0, 0), path: String(args.path), owned: false };
+      const task: Task = {
+        ...seed(String(args.path).split('/').pop() ?? 'worktree', 'idle', 0, 0),
+        path: String(args.path),
+        owned: false,
+      };
       tasks.unshift(task);
       changed(task.repoPath);
       return task;
@@ -196,6 +230,9 @@ export function createTaskMockHandlers(repoPath: string, now: () => string, newI
   };
   // Tauri serializes every reply; copying keeps the mock from handing out the objects it mutates later.
   return Object.fromEntries(
-    Object.entries(handlers).map(([name, handler]) => [name, async (args: Args) => structuredClone(await handler(args))]),
+    Object.entries(handlers).map(([name, handler]) => [
+      name,
+      async (args: Args) => structuredClone(await handler(args)),
+    ]),
   );
 }

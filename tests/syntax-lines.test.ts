@@ -27,7 +27,12 @@ function tokenizer(lang: 'typescript' | 'java'): ChunkTokenizer {
   };
 }
 
-function line(type: DiffLine['type'], content: string, oldLineNumber: number | null, newLineNumber: number | null): DiffLine {
+function line(
+  type: DiffLine['type'],
+  content: string,
+  oldLineNumber: number | null,
+  newLineNumber: number | null,
+): DiffLine {
   return { type, content, oldLineNumber, newLineNumber };
 }
 
@@ -61,12 +66,14 @@ function colorOf(tokens: { text: string; color?: string }[] | undefined, text: s
 
 describe('hunkSources', () => {
   it('splits each hunk into its old (context + deleted) and new (context + added) sides, in order', () => {
-    const hunks = [hunk([
-      line('context', 'a', 1, 1),
-      line('delete', 'b', 2, null),
-      line('add', 'B', null, 2),
-      line('context', 'c', 3, 3),
-    ])];
+    const hunks = [
+      hunk([
+        line('context', 'a', 1, 1),
+        line('delete', 'b', 2, null),
+        line('add', 'B', null, 2),
+        line('context', 'c', 3, 3),
+      ]),
+    ];
 
     expect(hunkSources(hunks)).toEqual([
       { side: 'old', numbers: [1, 2, 3], lines: ['a', 'b', 'c'] },
@@ -77,14 +84,16 @@ describe('hunkSources', () => {
 
 describe('multi-line highlighting', () => {
   it('colours every line of a /** */ block spanning added and context lines as a comment', () => {
-    const hunks = [hunk([
-      line('context', '/**', 1, 1),
-      line('add', ' * Adds two numbers.', null, 2),
-      line('context', ' * @param a first', 2, 3),
-      line('delete', ' * old text', 3, null),
-      line('context', ' */', 4, 4),
-      line('context', 'export const sum = (a: number) => a;', 5, 5),
-    ])];
+    const hunks = [
+      hunk([
+        line('context', '/**', 1, 1),
+        line('add', ' * Adds two numbers.', null, 2),
+        line('context', ' * @param a first', 2, 3),
+        line('delete', ' * old text', 3, null),
+        line('context', ' */', 4, 4),
+        line('context', 'export const sum = (a: number) => a;', 5, 5),
+      ]),
+    ];
 
     const tokens = run(hunkSources(hunks), tokenizer('typescript'));
     const map = buildSyntaxMap(hunks, tokens, false);
@@ -104,7 +113,9 @@ describe('multi-line highlighting', () => {
     const tokens = run(hunkSources(hunks), tokenizer('java'), 3);
 
     for (let n = 1; n <= 12; n++) {
-      expect(tokens.new.get(n)?.every((token) => token.color?.toUpperCase() === COMMENT_GREEN || !token.text.trim())).toBe(true);
+      expect(
+        tokens.new.get(n)?.every((token) => token.color?.toUpperCase() === COMMENT_GREEN || !token.text.trim()),
+      ).toBe(true);
     }
     expect(colorOf(tokens.new.get(13), 'int')).not.toBe(COMMENT_GREEN);
   });
@@ -112,11 +123,9 @@ describe('multi-line highlighting', () => {
   it('uses the whole file so a hunk opening inside a comment is still coloured, and keys every new line as context', () => {
     const newLines = ['/**', ' * Docs', ' * more', ' */', 'class A {}', ''];
     const oldLines = ['/**', ' * Docs', ' */', 'class A {}', ''];
-    const hunks = [hunk([
-      line('context', ' * Docs', 2, 2),
-      line('add', ' * more', null, 3),
-      line('context', ' */', 3, 4),
-    ])];
+    const hunks = [
+      hunk([line('context', ' * Docs', 2, 2), line('add', ' * more', null, 3), line('context', ' */', 3, 4)]),
+    ];
 
     const plan = planSyntaxSources(hunks, { oldLines, newLines }, 1000);
     expect(plan.fullNew).toBe(true);
@@ -130,11 +139,7 @@ describe('multi-line highlighting', () => {
 });
 
 describe('planSyntaxSources', () => {
-  const hunks = [hunk([
-    line('context', 'a', 1, 1),
-    line('delete', 'b', 2, null),
-    line('add', 'B', null, 2),
-  ])];
+  const hunks = [hunk([line('context', 'a', 1, 1), line('delete', 'b', 2, null), line('add', 'B', null, 2)])];
 
   it('falls back to hunk lines for a side whose file does not match the diff', () => {
     expect(sideMatchesFile(hunks, 'new', ['a', 'X'])).toBe(false);

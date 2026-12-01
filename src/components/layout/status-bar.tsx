@@ -82,14 +82,18 @@ function RepoPathButton(props: { label: string; path: string }) {
           icon={<TerminalIcon size="sm" />}
           label="Open in Terminal"
           onSelect={run(() => {
-            openPath(path, 'Terminal').catch((error) => toast.error('Could not open Terminal', { description: String(error) }));
+            openPath(path, 'Terminal').catch((error) =>
+              toast.error('Could not open Terminal', { description: String(error) }),
+            );
           })}
         />
         <MenuItem
           icon={<EditorIcon size="sm" />}
           label={`Open in ${editor}`}
           onSelect={run(() => {
-            openInEditor('').catch((error) => toast.error('Could not open the editor', { description: errorMessage(error) }));
+            openInEditor('').catch((error) =>
+              toast.error('Could not open the editor', { description: errorMessage(error) }),
+            );
           })}
         />
         <MenuSeparator />
@@ -121,13 +125,20 @@ export function StatusBar(props: StatusBarProps) {
   const task = useTaskForPath(nav.repoPath);
 
   return (
-    <div data-tauri-drag-region className="group/status flex items-center gap-1.5 h-8 shrink-0 pl-1.5 pr-2.5 bg-frame text-xs text-text-secondary font-sans select-none">
+    <div
+      data-tauri-drag-region
+      className="group/status flex items-center gap-1.5 h-8 shrink-0 pl-1.5 pr-2.5 bg-frame text-xs text-text-secondary font-sans select-none"
+    >
       {task ? (
         <TaskStatusLine task={task} />
       ) : loading ? (
         <span aria-busy className="flex items-center gap-1.5">
-          <span className={itemClass}><Skeleton className="w-24 h-2.5" /></span>
-          <span className={itemClass}><Skeleton className="w-28 h-2.5" /></span>
+          <span className={itemClass}>
+            <Skeleton className="w-24 h-2.5" />
+          </span>
+          <span className={itemClass}>
+            <Skeleton className="w-28 h-2.5" />
+          </span>
           <Skeleton className="w-[168px] h-6 rounded-md" />
         </span>
       ) : (

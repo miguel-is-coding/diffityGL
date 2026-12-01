@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { parseDiff } from '../src/lib/diff-parser';
-import { diagramWithStyles, flowFocus, isGuideStale, isGuideWorthy, NOT_IN_GUIDE_TITLE, phaseGroups, readingChapters, type ReadingChapter } from '../src/features/guide/guide-model';
+import {
+  diagramWithStyles,
+  flowFocus,
+  isGuideStale,
+  isGuideWorthy,
+  NOT_IN_GUIDE_TITLE,
+  phaseGroups,
+  readingChapters,
+  type ReadingChapter,
+} from '../src/features/guide/guide-model';
 import type { Guide } from '../src/lib/types';
 
 const file = (path: string, added: number) => `diff --git a/${path} b/${path}
@@ -22,11 +31,22 @@ const guide = (chapters: Guide['chapters']): Guide => ({
   chapters,
 });
 
-const chapter = (title: string, paths: string[]) => ({ title, summary: '', points: [], focus: [], attention: 'normal' as const, files: paths, notes: [] });
+const chapter = (title: string, paths: string[]) => ({
+  title,
+  summary: '',
+  points: [],
+  focus: [],
+  attention: 'normal' as const,
+  files: paths,
+  notes: [],
+});
 
 describe('readingChapters', () => {
   it('follows the guide order and counts lines per chapter', () => {
-    const chapters = readingChapters(guide([chapter('Core', ['src/b.ts', 'src/a.ts']), chapter('Lock', ['package-lock.json'])]), files);
+    const chapters = readingChapters(
+      guide([chapter('Core', ['src/b.ts', 'src/a.ts']), chapter('Lock', ['package-lock.json'])]),
+      files,
+    );
     expect(chapters.map((c) => c.title)).toEqual(['Core', 'Lock']);
     expect(chapters[0].files.map((f) => f.newPath)).toEqual(['src/b.ts', 'src/a.ts']);
     expect(chapters[0].additions).toBe(5);
@@ -34,7 +54,10 @@ describe('readingChapters', () => {
   });
 
   it('drops files that left the diff and collects files the guide never saw', () => {
-    const chapters = readingChapters(guide([chapter('Core', ['src/a.ts', 'src/gone.ts']), chapter('Gone', ['src/gone.ts'])]), files);
+    const chapters = readingChapters(
+      guide([chapter('Core', ['src/a.ts', 'src/gone.ts']), chapter('Gone', ['src/gone.ts'])]),
+      files,
+    );
     expect(chapters.map((c) => c.title)).toEqual(['Core', NOT_IN_GUIDE_TITLE]);
     expect(chapters[1].files.map((f) => f.newPath)).toEqual(['src/b.ts', 'package-lock.json']);
     expect(chapters[1].extra).toBe(true);
@@ -79,7 +102,9 @@ describe('diagramWithStyles', () => {
 
 describe('diagramWithStyles removed nodes', () => {
   it('adds a dashed class for removed nodes only when used', () => {
-    expect(diagramWithStyles('flowchart LR\n  A:::removed --> B', 'light')).toMatch(/classDef removed .*stroke-dasharray/);
+    expect(diagramWithStyles('flowchart LR\n  A:::removed --> B', 'light')).toMatch(
+      /classDef removed .*stroke-dasharray/,
+    );
     expect(diagramWithStyles('flowchart LR\n  A --> B', 'light')).not.toContain('classDef removed');
   });
 });
@@ -88,7 +113,13 @@ describe('phaseGroups', () => {
   const chapter = (key: string, phase?: string) => ({ key, phase }) as ReadingChapter;
 
   it('groups neighbouring chapters of a phase and leaves the rest alone', () => {
-    const groups = phaseGroups([chapter('0', 'Data'), chapter('1', 'Data'), chapter('2', 'UI'), chapter('3'), chapter('4')]);
+    const groups = phaseGroups([
+      chapter('0', 'Data'),
+      chapter('1', 'Data'),
+      chapter('2', 'UI'),
+      chapter('3'),
+      chapter('4'),
+    ]);
     expect(groups.map((group) => [group.phase, group.chapters.map((c) => c.key)])).toEqual([
       ['Data', ['0', '1']],
       ['UI', ['2']],

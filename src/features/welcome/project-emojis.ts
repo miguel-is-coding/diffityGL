@@ -24,7 +24,9 @@ if (typeof window !== 'undefined') {
 }
 
 export function useProjectEmoji(path: string | undefined): string | null {
-  return useProjectEmojis((state) => (path && typeof state.byPath[path] === 'string' ? state.byPath[path] || null : null));
+  return useProjectEmojis((state) =>
+    path && typeof state.byPath[path] === 'string' ? state.byPath[path] || null : null,
+  );
 }
 
 /** Sets the project's emoji; an empty one goes back to its logo or initials. */

@@ -43,7 +43,12 @@ export function StatusBadge(props: StatusBadgeProps) {
 
   if (compact) {
     return (
-      <span className={cn('shrink-0 w-4 h-4 inline-flex items-center justify-center rounded-[4px] text-[10px] font-semibold font-mono', getStatusColor(status))}>
+      <span
+        className={cn(
+          'shrink-0 w-4 h-4 inline-flex items-center justify-center rounded-[4px] text-[10px] font-semibold font-mono',
+          getStatusColor(status),
+        )}
+      >
         {getCompactLabel(status)}
       </span>
     );
@@ -54,5 +59,9 @@ export function StatusBadge(props: StatusBadgeProps) {
     return null;
   }
 
-  return <Badge className={getStatusColor(status)} title={title}>{label}</Badge>;
+  return (
+    <Badge className={getStatusColor(status)} title={title}>
+      {label}
+    </Badge>
+  );
 }

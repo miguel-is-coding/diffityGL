@@ -40,9 +40,7 @@ export function AuthorAvatar(props: { name: string; avatarUrl?: string; type: 'u
   const { name, avatarUrl, type } = props;
 
   if (avatarUrl) {
-    return (
-      <img src={avatarUrl} alt={name} className="w-5 h-5 rounded-full" />
-    );
+    return <img src={avatarUrl} alt={name} className="w-5 h-5 rounded-full" />;
   }
 
   if (type === 'agent') {
@@ -56,7 +54,9 @@ export function AuthorAvatar(props: { name: string; avatarUrl?: string; type: 'u
   const initial = name.charAt(0).toUpperCase();
 
   return (
-    <div className={`w-5 h-5 rounded-full bg-fill text-text-secondary flex items-center justify-center text-[10px] font-semibold`}>
+    <div
+      className={`w-5 h-5 rounded-full bg-fill text-text-secondary flex items-center justify-center text-[10px] font-semibold`}
+    >
       {initial}
     </div>
   );
@@ -131,37 +131,30 @@ export function CommentBubble(props: CommentBubbleProps) {
           )}
         </div>
         <div className="text-[13px] leading-5 text-text pl-7">
-        {isEditing ? (
-          <div>
-            <MentionTextarea
-              ref={textareaRef}
-              value={editBody}
-              onChange={setEditBody}
-              onKeyDown={handleKeyDown}
-              rows={3}
-              growTo={240}
-              className="w-full px-3 py-2 text-[13px] bg-bg text-text resize-none outline-none rounded-md border border-border focus:border-focus min-h-[60px]"
-            />
-            <div className="flex items-center gap-2 mt-1.5">
-              <div className="flex-1" />
-              <button
-                onClick={handleCancel}
-                className={buttonGhost}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={!editBody.trim()}
-                className={buttonPrimary}
-              >
-                Save
-              </button>
+          {isEditing ? (
+            <div>
+              <MentionTextarea
+                ref={textareaRef}
+                value={editBody}
+                onChange={setEditBody}
+                onKeyDown={handleKeyDown}
+                rows={3}
+                growTo={240}
+                className="w-full px-3 py-2 text-[13px] bg-bg text-text resize-none outline-none rounded-md border border-border focus:border-focus min-h-[60px]"
+              />
+              <div className="flex items-center gap-2 mt-1.5">
+                <div className="flex-1" />
+                <button onClick={handleCancel} className={buttonGhost}>
+                  Cancel
+                </button>
+                <button onClick={handleSave} disabled={!editBody.trim()} className={buttonPrimary}>
+                  Save
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <MarkdownContent content={comment.body} />
-        )}
+          ) : (
+            <MarkdownContent content={comment.body} />
+          )}
         </div>
       </div>
     </div>

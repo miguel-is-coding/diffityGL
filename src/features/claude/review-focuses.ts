@@ -5,12 +5,16 @@ export const REVIEW_FOCUSES = ['Security', 'Performance', 'Correctness', 'Naming
 
 /** What each built-in chip asks for, shown when you edit one. Unedited, a chip sends just its name. */
 export const BUILT_IN_INSTRUCTIONS: Record<(typeof REVIEW_FOCUSES)[number], string> = {
-  Security: 'Look for injection, missing auth or permission checks, secrets in code, unsafe input handling and data exposure.',
-  Performance: 'Look for slow paths: repeated work in loops, N+1 queries, needless allocations, blocking calls and missing caching.',
-  Correctness: 'Look for logic errors, unhandled edge cases (empty, null, boundaries), race conditions and broken error handling.',
+  Security:
+    'Look for injection, missing auth or permission checks, secrets in code, unsafe input handling and data exposure.',
+  Performance:
+    'Look for slow paths: repeated work in loops, N+1 queries, needless allocations, blocking calls and missing caching.',
+  Correctness:
+    'Look for logic errors, unhandled edge cases (empty, null, boundaries), race conditions and broken error handling.',
   Naming: 'Check that names say what things are and do, follow the codebase’s conventions and aren’t misleading.',
   Tests: 'Check that the changes are tested, tests cover edge cases and failures, and assertions check real behaviour.',
-  Types: 'Look for loose or wrong types: any, unchecked casts, missing null handling and types that don’t match runtime values.',
+  Types:
+    'Look for loose or wrong types: any, unchecked casts, missing null handling and types that don’t match runtime values.',
 };
 
 export function isBuiltIn(name: string): name is (typeof REVIEW_FOCUSES)[number] {
@@ -42,10 +46,18 @@ export function parseCustomFocuses(raw: string | null | undefined): CustomFocus[
     if (!Array.isArray(parsed)) {
       return [];
     }
-    return parsed.filter((item): item is CustomFocus => {
-      const focus = item as Partial<CustomFocus>;
-      return typeof focus?.id === 'string' && typeof focus.name === 'string' && typeof focus.instructions === 'string';
-    }).map((focus) => ({ ...focus, repoPath: typeof focus.repoPath === 'string' ? focus.repoPath : null, ...(focus.builtIn === true ? { builtIn: true } : {}) }));
+    return parsed
+      .filter((item): item is CustomFocus => {
+        const focus = item as Partial<CustomFocus>;
+        return (
+          typeof focus?.id === 'string' && typeof focus.name === 'string' && typeof focus.instructions === 'string'
+        );
+      })
+      .map((focus) => ({
+        ...focus,
+        repoPath: typeof focus.repoPath === 'string' ? focus.repoPath : null,
+        ...(focus.builtIn === true ? { builtIn: true } : {}),
+      }));
   } catch {
     return [];
   }
@@ -65,7 +77,10 @@ export function nameProblem(name: string, shown: CustomFocus[], editingId: strin
   if (!trimmed) {
     return 'Give it a name';
   }
-  const taken = [...REVIEW_FOCUSES, ...shown.filter((focus) => focus.id !== editingId && !focus.builtIn).map((focus) => focus.name)];
+  const taken = [
+    ...REVIEW_FOCUSES,
+    ...shown.filter((focus) => focus.id !== editingId && !focus.builtIn).map((focus) => focus.name),
+  ];
   if (taken.some((existing) => existing.toLowerCase() === trimmed.toLowerCase())) {
     return 'A focus with this name already exists';
   }
@@ -76,7 +91,11 @@ export function nameProblem(name: string, shown: CustomFocus[], editingId: strin
  * What a review run gets from the chosen chips and the typed text: every chip name as the focus, and the custom
  * chips' instructions added to the user's own (which the review prompt puts first).
  */
-export function reviewRequest(selected: string[], custom: CustomFocus[], text: string): { focus?: string; instructions?: string } {
+export function reviewRequest(
+  selected: string[],
+  custom: CustomFocus[],
+  text: string,
+): { focus?: string; instructions?: string } {
   const chosen = custom.filter((focus) => selected.includes(focus.name));
   const builtIn = selected.filter(isBuiltIn);
   const names = [...builtIn, ...chosen.filter((focus) => !focus.builtIn).map((focus) => focus.name)];
@@ -100,7 +119,12 @@ export function useCustomFocuses() {
 
   return {
     all,
-    upsert: (focus: CustomFocus) => save(all.some((item) => item.id === focus.id) ? all.map((item) => (item.id === focus.id ? focus : item)) : [...all, focus]),
+    upsert: (focus: CustomFocus) =>
+      save(
+        all.some((item) => item.id === focus.id)
+          ? all.map((item) => (item.id === focus.id ? focus : item))
+          : [...all, focus],
+      ),
     remove: (id: string) => save(all.filter((item) => item.id !== id)),
   };
 }

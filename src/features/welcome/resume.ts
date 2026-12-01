@@ -52,7 +52,9 @@ async function hasWorkInProgress(repoPath: string, ref: string): Promise<boolean
     tauri.listThreads(session.id),
     tauri.listViewed(session.id),
   ]);
-  const yourOpenComment = threads.some((thread) => thread.status === 'open' && thread.comments[0]?.authorType === 'user');
+  const yourOpenComment = threads.some(
+    (thread) => thread.status === 'open' && thread.comments[0]?.authorType === 'user',
+  );
   return (pending?.pendingCount ?? 0) > 0 || yourOpenComment || viewed.length > 0;
 }
 

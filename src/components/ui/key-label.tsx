@@ -25,7 +25,10 @@ export function KeyLabel(props: { keys: string | undefined; size?: number; class
   }
 
   return (
-    <span className={cn('inline-flex items-center gap-[1px] align-[-0.125em]', className)} aria-label={parts.map((part) => GLYPHS[part]?.name ?? part).join(' ')}>
+    <span
+      className={cn('inline-flex items-center gap-[1px] align-[-0.125em]', className)}
+      aria-label={parts.map((part) => GLYPHS[part]?.name ?? part).join(' ')}
+    >
       {parts.map((part, index) => {
         const glyph = GLYPHS[part];
         if (!glyph) {

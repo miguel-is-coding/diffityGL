@@ -7,13 +7,31 @@ import { cn } from '../../lib/cn';
 import * as tauri from '../../lib/tauri';
 import type { Task } from '../../lib/types';
 import { buttonGhost, buttonOutline, buttonPrimary, inputField } from '../../components/ui/button-styles';
-import { ChevronDownIcon, EditorIcon, ExternalLinkIcon, GitMergeIcon, GitPullRequestIcon, PullIcon, TrashIcon } from '../../components/ui/icon';
+import {
+  ChevronDownIcon,
+  EditorIcon,
+  ExternalLinkIcon,
+  GitMergeIcon,
+  GitPullRequestIcon,
+  PullIcon,
+  TrashIcon,
+} from '../../components/ui/icon';
 import { MenuItem, MenuSeparator, Popover, useMenu } from '../../components/ui/popover';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { openInEditor } from '../../lib/api';
 import { repoBase, useRepoPath } from '../../hooks/use-repo';
 import { shortPath } from '../welcome/recent-repos';
-import { archiveMessage, archiveTask, isBusy, isPrTask, updateFromBase, useArchiveCommand, useTaskBase, useTaskForPath, useTaskStatus } from './tasks';
+import {
+  archiveMessage,
+  archiveTask,
+  isBusy,
+  isPrTask,
+  updateFromBase,
+  useArchiveCommand,
+  useTaskBase,
+  useTaskForPath,
+  useTaskStatus,
+} from './tasks';
 import { GrowingTextarea } from '../../components/ui/growing-textarea';
 
 function useEscape(onClose: () => void) {
@@ -29,7 +47,14 @@ function useEscape(onClose: () => void) {
   }, [onClose]);
 }
 
-function DialogShell(props: { title: string; detail: string; onClose: () => void; onSubmit: () => void; children: ReactNode; footer: ReactNode }) {
+function DialogShell(props: {
+  title: string;
+  detail: string;
+  onClose: () => void;
+  onSubmit: () => void;
+  children: ReactNode;
+  footer: ReactNode;
+}) {
   const { title, detail, onClose, onSubmit, children, footer } = props;
   useEscape(onClose);
 
@@ -76,7 +101,9 @@ function PullRequestDialog(props: { task: Task; onClose: () => void }) {
     try {
       const pr = await tauri.shipTaskPr(task.id, title.trim(), body, draft);
       onClose();
-      toast.success(`Opened pull request #${pr.number}`, { action: { label: 'Open', onClick: () => void openUrl(pr.url) } });
+      toast.success(`Opened pull request #${pr.number}`, {
+        action: { label: 'Open', onClick: () => void openUrl(pr.url) },
+      });
     } catch (error) {
       setBusy(false);
       toast.error('Could not create the pull request', { description: tauri.errorMessage(error) });
@@ -92,15 +119,32 @@ function PullRequestDialog(props: { task: Task; onClose: () => void }) {
       footer={
         <>
           <label className="mr-auto flex items-center gap-2 text-[13px] text-text cursor-pointer">
-            <input id="pr-draft" type="checkbox" checked={draft} onChange={(event) => setDraft(event.target.checked)} className="accent-[var(--color-primary)]" />
+            <input
+              id="pr-draft"
+              type="checkbox"
+              checked={draft}
+              onChange={(event) => setDraft(event.target.checked)}
+              className="accent-[var(--color-primary)]"
+            />
             Draft
           </label>
-          <button type="button" onClick={onClose} className={buttonGhost}>Cancel</button>
-          <button type="submit" disabled={!title.trim() || busy} className={buttonPrimary}>{busy ? 'Creating…' : 'Create pull request'}</button>
+          <button type="button" onClick={onClose} className={buttonGhost}>
+            Cancel
+          </button>
+          <button type="submit" disabled={!title.trim() || busy} className={buttonPrimary}>
+            {busy ? 'Creating…' : 'Create pull request'}
+          </button>
         </>
       }
     >
-      <input id="pr-title" ref={titleRef} value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Title" className={inputField} />
+      <input
+        id="pr-title"
+        ref={titleRef}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        aria-label="Title"
+        className={inputField}
+      />
       <GrowingTextarea
         id="pr-body"
         value={body}
@@ -143,8 +187,12 @@ function MergeDialog(props: { task: Task; onClose: () => void; onMerged: () => v
       onSubmit={() => void submit()}
       footer={
         <>
-          <button type="button" onClick={onClose} className={buttonGhost}>Cancel</button>
-          <button type="submit" disabled={!message.trim() || busy} className={buttonPrimary}>{busy ? 'Merging…' : 'Merge'}</button>
+          <button type="button" onClick={onClose} className={buttonGhost}>
+            Cancel
+          </button>
+          <button type="submit" disabled={!message.trim() || busy} className={buttonPrimary}>
+            {busy ? 'Merging…' : 'Merge'}
+          </button>
         </>
       }
     >
@@ -232,17 +280,34 @@ export function ShipMenu() {
         onClick={menu.toggle}
         aria-haspopup="menu"
         aria-expanded={menu.open}
-        title={behind > 0 ? `Ship this task · ${task.baseRef} has ${behind} new commit${behind === 1 ? '' : 's'}` : 'Ship this task'}
+        title={
+          behind > 0
+            ? `Ship this task · ${task.baseRef} has ${behind} new commit${behind === 1 ? '' : 's'}`
+            : 'Ship this task'
+        }
         className={cn(buttonOutline, 'relative gap-1.5 px-2.5 @max-4xl/titlebar:px-2', menu.open && 'bg-control-hover')}
       >
-        {task.mergedAt ? <GitMergeIcon size="sm" className="text-text-secondary" /> : <GitPullRequestIcon size="sm" className={task.prNumber ? 'text-added' : 'text-text-secondary'} />}
+        {task.mergedAt ? (
+          <GitMergeIcon size="sm" className="text-text-secondary" />
+        ) : (
+          <GitPullRequestIcon size="sm" className={task.prNumber ? 'text-added' : 'text-text-secondary'} />
+        )}
         <span className="@max-4xl/titlebar:hidden">{task.prNumber ? `#${task.prNumber}` : 'Ship'}</span>
         <ChevronDownIcon size="xs" className="text-text-secondary @max-4xl/titlebar:hidden" />
-        {behind > 0 && <span aria-hidden className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary ring-2 ring-frame" />}
+        {behind > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary ring-2 ring-frame"
+          />
+        )}
       </button>
       <Popover open={menu.open} onClose={menu.close} anchorRef={menu.anchorRef} align="end" width={300}>
         {task.prUrl && (
-          <MenuItem icon={<ExternalLinkIcon size="sm" />} label={`Open pull request #${task.prNumber}`} onSelect={run(() => void openUrl(task.prUrl!))} />
+          <MenuItem
+            icon={<ExternalLinkIcon size="sm" />}
+            label={`Open pull request #${task.prNumber}`}
+            onSelect={run(() => void openUrl(task.prUrl!))}
+          />
         )}
         <MenuItem
           icon={<GitPullRequestIcon size="sm" className="text-added" />}
@@ -274,7 +339,11 @@ export function ShipMenu() {
           onSelect={run(() => void updateFromBase(task))}
         />
         <MenuSeparator />
-        <MenuItem icon={<EditorIcon size="sm" />} label="Open in editor" onSelect={run(() => void openInEditor('').catch(() => undefined))} />
+        <MenuItem
+          icon={<EditorIcon size="sm" />}
+          label="Open in editor"
+          onSelect={run(() => void openInEditor('').catch(() => undefined))}
+        />
         <MenuItem
           icon={<TrashIcon size="sm" />}
           label={busy ? 'Archive task… (stop the agent first)' : 'Archive task…'}
@@ -287,7 +356,11 @@ export function ShipMenu() {
         <MergeDialog
           task={task}
           onClose={() => setDialog(null)}
-          onMerged={() => toast.success(`Merged into ${task.baseRef}`, { action: { label: 'Archive task', onClick: () => void archive() } })}
+          onMerged={() =>
+            toast.success(`Merged into ${task.baseRef}`, {
+              action: { label: 'Archive task', onClick: () => void archive() },
+            })
+          }
         />
       )}
       {dialog === 'archive' && (

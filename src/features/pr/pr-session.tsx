@@ -30,7 +30,17 @@ import {
   useReturnPoint,
 } from './pr-checkout';
 import { menuItemClass } from '../../components/layout/options-menu';
-import { ArrowLeftIcon, CheckIcon, CopyIcon, GitHubIcon, GitPullRequestIcon, PushIcon, RefreshIcon, SparkleIcon, XIcon } from '../../components/ui/icon';
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  CopyIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  PushIcon,
+  RefreshIcon,
+  SparkleIcon,
+  XIcon,
+} from '../../components/ui/icon';
 
 export const usePrDetails = create<{ open: boolean }>(() => ({ open: false }));
 
@@ -93,12 +103,27 @@ function ChecksLine(props: { checks: string | null }) {
     return <span className="text-text-muted">No checks reported</span>;
   }
   if (checks === 'SUCCESS') {
-    return <span className="flex items-center gap-2"><CheckIcon size="sm" className="text-added" />{label}</span>;
+    return (
+      <span className="flex items-center gap-2">
+        <CheckIcon size="sm" className="text-added" />
+        {label}
+      </span>
+    );
   }
   if (checks === 'FAILURE' || checks === 'ERROR') {
-    return <span className="flex items-center gap-2"><XIcon size="sm" className="text-deleted" />{label}</span>;
+    return (
+      <span className="flex items-center gap-2">
+        <XIcon size="sm" className="text-deleted" />
+        {label}
+      </span>
+    );
   }
-  return <span className="flex items-center gap-2"><span className="mx-[3px] size-2 rounded-full bg-modified" />{label}</span>;
+  return (
+    <span className="flex items-center gap-2">
+      <span className="mx-[3px] size-2 rounded-full bg-modified" />
+      {label}
+    </span>
+  );
 }
 
 /** "Reviewing @x's PR" or "Your PR"; null until the GitHub account is known. */
@@ -111,7 +136,12 @@ export function useReviewRole(pr: PullRequest | null): string | null {
   return ownPr ? 'Your PR' : `Reviewing @${pr.author}’s PR`;
 }
 
-export function useLastSynced(pr: PullRequest | null): { syncing: boolean; when: string | null; at: number | null; failed: string | null } {
+export function useLastSynced(pr: PullRequest | null): {
+  syncing: boolean;
+  when: string | null;
+  at: number | null;
+  failed: string | null;
+} {
   const nav = useRepoNav();
   const key = pr ? syncKey(nav.repoPath, pr.number) : '';
   const syncing = useCommentSync((state) => !!state.syncing[key]);
@@ -171,7 +201,11 @@ function BranchChip(props: { name: string }) {
       title={`Copy ${name}`}
     >
       <span className="truncate">{name}</span>
-      {copied ? <CheckIcon size="xs" className="text-added" /> : <CopyIcon size="xs" className="opacity-0 group-hover:opacity-100" />}
+      {copied ? (
+        <CheckIcon size="xs" className="text-added" />
+      ) : (
+        <CopyIcon size="xs" className="opacity-0 group-hover:opacity-100" />
+      )}
     </button>
   );
 }
@@ -232,14 +266,22 @@ function PrDetailsDialog(props: DetailsDialogProps) {
         }
       }}
     >
-      <div role="dialog" aria-label={`Pull request #${pr.number}`} className="flex w-[920px] max-w-full h-[min(640px,85vh)] rounded-xl border border-overlay-border bg-bg overflow-hidden animate-fade-in">
+      <div
+        role="dialog"
+        aria-label={`Pull request #${pr.number}`}
+        className="flex w-[920px] max-w-full h-[min(640px,85vh)] rounded-xl border border-overlay-border bg-bg overflow-hidden animate-fade-in"
+      >
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="px-6 pt-5 pb-4 border-b border-border-muted">
             <div className="flex items-start gap-3">
               <h2 className="flex-1 min-w-0 text-[18px] leading-6 font-semibold text-text">
                 {pr.title} <span className="font-normal text-text-muted">#{pr.number}</span>
               </h2>
-              <button onClick={onClose} className="w-7 h-7 -mr-2 -mt-1 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text hover:bg-hover cursor-pointer" title="Close (Esc)">
+              <button
+                onClick={onClose}
+                className="w-7 h-7 -mr-2 -mt-1 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
+                title="Close (Esc)"
+              >
                 <XIcon size="md" />
               </button>
             </div>
@@ -248,12 +290,22 @@ function PrDetailsDialog(props: DetailsDialogProps) {
                 <PrStateIcon pr={pr} className="h-3.5 w-3.5" />
                 {stateLabel(pr)}
               </span>
-              <span><span className="font-medium text-text">{pr.author}</span> wants to merge into <code className="font-mono">{pr.baseRef}</code></span>
+              <span>
+                <span className="font-medium text-text">{pr.author}</span> wants to merge into{' '}
+                <code className="font-mono">{pr.baseRef}</code>
+              </span>
               {pr.createdAt && <span className="text-text-muted">· opened {relative(pr.createdAt)}</span>}
               {role && (
                 <span
-                  className={cn('inline-flex h-5 items-center px-2 rounded-full text-[11px] font-medium', ownPr ? 'bg-claude/12 text-claude' : 'bg-fill text-text-secondary')}
-                  title={ownPr ? 'You opened this pull request: comments are notes for your agent; reviewers’ comments can be sent to it too' : 'Someone else’s pull request: your comments form a GitHub review'}
+                  className={cn(
+                    'inline-flex h-5 items-center px-2 rounded-full text-[11px] font-medium',
+                    ownPr ? 'bg-claude/12 text-claude' : 'bg-fill text-text-secondary',
+                  )}
+                  title={
+                    ownPr
+                      ? 'You opened this pull request: comments are notes for your agent; reviewers’ comments can be sent to it too'
+                      : 'Someone else’s pull request: your comments form a GitHub review'
+                  }
                 >
                   {role}
                 </span>
@@ -285,7 +337,9 @@ function PrDetailsDialog(props: DetailsDialogProps) {
           </SideSection>
           <SideSection label="Changes">
             <span className="flex items-center gap-2.5 tabular-nums">
-              <span>{pr.changedFiles} file{pr.changedFiles === 1 ? '' : 's'}</span>
+              <span>
+                {pr.changedFiles} file{pr.changedFiles === 1 ? '' : 's'}
+              </span>
               <span className="font-mono text-diff-added">+{pr.additions}</span>
               <span className="font-mono text-diff-deleted">−{pr.deletions}</span>
               <DiffStatBar additions={pr.additions} deletions={pr.deletions} />
@@ -299,10 +353,23 @@ function PrDetailsDialog(props: DetailsDialogProps) {
             {syncFailed && !syncing ? (
               <SyncFailed reason={syncFailed} />
             ) : (
-              <span className="text-text-muted" title="Syncs on its own when you open the PR and when you come back to the app">{syncedWhen ? `Synced ${syncedWhen}` : 'Not synced yet'}</span>
+              <span
+                className="text-text-muted"
+                title="Syncs on its own when you open the PR and when you come back to the app"
+              >
+                {syncedWhen ? `Synced ${syncedWhen}` : 'Not synced yet'}
+              </span>
             )}
-            <button onClick={() => void syncPrCommentsNow(nav.repoPath, pr, prRef)} disabled={syncing} className={cn(buttonOutline, 'self-start')}>
-              {syncing ? <Spinner className="h-3.5 w-3.5" /> : <RefreshIcon size="sm" className="text-text-secondary" />}
+            <button
+              onClick={() => void syncPrCommentsNow(nav.repoPath, pr, prRef)}
+              disabled={syncing}
+              className={cn(buttonOutline, 'self-start')}
+            >
+              {syncing ? (
+                <Spinner className="h-3.5 w-3.5" />
+              ) : (
+                <RefreshIcon size="sm" className="text-text-secondary" />
+              )}
               {syncing ? 'Syncing…' : syncFailed ? 'Retry' : 'Sync comments now'}
             </button>
           </SideSection>
@@ -312,7 +379,12 @@ function PrDetailsDialog(props: DetailsDialogProps) {
               Open on GitHub
             </button>
             {back && (
-              <button onClick={back.onBack} disabled={back.disabled} className={cn(buttonGhost, 'justify-start -ml-2.5')} title={back.title}>
+              <button
+                onClick={back.onBack}
+                disabled={back.disabled}
+                className={cn(buttonGhost, 'justify-start -ml-2.5')}
+                title={back.title}
+              >
                 <ArrowLeftIcon size="sm" />
                 <span className="truncate">Back to {back.label}</span>
               </button>
@@ -410,9 +482,15 @@ export function OwnPrAction(props: { diffRef: string | null }) {
     }
   };
   return (
-    <button onClick={() => void pushNow()} className={cn(buttonPrimary, 'px-2.5')} title={`Push your local commits so PR #${pr.number} updates`}>
+    <button
+      onClick={() => void pushNow()}
+      className={cn(buttonPrimary, 'px-2.5')}
+      title={`Push your local commits so PR #${pr.number} updates`}
+    >
       <PushIcon size="md" />
-      <span className="@max-3xl/titlebar:hidden">Push {status.ahead} commit{status.ahead === 1 ? '' : 's'}</span>
+      <span className="@max-3xl/titlebar:hidden">
+        Push {status.ahead} commit{status.ahead === 1 ? '' : 's'}
+      </span>
     </button>
   );
 }
@@ -442,11 +520,22 @@ export function PrMenuItems(props: { diffRef: string | null; close: () => void }
         <GitHubIcon className="w-3.5 h-3.5" />
         Open on GitHub
       </button>
-      <button className={menuItemClass} disabled={syncing} onClick={run(() => void syncPrCommentsNow(nav.repoPath, pr, diffRef ?? undefined))} title={failed ? `Last sync failed: ${failed}` : when ? `Last synced ${when}` : 'Not synced yet'}>
+      <button
+        className={menuItemClass}
+        disabled={syncing}
+        onClick={run(() => void syncPrCommentsNow(nav.repoPath, pr, diffRef ?? undefined))}
+        title={failed ? `Last sync failed: ${failed}` : when ? `Last synced ${when}` : 'Not synced yet'}
+      >
         {syncing ? <Spinner className="w-3.5 h-3.5" /> : <RefreshIcon className="w-3.5 h-3.5" />}
         <span className="whitespace-nowrap">{syncing ? 'Syncing comments…' : 'Sync comments now'}</span>
-        {!syncing && failed && <span className="ml-auto pl-2 text-[11px]"><SyncFailed reason={failed} label="Failed" /></span>}
-        {!syncing && !failed && at && <span className="ml-auto pl-2 text-[11px] text-text-muted whitespace-nowrap">{shortAgo(at)}</span>}
+        {!syncing && failed && (
+          <span className="ml-auto pl-2 text-[11px]">
+            <SyncFailed reason={failed} label="Failed" />
+          </span>
+        )}
+        {!syncing && !failed && at && (
+          <span className="ml-auto pl-2 text-[11px] text-text-muted whitespace-nowrap">{shortAgo(at)}</span>
+        )}
       </button>
       {back && (
         <button className={menuItemClass} disabled={back.disabled} onClick={run(back.onBack)} title={back.title}>
@@ -489,7 +578,9 @@ export function PrSyncRow(props: { prNumber: number; className?: string }) {
       {failed && !syncing ? (
         <SyncFailed reason={failed} label="Comment sync failed" />
       ) : (
-        <span className="min-w-0 truncate">{syncing ? 'Syncing comments from GitHub…' : when ? `Comments synced ${when}` : 'Comments not synced yet'}</span>
+        <span className="min-w-0 truncate">
+          {syncing ? 'Syncing comments from GitHub…' : when ? `Comments synced ${when}` : 'Comments not synced yet'}
+        </span>
       )}
       <button
         onClick={() => void syncPrCommentsNow(nav.repoPath, pr, reviewRef)}

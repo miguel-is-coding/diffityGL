@@ -27,11 +27,13 @@ interface GuideSidebarProps {
   diffRef: string;
 }
 
-const stepButton = 'relative inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-md font-mono text-[11px] tabular-nums transition-colors cursor-pointer';
+const stepButton =
+  'relative inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-md font-mono text-[11px] tabular-nums transition-colors cursor-pointer';
 
 /** The sidebar while reading the guide: the steps as small buttons on top, and the open step's story below. */
 export function GuideSidebar(props: GuideSidebarProps) {
-  const { guide, chapters, step, onStep, reviewedFiles, onReviewedChange, onFileClick, onRewrite, onDelete, diffRef } = props;
+  const { guide, chapters, step, onStep, reviewedFiles, onReviewedChange, onFileClick, onRewrite, onDelete, diffRef } =
+    props;
   const rewriting = !!useGuideRun(getRepoPath(), diffRef);
   const { index, chapter } = stepNav(chapters, step, onStep);
   const menu = useMenu();
@@ -46,7 +48,10 @@ export function GuideSidebar(props: GuideSidebarProps) {
             aria-current={!chapter ? 'step' : undefined}
             title="Overview"
             aria-label="Overview"
-            className={cn(stepButton, !chapter ? 'bg-active text-text' : 'text-text-secondary hover:text-text hover:bg-hover')}
+            className={cn(
+              stepButton,
+              !chapter ? 'bg-active text-text' : 'text-text-secondary hover:text-text hover:bg-hover',
+            )}
           >
             0
           </button>
@@ -56,7 +61,14 @@ export function GuideSidebar(props: GuideSidebarProps) {
             const complete = chapterViewed(item, reviewedFiles) === item.files.length;
             const active = item.key === step;
             const critical = item.notes.some((note) => note.critical);
-            const hint = [item.extra ? item.title : `${number}. ${item.title}`, item.phase ?? null, critical ? 'needs extra care in places' : null, complete ? 'viewed' : null].filter(Boolean).join(' · ');
+            const hint = [
+              item.extra ? item.title : `${number}. ${item.title}`,
+              item.phase ?? null,
+              critical ? 'needs extra care in places' : null,
+              complete ? 'viewed' : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
             return (
               <Fragment key={item.key}>
                 {newPhase && <span className="w-px h-4 mx-0.5 self-center bg-border" aria-hidden />}
@@ -67,7 +79,13 @@ export function GuideSidebar(props: GuideSidebarProps) {
                   aria-label={hint}
                   className={cn(
                     stepButton,
-                    active ? 'bg-active text-text' : complete ? 'text-added hover:bg-hover' : item.attention === 'low' ? 'text-text-muted hover:text-text hover:bg-hover' : 'text-text-secondary hover:text-text hover:bg-hover',
+                    active
+                      ? 'bg-active text-text'
+                      : complete
+                        ? 'text-added hover:bg-hover'
+                        : item.attention === 'low'
+                          ? 'text-text-muted hover:text-text hover:bg-hover'
+                          : 'text-text-secondary hover:text-text hover:bg-hover',
                   )}
                 >
                   {label}
@@ -83,12 +101,17 @@ export function GuideSidebar(props: GuideSidebarProps) {
           aria-label="Guide options"
           aria-expanded={menu.open}
           title="Guide options"
-          className={cn('inline-flex items-center justify-center w-6 h-6 rounded-md text-text-muted hover:text-text hover:bg-hover cursor-pointer shrink-0', menu.open && 'bg-hover text-text')}
+          className={cn(
+            'inline-flex items-center justify-center w-6 h-6 rounded-md text-text-muted hover:text-text hover:bg-hover cursor-pointer shrink-0',
+            menu.open && 'bg-hover text-text',
+          )}
         >
           <EllipsisVerticalIcon size="sm" />
         </button>
         <Popover open={menu.open} onClose={menu.close} anchorRef={menu.anchorRef} align="end" width={230}>
-          <div className="px-2.5 pt-1.5 pb-1 text-[11px] text-text-muted">Written by {guide.agentName} · {formatRelativeTime(guide.createdAt)}</div>
+          <div className="px-2.5 pt-1.5 pb-1 text-[11px] text-text-muted">
+            Written by {guide.agentName} · {formatRelativeTime(guide.createdAt)}
+          </div>
           <MenuItem
             icon={<RefreshIcon size="sm" />}
             label="Rewrite guide"
@@ -113,7 +136,9 @@ export function GuideSidebar(props: GuideSidebarProps) {
         <div className="mx-3 mt-3 rounded-lg border border-claude/30 bg-claude/8 px-3 py-2 shrink-0" role="status">
           <div className="text-xs font-medium text-text">Rewriting the guide</div>
           <GuideProgress diffRef={diffRef} className="mt-1 text-xs" />
-          <div className="mt-1 text-[11px] text-text-muted">You can keep reading this one; it’s replaced when the new one is saved.</div>
+          <div className="mt-1 text-[11px] text-text-muted">
+            You can keep reading this one; it’s replaced when the new one is saved.
+          </div>
         </div>
       )}
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6">
@@ -137,13 +162,19 @@ export function GuideSidebar(props: GuideSidebarProps) {
 }
 
 /** On the overview: every chapter by title, to jump in anywhere. */
-function ChapterList(props: { chapters: ReadingChapter[]; reviewedFiles: Set<string>; onStep: (step: GuideStep) => void }) {
+function ChapterList(props: {
+  chapters: ReadingChapter[];
+  reviewedFiles: Set<string>;
+  onStep: (step: GuideStep) => void;
+}) {
   const { chapters, reviewedFiles, onStep } = props;
   let number = 0;
 
   return (
     <div>
-      <div className="text-xs text-text-muted">{chapters.length} chapter{chapters.length === 1 ? '' : 's'}, the core change first</div>
+      <div className="text-xs text-text-muted">
+        {chapters.length} chapter{chapters.length === 1 ? '' : 's'}, the core change first
+      </div>
       <ol className="mt-2 -mx-2 flex flex-col gap-0.5">
         {chapters.map((chapter) => {
           const label = chapter.extra ? '+' : String(++number).padStart(2, '0');
@@ -158,10 +189,20 @@ function ChapterList(props: { chapters: ReadingChapter[]; reviewedFiles: Set<str
                 <span className="w-5 pt-px shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
                   {complete ? <CheckIcon size={11} className="mt-0.5 text-added" /> : label}
                 </span>
-                <span className={cn('flex-1 min-w-0 text-[13px] leading-5 line-clamp-2', complete || chapter.attention === 'low' ? 'text-text-secondary' : 'text-text')}>
+                <span
+                  className={cn(
+                    'flex-1 min-w-0 text-[13px] leading-5 line-clamp-2',
+                    complete || chapter.attention === 'low' ? 'text-text-secondary' : 'text-text',
+                  )}
+                >
                   {chapter.title}
                 </span>
-                {critical && <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-modified shrink-0" title="Has spots that need extra care" />}
+                {critical && (
+                  <span
+                    className="mt-1.5 w-1.5 h-1.5 rounded-full bg-modified shrink-0"
+                    title="Has spots that need extra care"
+                  />
+                )}
               </button>
             </li>
           );

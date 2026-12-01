@@ -31,15 +31,7 @@ if (only && !variants[only]) {
 }
 
 const developerDir = execFileSync('xcode-select', ['-p'], { encoding: 'utf8' }).trim();
-const ictool = join(
-  developerDir,
-  '..',
-  'Applications',
-  'Icon Composer.app',
-  'Contents',
-  'Executables',
-  'ictool',
-);
+const ictool = join(developerDir, '..', 'Applications', 'Icon Composer.app', 'Contents', 'Executables', 'ictool');
 
 // macOS icon grid: the icon shape is 824pt inside a 1024pt canvas.
 const canvasSize = 1024;
@@ -59,33 +51,57 @@ function generate({ iconsDir, name }) {
     const catalogOut = join(workDir, 'catalog');
     mkdirSync(catalogOut);
 
-    execFileSync('xcrun', [
-      'actool', iconDocument,
-      '--compile', catalogOut,
-      '--output-format', 'human-readable-text',
-      '--notices',
-      '--warnings',
-      '--output-partial-info-plist', join(catalogOut, 'partial-info.plist'),
-      '--app-icon', name,
-      '--include-all-app-icons',
-      '--enable-on-demand-resources', 'NO',
-      '--development-region', 'en',
-      '--target-device', 'mac',
-      '--platform', 'macosx',
-      '--minimum-deployment-target', minimumSystemVersion,
-    ], { stdio: 'inherit' });
+    execFileSync(
+      'xcrun',
+      [
+        'actool',
+        iconDocument,
+        '--compile',
+        catalogOut,
+        '--output-format',
+        'human-readable-text',
+        '--notices',
+        '--warnings',
+        '--output-partial-info-plist',
+        join(catalogOut, 'partial-info.plist'),
+        '--app-icon',
+        name,
+        '--include-all-app-icons',
+        '--enable-on-demand-resources',
+        'NO',
+        '--development-region',
+        'en',
+        '--target-device',
+        'mac',
+        '--platform',
+        'macosx',
+        '--minimum-deployment-target',
+        minimumSystemVersion,
+      ],
+      { stdio: 'inherit' },
+    );
     copyFileSync(join(catalogOut, 'Assets.car'), join(iconsDir, 'Assets.car'));
 
-    execFileSync(ictool, [
-      iconDocument,
-      '--export-image',
-      '--output-file', shapePng,
-      '--platform', 'macOS',
-      '--rendition', 'Default',
-      '--width', String(shapeSize),
-      '--height', String(shapeSize),
-      '--scale', '1',
-    ], { stdio: 'inherit' });
+    execFileSync(
+      ictool,
+      [
+        iconDocument,
+        '--export-image',
+        '--output-file',
+        shapePng,
+        '--platform',
+        'macOS',
+        '--rendition',
+        'Default',
+        '--width',
+        String(shapeSize),
+        '--height',
+        String(shapeSize),
+        '--scale',
+        '1',
+      ],
+      { stdio: 'inherit' },
+    );
 
     // Center the shape on the transparent canvas. `tauri icon` rasterizes SVG
     // sources, so wrapping the PNG in an SVG keeps this dependency-free.

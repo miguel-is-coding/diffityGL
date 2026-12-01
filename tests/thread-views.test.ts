@@ -4,7 +4,16 @@ import { GENERAL_THREAD_FILE_PATH } from '../src/components/comments/types';
 import { splitThreadsByView } from '../src/lib/thread-views';
 
 function thread(id: string, overrides: Partial<CommentThread>): CommentThread {
-  return { id, filePath: 'src/a.ts', side: 'new', startLine: 3, endLine: 3, comments: [], status: 'open', ...overrides };
+  return {
+    id,
+    filePath: 'src/a.ts',
+    side: 'new',
+    startLine: 3,
+    endLine: 3,
+    comments: [],
+    status: 'open',
+    ...overrides,
+  };
 }
 
 describe('splitThreadsByView', () => {
@@ -30,7 +39,12 @@ describe('splitThreadsByView', () => {
       thread('untracked', { viewRef: 'main', filePath: 'src/new.ts' }),
       thread('mine', { viewRef: 'main...HEAD' }),
     ];
-    const { here, elsewhere } = splitThreadsByView(threads, 'main...HEAD', diffPaths, new Set(['src/a.ts', 'src/new.ts']));
+    const { here, elsewhere } = splitThreadsByView(
+      threads,
+      'main...HEAD',
+      diffPaths,
+      new Set(['src/a.ts', 'src/new.ts']),
+    );
     expect(here.map((t) => t.id)).toEqual(['mine']);
     expect(elsewhere.map((t) => t.id)).toEqual(['dirty', 'untracked']);
   });

@@ -3,7 +3,13 @@ import type { Task } from '../../lib/types';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { removeWorktreeMessage, tryArchive, unsavedMessage, useArchiveCommand, usePrWorktreeInfo } from './tasks';
 
-export function UnsavedWorktreeDialog(props: { task: Task; count: string; confirmLabel?: string; onCancel: () => void; onConfirm: () => void }) {
+export function UnsavedWorktreeDialog(props: {
+  task: Task;
+  count: string;
+  confirmLabel?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   const { task, count, confirmLabel = 'Remove anyway', onCancel, onConfirm } = props;
   const { data: status } = usePrWorktreeInfo(task);
 

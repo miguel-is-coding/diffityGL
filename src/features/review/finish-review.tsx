@@ -31,7 +31,17 @@ import { MentionTextarea } from '../../components/comments/mention-textarea';
 import { PostReviewError, triggerClaude, useReviewActions, useReviewState, type ClaudeScope } from './review-state';
 import { useOwnPr } from '../../hooks/use-repo-state';
 import { PrSyncRow } from '../pr/pr-session';
-import { ApproveIcon, CheckIcon, ChevronDownIcon, CommentIcon, GitHubIcon, GitPullRequestIcon, RequestChangesIcon, SparkleIcon, type GlyphProps } from '../../components/ui/icon';
+import {
+  ApproveIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  CommentIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  RequestChangesIcon,
+  SparkleIcon,
+  type GlyphProps,
+} from '../../components/ui/icon';
 import { Spinner } from '../../components/icons/spinner';
 import { Popover } from '../../components/ui/popover';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
@@ -44,10 +54,28 @@ interface FinishReviewProps {
   threads?: CommentThread[];
 }
 
-const VERDICTS: { value: ReviewVerdict; label: string; description: string; icon: ComponentType<GlyphProps>; tone: string }[] = [
-  { value: 'comment', label: 'Comment', description: 'Feedback without a verdict', icon: CommentIcon, tone: 'text-text-secondary' },
+const VERDICTS: {
+  value: ReviewVerdict;
+  label: string;
+  description: string;
+  icon: ComponentType<GlyphProps>;
+  tone: string;
+}[] = [
+  {
+    value: 'comment',
+    label: 'Comment',
+    description: 'Feedback without a verdict',
+    icon: CommentIcon,
+    tone: 'text-text-secondary',
+  },
   { value: 'approve', label: 'Approve', description: 'Ready to merge', icon: ApproveIcon, tone: 'text-added' },
-  { value: 'requestChanges', label: 'Request changes', description: 'Must be addressed before merging', icon: RequestChangesIcon, tone: 'text-deleted' },
+  {
+    value: 'requestChanges',
+    label: 'Request changes',
+    description: 'Must be addressed before merging',
+    icon: RequestChangesIcon,
+    tone: 'text-deleted',
+  },
 ];
 
 export function FinishReview(props: FinishReviewProps) {
@@ -67,7 +95,9 @@ export function FinishReview(props: FinishReviewProps) {
 
 /** Threads whose draft comments mention an agent, which answers them once the review is submitted. */
 function draftMentions(threads: CommentThread[]): number {
-  return threads.filter((thread) => thread.comments.some((comment) => comment.pending && (comment.mentionsAgent ?? mentionsAgent(comment.body)))).length;
+  return threads.filter((thread) =>
+    thread.comments.some((comment) => comment.pending && (comment.mentionsAgent ?? mentionsAgent(comment.body))),
+  ).length;
 }
 
 function Checkbox(props: { checked: boolean }) {
@@ -102,7 +132,13 @@ function Radio(props: { checked: boolean }) {
   );
 }
 
-function Section(props: { title: ReactNode; checked: boolean; onToggle: () => void; hint?: ReactNode; children?: ReactNode }) {
+function Section(props: {
+  title: ReactNode;
+  checked: boolean;
+  onToggle: () => void;
+  hint?: ReactNode;
+  children?: ReactNode;
+}) {
   const { title, checked, onToggle, hint, children } = props;
 
   return (
@@ -123,7 +159,10 @@ function Section(props: { title: ReactNode; checked: boolean; onToggle: () => vo
         </span>
       </button>
       {children && (
-        <div className={cn('mt-2 pl-[26px] space-y-0.5 transition-opacity', !checked && 'opacity-45 pointer-events-none')} aria-disabled={!checked}>
+        <div
+          className={cn('mt-2 pl-[26px] space-y-0.5 transition-opacity', !checked && 'opacity-45 pointer-events-none')}
+          aria-disabled={!checked}
+        >
           {children}
         </div>
       )}
@@ -131,7 +170,13 @@ function Section(props: { title: ReactNode; checked: boolean; onToggle: () => vo
   );
 }
 
-function RadioRow(props: { checked: boolean; onSelect: () => void; label: ReactNode; detail?: ReactNode; disabled?: boolean }) {
+function RadioRow(props: {
+  checked: boolean;
+  onSelect: () => void;
+  label: ReactNode;
+  detail?: ReactNode;
+  disabled?: boolean;
+}) {
   const { checked, onSelect, label, detail, disabled = false } = props;
 
   return (
@@ -150,7 +195,12 @@ function RadioRow(props: { checked: boolean; onSelect: () => void; label: ReactN
   );
 }
 
-function VerdictPicker(props: { options: typeof VERDICTS; value: ReviewVerdict; onChange: (value: ReviewVerdict) => void; disabled: boolean }) {
+function VerdictPicker(props: {
+  options: typeof VERDICTS;
+  value: ReviewVerdict;
+  onChange: (value: ReviewVerdict) => void;
+  disabled: boolean;
+}) {
   const { options, value, onChange, disabled } = props;
 
   return (
@@ -166,7 +216,9 @@ function VerdictPicker(props: { options: typeof VERDICTS; value: ReviewVerdict; 
           title={option.description}
           className={cn(
             'flex items-center gap-1.5 h-7 px-2.5 rounded-md border text-[12.5px] transition-colors cursor-pointer disabled:cursor-default',
-            value === option.value ? 'border-accent/60 bg-accent/12 text-text' : 'border-control-border text-text-secondary hover:text-text hover:bg-hover',
+            value === option.value
+              ? 'border-accent/60 bg-accent/12 text-text'
+              : 'border-control-border text-text-secondary hover:text-text hover:bg-hover',
           )}
         >
           <option.icon size="sm" className={option.tone} />
@@ -186,10 +238,17 @@ function CandidateList(props: { items: CandidateItem[]; excluded: Set<string>; o
     <div className="mt-2 max-h-56 overflow-y-auto rounded-md border border-overlay-border bg-bg">
       {groupByFile(postable).map(([file, group]) => (
         <div key={file} className="pb-1">
-          <div className="px-2 pt-1.5 pb-0.5 font-mono text-[11px] text-text-muted truncate" title={file}>{file}</div>
+          <div className="px-2 pt-1.5 pb-0.5 font-mono text-[11px] text-text-muted truncate" title={file}>
+            {file}
+          </div>
           {group.map((item) => (
             <label key={item.id} className="flex items-start gap-2 px-2 py-1 hover:bg-hover cursor-pointer">
-              <input type="checkbox" checked={!excluded.has(item.id)} onChange={() => onToggle(item.id)} className="mt-0.5 accent-accent" />
+              <input
+                type="checkbox"
+                checked={!excluded.has(item.id)}
+                onChange={() => onToggle(item.id)}
+                className="mt-0.5 accent-accent"
+              />
               <span className="shrink-0 w-14 pt-px font-mono text-[11px] text-text-muted">{item.location}</span>
               <span className="min-w-0 flex-1 text-xs leading-5 text-text line-clamp-2">{item.body}</span>
               <span
@@ -197,7 +256,12 @@ function CandidateList(props: { items: CandidateItem[]; excluded: Set<string>; o
                   'shrink-0 mt-0.5 px-1.5 rounded text-[10px] leading-4 font-medium',
                   item.draft ? 'bg-accent/15 text-accent' : 'bg-hover text-text-secondary',
                 )}
-                title={[item.draft ? 'In your GitHub review' : 'Not on GitHub yet. Tick it to post it.', item.viewLabel ? `Left in ${item.viewLabel}` : null].filter(Boolean).join('. ')}
+                title={[
+                  item.draft ? 'In your GitHub review' : 'Not on GitHub yet. Tick it to post it.',
+                  item.viewLabel ? `Left in ${item.viewLabel}` : null,
+                ]
+                  .filter(Boolean)
+                  .join('. ')}
               >
                 {item.draft ? 'Draft' : 'Diffity only'}
               </span>
@@ -207,12 +271,19 @@ function CandidateList(props: { items: CandidateItem[]; excluded: Set<string>; o
       ))}
       {blocked.length > 0 && (
         <div className="border-t border-overlay-border pb-1">
-          <div className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-text-muted">Can't be posted ({blocked.length})</div>
+          <div className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-text-muted">
+            Can't be posted ({blocked.length})
+          </div>
           {blocked.map((item) => (
             <div key={item.id} className="px-2 py-1 text-xs opacity-80">
               <div className="flex items-start gap-2">
-                <span className="shrink-0 max-w-[45%] pt-px font-mono text-[11px] text-text-muted truncate" title={item.filePath}>
-                  {item.filePath === GENERAL_THREAD_FILE_PATH ? 'General' : `${item.filePath.split('/').pop()} ${item.location}`}
+                <span
+                  className="shrink-0 max-w-[45%] pt-px font-mono text-[11px] text-text-muted truncate"
+                  title={item.filePath}
+                >
+                  {item.filePath === GENERAL_THREAD_FILE_PATH
+                    ? 'General'
+                    : `${item.filePath.split('/').pop()} ${item.location}`}
                 </span>
                 <span className="min-w-0 flex-1 leading-5 text-text-secondary truncate">{item.body}</span>
               </div>
@@ -261,7 +332,8 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
     setOpenedAt(Date.now());
     void refetch();
   }, [open, refetch]);
-  const checkingCandidates = candidatesQuery.isLoading || (open && candidatesQuery.isFetching && candidatesQuery.dataUpdatedAt < openedAt);
+  const checkingCandidates =
+    candidatesQuery.isLoading || (open && candidatesQuery.isFetching && candidatesQuery.dataUpdatedAt < openedAt);
 
   const candidateItems = useMemo(
     () => toCandidateItems(candidatesQuery.data?.candidates ?? [], prReviewRef(pr.pr, !!pr.viewing)),
@@ -383,7 +455,11 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
       <button
         onClick={() => setOpen(!open)}
         className={badgeCount > 0 ? buttonPrimary : buttonOutline}
-        title={badgeCount > 0 ? `${plural(badgeCount, 'comment')} ready to post to #${pr.prNumber}` : `Submit your review of pull request #${pr.prNumber}`}
+        title={
+          badgeCount > 0
+            ? `${plural(badgeCount, 'comment')} ready to post to #${pr.prNumber}`
+            : `Submit your review of pull request #${pr.prNumber}`
+        }
       >
         <GitPullRequestIcon size="md" className={badgeCount > 0 ? 'text-white' : 'text-added'} />
         <span className="@max-3xl/titlebar:hidden">Submit review</span> #{pr.prNumber}
@@ -399,7 +475,11 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
           <div className="px-4 pt-3.5 pb-3">
             <div className="text-[13px] font-semibold text-text">Submit review · #{pr.prNumber}</div>
             <div className="text-xs text-text-secondary mt-0.5 truncate" title={pr.prTitle}>
-              {postToGitHub ? headerLine(selected.length, blockedCount, candidatesQuery.isLoading) : pendingCount > 0 ? `${plural(pendingCount, 'draft comment')}, private until you submit` : 'No draft comments'}
+              {postToGitHub
+                ? headerLine(selected.length, blockedCount, candidatesQuery.isLoading)
+                : pendingCount > 0
+                  ? `${plural(pendingCount, 'draft comment')}, private until you submit`
+                  : 'No draft comments'}
               {' · '}
               {pr.prTitle}
             </div>
@@ -428,26 +508,48 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
                 {pendingCount > 1 && <Skeleton className="h-4 w-1/2" />}
               </div>
             )}
-            {postToGitHub && candidateItems.length > 0 && <CandidateList items={candidateItems} excluded={excluded} onToggle={toggle} />}
+            {postToGitHub && candidateItems.length > 0 && (
+              <CandidateList items={candidateItems} excluded={excluded} onToggle={toggle} />
+            )}
           </div>
 
           <Section
             checked={postToGitHub}
             onToggle={() => setPostToGitHub(!postToGitHub)}
-            title={<><GitHubIcon size="sm" className="text-text-secondary" />Post to GitHub</>}
+            title={
+              <>
+                <GitHubIcon size="sm" className="text-text-secondary" />
+                Post to GitHub
+              </>
+            }
           >
-            {verdicts.length > 1 && <VerdictPicker options={verdicts} value={verdict} onChange={setVerdict} disabled={!postToGitHub} />}
+            {verdicts.length > 1 && (
+              <VerdictPicker options={verdicts} value={verdict} onChange={setVerdict} disabled={!postToGitHub} />
+            )}
           </Section>
 
           {showPendingChoice && (
             <div className="mx-4 mb-2 px-2.5 py-2 rounded-md bg-modified/10 border border-overlay-border text-xs text-text">
               <div>
                 You have a pending review on #{pr.prNumber} on GitHub
-                {githubPending && githubPending.commentCount > 0 ? ` with ${plural(githubPending.commentCount, 'comment')}` : ''}. GitHub allows only one.
+                {githubPending && githubPending.commentCount > 0
+                  ? ` with ${plural(githubPending.commentCount, 'comment')}`
+                  : ''}
+                . GitHub allows only one.
               </div>
               <div role="radiogroup" aria-label="Pending review on GitHub" className="mt-1">
-                <RadioRow checked={pendingAction === 'addToExisting'} onSelect={() => setPendingAction('addToExisting')} label="Add to your existing pending review" detail="and submit it" />
-                <RadioRow checked={pendingAction === 'discard'} onSelect={() => setPendingAction('discard')} label="Discard the GitHub pending review" detail="then post this one" />
+                <RadioRow
+                  checked={pendingAction === 'addToExisting'}
+                  onSelect={() => setPendingAction('addToExisting')}
+                  label="Add to your existing pending review"
+                  detail="and submit it"
+                />
+                <RadioRow
+                  checked={pendingAction === 'discard'}
+                  onSelect={() => setPendingAction('discard')}
+                  label="Discard the GitHub pending review"
+                  detail="then post this one"
+                />
               </div>
             </div>
           )}
@@ -455,13 +557,22 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
           <Section
             checked={sendClaude}
             onToggle={() => setSendClaude(!sendClaude)}
-            title={<><SparkleIcon size="sm" className="text-claude" />{pendingCount > 0 ? `Send ${pendingCount > 1 ? `${pendingCount} comments` : 'the comment'} to ${defaultAgent.short}` : `Send the summary to ${defaultAgent.short}`}</>}
+            title={
+              <>
+                <SparkleIcon size="sm" className="text-claude" />
+                {pendingCount > 0
+                  ? `Send ${pendingCount > 1 ? `${pendingCount} comments` : 'the comment'} to ${defaultAgent.short}`
+                  : `Send the summary to ${defaultAgent.short}`}
+              </>
+            }
             hint="Edits your local checkout of this branch."
           />
           {mentions > 0 && !sendClaude && (
             <div className="flex items-center gap-2 px-4 pb-3 -mt-1 text-xs text-text-secondary">
               <SparkleIcon size="xs" className="shrink-0 text-claude" />
-              {mentions === 1 ? 'The agent you mentioned answers after you submit.' : `The agents you mentioned answer ${mentions} comments after you submit.`}
+              {mentions === 1
+                ? 'The agent you mentioned answers after you submit.'
+                : `The agents you mentioned answer ${mentions} comments after you submit.`}
             </div>
           )}
 
@@ -475,14 +586,19 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
           )}
 
           {postError && postError.code !== 'pending_review_exists' && (
-            <div role="alert" className="mx-4 mb-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted whitespace-pre-wrap">
+            <div
+              role="alert"
+              className="mx-4 mb-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted whitespace-pre-wrap"
+            >
               <span className="font-medium">Not posted to #{pr.prNumber}. </span>
               {postError.message}
               {postError.review && ' Your comments are kept here; fix the problem and post again.'}
             </div>
           )}
           {postError?.code === 'pending_review_exists' && (
-            <div role="alert" className="mx-4 mb-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted">{postError.message}</div>
+            <div role="alert" className="mx-4 mb-2 px-2.5 py-1.5 rounded-md bg-deleted/10 text-xs text-deleted">
+              {postError.message}
+            </div>
           )}
 
           <PrSyncRow prNumber={pr.prNumber} className="px-4 pb-2.5" />
@@ -514,9 +630,7 @@ function PullRequestReview(props: { pr: GitHubDetails; threads: CommentThread[];
               <span className="truncate">{submitLabel()}</span>
             </button>
           </div>
-          {blockedReason && (
-            <div className="px-4 pb-3 -mt-1 text-xs text-text-muted text-right">{blockedReason}</div>
-          )}
+          {blockedReason && <div className="px-4 pb-3 -mt-1 text-xs text-text-muted text-right">{blockedReason}</div>}
         </div>
       </Popover>
       {confirmDiscard && (

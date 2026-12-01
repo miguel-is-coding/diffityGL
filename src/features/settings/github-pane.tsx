@@ -74,13 +74,29 @@ function SignInRows(props: { onSignedIn: () => void }) {
 
   return (
     <>
-      <PreferencesRow label="GitHub CLI" hint={<>Reuses the account from <code className="font-mono">gh auth login</code>.</>}>
-        <SettingsButton variant="primary" busy={busy === 'gh'} disabled={busy !== null} onClick={() => void importFromGh()}>
+      <PreferencesRow
+        label="GitHub CLI"
+        hint={
+          <>
+            Reuses the account from <code className="font-mono">gh auth login</code>.
+          </>
+        }
+      >
+        <SettingsButton
+          variant="primary"
+          busy={busy === 'gh'}
+          disabled={busy !== null}
+          onClick={() => void importFromGh()}
+        >
           {busy !== 'gh' && <GitHubIcon className="h-3 w-3" />}
           Import from gh
         </SettingsButton>
       </PreferencesRow>
-      <PreferencesRow stacked label="Personal access token" hint={`Needs the repo scope. Stored in the ${keychainName}.`}>
+      <PreferencesRow
+        stacked
+        label="Personal access token"
+        hint={`Needs the repo scope. Stored in the ${keychainName}.`}
+      >
         <form
           className="flex items-center gap-2"
           onSubmit={(event) => {
@@ -151,7 +167,9 @@ function AccountCard(props: { status: GithubAuthStatus; onSwitch: () => void }) 
             </StatusBadge>
           </div>
           <div className="mt-0.5 text-[11px] text-text-muted">
-            {status.source === 'gh' ? 'Using the GitHub CLI login (gh auth token)' : `Token stored in the ${keychainName}`}
+            {status.source === 'gh'
+              ? 'Using the GitHub CLI login (gh auth token)'
+              : `Token stored in the ${keychainName}`}
           </div>
         </div>
         <SettingsButton onClick={onSwitch}>Switch</SettingsButton>
@@ -182,11 +200,15 @@ function PrWorkRow() {
   return (
     <PreferencesRow
       label="When I work on a pull request"
-      hint={mode === 'worktree'
-        ? 'Opens it in a worktree, so your branch and changes stay as they are. Pull requests always open read-only first.'
-        : 'Checks out its branch in this folder, as git would. Asks first if you have uncommitted changes. Pull requests always open read-only first.'}
+      hint={
+        mode === 'worktree'
+          ? 'Opens it in a worktree, so your branch and changes stay as they are. Pull requests always open read-only first.'
+          : 'Checks out its branch in this folder, as git would. Asks first if you have uncommitted changes. Pull requests always open read-only first.'
+      }
     >
-      {pending ? <Skeleton className="w-[190px] h-7 rounded-md" /> : (
+      {pending ? (
+        <Skeleton className="w-[190px] h-7 rounded-md" />
+      ) : (
         <SegmentedToggle
           value={mode}
           onChange={save}
@@ -205,14 +227,25 @@ function AutoWorktreeRow() {
   const { always, pending, save } = useAutoWorktree();
 
   return (
-    <PreferencesRow label="Worktree for agent edits" hint="When the agent needs to edit a read-only pull request, open it in a worktree without asking.">
-      {pending ? <Skeleton className="w-[30px] h-[18px] rounded-full" /> : <Switch checked={always} label="Worktree for agent edits" onChange={save} />}
+    <PreferencesRow
+      label="Worktree for agent edits"
+      hint="When the agent needs to edit a read-only pull request, open it in a worktree without asking."
+    >
+      {pending ? (
+        <Skeleton className="w-[30px] h-[18px] rounded-full" />
+      ) : (
+        <Switch checked={always} label="Worktree for agent edits" onChange={save} />
+      )}
     </PreferencesRow>
   );
 }
 
 export function GitHubPane() {
-  const { data: status, isLoading } = useQuery({ queryKey: ['github-auth'], queryFn: tauri.githubAuthStatus, retry: false });
+  const { data: status, isLoading } = useQuery({
+    queryKey: ['github-auth'],
+    queryFn: tauri.githubAuthStatus,
+    retry: false,
+  });
   const [switching, setSwitching] = useState(false);
 
   if (isLoading) {
@@ -248,7 +281,10 @@ export function GitHubPane() {
         label="Account"
         action={
           switching && (
-            <button onClick={() => setSwitching(false)} className="cursor-pointer text-[11px] text-text-muted hover:text-text">
+            <button
+              onClick={() => setSwitching(false)}
+              className="cursor-pointer text-[11px] text-text-muted hover:text-text"
+            >
               Cancel
             </button>
           )

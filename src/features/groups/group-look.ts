@@ -40,9 +40,14 @@ const AUTO_COLORS = PROJECT_COLORS.filter((color) => color.id !== 'gray');
 
 /** An emoji that fits the group's name, from the first word in it that gives one away. */
 export function guessEmoji(name: string): string | null {
-  const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const words = name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
   for (const word of words) {
-    const hit = HINTS.find(([, hints]) => hints.some((hint) => (hint.length <= 3 ? word === hint : word.startsWith(hint))));
+    const hit = HINTS.find(([, hints]) =>
+      hints.some((hint) => (hint.length <= 3 ? word === hint : word.startsWith(hint))),
+    );
     if (hit) {
       return hit[0];
     }
@@ -70,6 +75,10 @@ export function groupColor(group: ProjectGroup): ProjectColor {
   return AUTO_COLORS[hash % AUTO_COLORS.length];
 }
 
-export function styleGroup(groups: ProjectGroup[], groupId: string, look: { color?: string; emoji?: string }): ProjectGroup[] {
+export function styleGroup(
+  groups: ProjectGroup[],
+  groupId: string,
+  look: { color?: string; emoji?: string },
+): ProjectGroup[] {
   return groups.map((group) => (group.id === groupId ? { ...group, ...look } : group));
 }

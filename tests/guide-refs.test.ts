@@ -14,7 +14,9 @@ describe('guide refs', () => {
   });
 
   it('reads node and arrow links from the diagram', () => {
-    const refs = diagramRefs('flowchart LR\n  a --> b\n  %% ref node:a [[src/a.ts#L3]]\n  %% ref edge:a->b [[src/b.ts#L9]]');
+    const refs = diagramRefs(
+      'flowchart LR\n  a --> b\n  %% ref node:a [[src/a.ts#L3]]\n  %% ref edge:a->b [[src/b.ts#L9]]',
+    );
     expect(refs.get('a')?.line).toBe(3);
     expect(refs.get('a->b')).toEqual({ path: 'src/b.ts', line: 9, side: 'new' });
   });

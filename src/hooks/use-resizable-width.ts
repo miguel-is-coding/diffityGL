@@ -40,7 +40,8 @@ function store(key: string, width: number | null) {
 export function useResizableWidth(options: ResizableWidth) {
   const { storageKey, defaultWidth, minWidth, maxFraction, edge } = options;
   const clamp = useCallback(
-    (width: number) => Math.min(Math.max(minWidth, Math.floor(window.innerWidth * maxFraction)), Math.max(minWidth, Math.round(width))),
+    (width: number) =>
+      Math.min(Math.max(minWidth, Math.floor(window.innerWidth * maxFraction)), Math.max(minWidth, Math.round(width))),
     [minWidth, maxFraction],
   );
   const live = usePanelWidths((state) => state[storageKey]);
@@ -67,38 +68,51 @@ export function useResizableWidth(options: ResizableWidth) {
     return () => window.removeEventListener('resize', onResize);
   }, [storageKey, clamp, setWidth]);
 
-  const onPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { startX: event.clientX, startWidth: width };
-    setDragging(true);
-  }, [width]);
+  const onPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      drag.current = { startX: event.clientX, startWidth: width };
+      setDragging(true);
+    },
+    [width],
+  );
 
-  const onPointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) {
-      return;
-    }
-    const moved = event.clientX - drag.current.startX;
-    setWidth(clamp(drag.current.startWidth + (edge === 'right' ? moved : -moved)));
-  }, [clamp, edge, setWidth]);
+  const onPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!drag.current) {
+        return;
+      }
+      const moved = event.clientX - drag.current.startX;
+      setWidth(clamp(drag.current.startWidth + (edge === 'right' ? moved : -moved)));
+    },
+    [clamp, edge, setWidth],
+  );
 
-  const onPointerUp = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) {
-      return;
-    }
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    drag.current = null;
-    setDragging(false);
-    store(storageKey, usePanelWidths.getState()[storageKey] ?? null);
-  }, [storageKey]);
+  const onPointerUp = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!drag.current) {
+        return;
+      }
+      event.currentTarget.releasePointerCapture(event.pointerId);
+      drag.current = null;
+      setDragging(false);
+      store(storageKey, usePanelWidths.getState()[storageKey] ?? null);
+    },
+    [storageKey],
+  );
 
   const onDoubleClick = useCallback(() => {
     store(storageKey, null);
     setWidth(clamp(defaultWidth));
   }, [storageKey, defaultWidth, clamp, setWidth]);
 
-  return { width, dragging, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick } };
+  return {
+    width,
+    dragging,
+    handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick },
+  };
 }

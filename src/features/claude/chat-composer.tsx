@@ -18,7 +18,17 @@ import { plural } from '../review/review-candidates';
 import { agentMeta } from './agents';
 import { clearDraft, draftKey, useDraft } from './agent-drafts';
 import { showApprovals, useWaitingApprovals } from './claude-approval-modal';
-import { canSteer, queuedMessagesFor, steerTarget, stopRun, takeQueuedMessage, useClaude, useRunInTheWay, useRunningRuns, waitLabel } from './claude-runner';
+import {
+  canSteer,
+  queuedMessagesFor,
+  steerTarget,
+  stopRun,
+  takeQueuedMessage,
+  useClaude,
+  useRunInTheWay,
+  useRunningRuns,
+  waitLabel,
+} from './claude-runner';
 import { messageToEdit, sendChatMessage } from './chat-send';
 import { ChipTag } from './chat-stream';
 import { QueuedMessages } from './queued-messages';
@@ -71,7 +81,9 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
   const [droppedFile, setDroppedFile] = useState<string | null>(null);
   // In Files, the file on screen goes along with the message unless removed or already attached.
   const openChip: ContextChip | null =
-    openFile && !editing && droppedFile !== openFile && !chips?.some((chip) => chip.filePath === openFile) ? { filePath: openFile } : null;
+    openFile && !editing && droppedFile !== openFile && !chips?.some((chip) => chip.filePath === openFile)
+      ? { filePath: openFile }
+      : null;
   const sentChips = [...(openChip ? [openChip] : []), ...(chips ?? [])];
   const hasLastSent = useComposer((state) => !!state.lastSent[viewKey(repoPath, viewRef)]);
   const target = useEditTarget(repoPath, viewRef);
@@ -105,7 +117,9 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
   };
 
   const pullBackLast = (): boolean => {
-    const last = queuedMessagesFor(useClaude.getState().runs, repoPath, viewRef).filter((run) => !!run.context.conversation).pop();
+    const last = queuedMessagesFor(useClaude.getState().runs, repoPath, viewRef)
+      .filter((run) => !!run.context.conversation)
+      .pop();
     if (!last) {
       return false;
     }
@@ -157,7 +171,13 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
 
   return (
     <div className="flex flex-col gap-2 shrink-0 px-3 pb-3 pt-1">
-      <div ref={setCardSlot} className={cn(!card && 'hidden', 'max-h-[60vh] overflow-y-auto rounded-xl border border-control-border bg-bg-secondary shadow-lg shadow-black/25')} />
+      <div
+        ref={setCardSlot}
+        className={cn(
+          !card && 'hidden',
+          'max-h-[60vh] overflow-y-auto rounded-xl border border-control-border bg-bg-secondary shadow-lg shadow-black/25',
+        )}
+      />
       <ApprovalBar repoPath={repoPath} viewRef={viewRef} agent={agent.short} />
       <QuickActions viewRef={viewRef} card={card} agent={agent.short} />
       {!card && (
@@ -191,7 +211,11 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
               <div className="flex items-center gap-1.5 -mx-2.5 -mt-2 px-2.5 py-1.5 rounded-t-[11px] bg-claude/10 border-b border-claude/25 text-[11.5px] leading-4 text-claude">
                 <PencilIcon size="xs" className="shrink-0" />
                 <span className="flex-1 min-w-0">{editingLabel(editing.kind, agent.short)}</span>
-                <button type="button" onClick={stopEditing} className="shrink-0 text-text-secondary hover:text-text cursor-pointer">
+                <button
+                  type="button"
+                  onClick={stopEditing}
+                  className="shrink-0 text-text-secondary hover:text-text cursor-pointer"
+                >
                   Cancel <kbd className="font-sans opacity-70">Esc</kbd>
                 </button>
               </div>
@@ -199,7 +223,9 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
             {sentChips.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {openChip && <ChipTag chip={openChip} onRemove={() => setDroppedFile(openChip.filePath)} />}
-                {chips?.map((chip, index) => <ChipTag key={index} chip={chip} onRemove={() => removeChip(repoPath, viewRef, index)} />)}
+                {chips?.map((chip, index) => (
+                  <ChipTag key={index} chip={chip} onRemove={() => removeChip(repoPath, viewRef, index)} />
+                ))}
               </div>
             )}
             <MentionTextarea
@@ -258,7 +284,15 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
                 type="submit"
                 disabled={!text.trim() || sending}
                 aria-label={editing ? 'Save' : turn || waitsFor ? 'Queue message' : 'Send'}
-                title={editing ? 'Save (↵)' : turn ? 'Send after this reply (↵)' : waitsFor ? `Send after ${waitLabel(waitsFor)} (↵)` : 'Send (↵)'}
+                title={
+                  editing
+                    ? 'Save (↵)'
+                    : turn
+                      ? 'Send after this reply (↵)'
+                      : waitsFor
+                        ? `Send after ${waitLabel(waitsFor)} (↵)`
+                        : 'Send (↵)'
+                }
                 className="flex items-center justify-center w-7 h-7 rounded-lg bg-claude text-white disabled:opacity-40 disabled:cursor-default hover:bg-claude-hover transition-colors cursor-pointer"
               >
                 <ArrowUpIcon size="sm" />
@@ -274,7 +308,10 @@ export function ChatComposer(props: { repoPath: string; viewRef: string }) {
 function ApprovalBar(props: { repoPath: string; viewRef: string; agent: string }) {
   const { repoPath, viewRef, agent } = props;
   const runs = useRunningRuns(repoPath);
-  const runIds = useMemo(() => runs.filter((run) => !!run.ref && sameView(run.ref, viewRef)).map((run) => run.id), [runs, viewRef]);
+  const runIds = useMemo(
+    () => runs.filter((run) => !!run.ref && sameView(run.ref, viewRef)).map((run) => run.id),
+    [runs, viewRef],
+  );
   const waiting = useWaitingApprovals(repoPath, runIds);
 
   if (waiting === 0) {
@@ -312,13 +349,24 @@ interface NoticesProps {
   onDraftSent: () => void;
 }
 
-function ReadOnlyPr(props: { repoPath: string; number: number; agent: string; draft: string; pick: RunPick; onDraftSent: () => void }) {
+function ReadOnlyPr(props: {
+  repoPath: string;
+  number: number;
+  agent: string;
+  draft: string;
+  pick: RunPick;
+  onDraftSent: () => void;
+}) {
   const { repoPath, number, agent, draft, pick, onDraftSent } = props;
   const nav = useRepoNav();
   const busy = useCheckoutState((state) => state.busy !== null);
-  const existing = useRepoTasks(repoPath).some((task) => isPrTask(task) && task.prNumber === number && !task.archivedAt);
+  const existing = useRepoTasks(repoPath).some(
+    (task) => isPrTask(task) && task.prNumber === number && !task.archivedAt,
+  );
   const open = () => {
-    void openPrWorktree(repoPath, number, nav, { draft: draft ? { text: draft, pick, clear: onDraftSent } : undefined });
+    void openPrWorktree(repoPath, number, nav, {
+      draft: draft ? { text: draft, pick, clear: onDraftSent } : undefined,
+    });
   };
 
   return (
@@ -326,9 +374,16 @@ function ReadOnlyPr(props: { repoPath: string; number: number; agent: string; dr
       className="flex items-center gap-2 min-h-8 px-2.5 py-1 text-[11.5px] leading-4"
       title={`This pull request isn’t checked out, so ${agent} reads it from a private copy. A worktree gives ${agent} the code to edit without touching your branch.`}
     >
-      <span className="flex shrink-0 text-text-muted"><EyeIcon size="xs" /></span>
+      <span className="flex shrink-0 text-text-muted">
+        <EyeIcon size="xs" />
+      </span>
       <span className="flex-1 min-w-0 truncate text-text-secondary">Read-only: {agent} can review, not edit</span>
-      <button type="button" onClick={open} disabled={busy} className="shrink-0 h-6 px-2 -mr-1 rounded-md text-[11.5px] font-medium text-claude hover:bg-hover cursor-pointer disabled:opacity-45">
+      <button
+        type="button"
+        onClick={open}
+        disabled={busy}
+        className="shrink-0 h-6 px-2 -mr-1 rounded-md text-[11.5px] font-medium text-claude hover:bg-hover cursor-pointer disabled:opacity-45"
+      >
         {existing ? 'Open worktree' : 'Edit in worktree'}
       </button>
     </div>
@@ -360,28 +415,43 @@ function Notices(props: NoticesProps) {
     });
   }
   if (prTask) {
-    notices.push(prStatus?.fork
-      ? {
-        key: 'dependencies',
-        icon: <InfoIcon size="xs" />,
-        text: `From a fork: ${agent} can edit, but can’t run commands or tests here.`,
-        detail: `Code from a fork is untrusted, so ${agent} never runs its scripts. CI runs the checks after you push.`,
-      }
-      : {
-        key: 'dependencies',
-        icon: <InfoIcon size="xs" />,
-        text: 'No dependencies installed, so tests and typecheck don’t run here.',
-        detail: `This worktree has no installed dependencies. ${agent} can read and edit the code, and CI runs the checks after you push.`,
-      });
+    notices.push(
+      prStatus?.fork
+        ? {
+            key: 'dependencies',
+            icon: <InfoIcon size="xs" />,
+            text: `From a fork: ${agent} can edit, but can’t run commands or tests here.`,
+            detail: `Code from a fork is untrusted, so ${agent} never runs its scripts. CI runs the checks after you push.`,
+          }
+        : {
+            key: 'dependencies',
+            icon: <InfoIcon size="xs" />,
+            text: 'No dependencies installed, so tests and typecheck don’t run here.',
+            detail: `This worktree has no installed dependencies. ${agent} can read and edit the code, and CI runs the checks after you push.`,
+          },
+    );
   }
   if (notices.length === 0 && readOnlyPr === null) {
     return null;
   }
   return (
     <div className="mx-2 rounded-t-lg border border-b-0 border-control-border bg-bg-secondary divide-y divide-border-muted">
-      {readOnlyPr !== null && <ReadOnlyPr repoPath={repoPath} number={readOnlyPr} agent={agent} draft={draft} pick={pick} onDraftSent={onDraftSent} />}
+      {readOnlyPr !== null && (
+        <ReadOnlyPr
+          repoPath={repoPath}
+          number={readOnlyPr}
+          agent={agent}
+          draft={draft}
+          pick={pick}
+          onDraftSent={onDraftSent}
+        />
+      )}
       {notices.map((notice) => (
-        <div key={notice.key} title={notice.detail} className="flex items-center gap-2 min-h-8 px-2.5 py-1 text-[11.5px] leading-4">
+        <div
+          key={notice.key}
+          title={notice.detail}
+          className="flex items-center gap-2 min-h-8 px-2.5 py-1 text-[11.5px] leading-4"
+        >
           <span className="flex shrink-0 text-text-muted">{notice.icon}</span>
           <span className="flex-1 min-w-0 truncate text-text-secondary">{notice.text}</span>
           {notice.keys?.map((item) => (
@@ -393,7 +463,11 @@ function Notices(props: NoticesProps) {
             </span>
           ))}
           {notice.action && (
-            <button type="button" onClick={notice.action.run} className="shrink-0 h-6 px-2 -mr-1 rounded-md text-[11.5px] font-medium text-claude hover:bg-hover cursor-pointer">
+            <button
+              type="button"
+              onClick={notice.action.run}
+              className="shrink-0 h-6 px-2 -mr-1 rounded-md text-[11.5px] font-medium text-claude hover:bg-hover cursor-pointer"
+            >
               {notice.action.label}
             </button>
           )}
@@ -430,7 +504,13 @@ function QuickActions(props: { viewRef: string; card: ClaudeCard | null; agent: 
   // Open comments are work waiting on you, so their chip stands out from the plain actions.
   return (
     <div className="flex flex-wrap gap-1.5">
-      {actions.fixCount > 0 && chip('fix', `Send ${actions.fixCount} unanswered to ${agent}`, `The ${plural(actions.fixCount, 'open comment')} ${agent} hasn’t replied to yet. ${agent} answers each one or makes the change it asks for.`, true)}
+      {actions.fixCount > 0 &&
+        chip(
+          'fix',
+          `Send ${actions.fixCount} unanswered to ${agent}`,
+          `The ${plural(actions.fixCount, 'open comment')} ${agent} hasn’t replied to yet. ${agent} answers each one or makes the change it asks for.`,
+          true,
+        )}
       {actions.reviewable && chip('review', 'Review changes', `${agent} reviews these changes and leaves comments`)}
     </div>
   );

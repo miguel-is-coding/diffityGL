@@ -35,7 +35,13 @@ const SIDECARS = ['diffity-mcp', 'diffity-cli'];
 
 function build(target) {
   const cross = target !== host;
-  const args = ['build', ...SIDECARS.flatMap((name) => ['--bin', name]), '--no-default-features', '--features', 'mcp,cli'];
+  const args = [
+    'build',
+    ...SIDECARS.flatMap((name) => ['--bin', name]),
+    '--no-default-features',
+    '--features',
+    'mcp,cli',
+  ];
   if (cross) {
     args.push('--target', target);
   }
@@ -44,14 +50,16 @@ function build(target) {
   }
   execFileSync('cargo', args, { cwd: crateDir, stdio: 'inherit' });
   const ext = target.includes('windows') ? '.exe' : '';
-  return Object.fromEntries(SIDECARS.map((name) => {
-    const built = join(targetDir, ...(cross ? [target] : []), release ? 'release' : 'debug', `${name}${ext}`);
-    const dest = join(destDir, `${name}-${target}${ext}`);
-    copyFileSync(built, dest);
-    chmodSync(dest, 0o755);
-    console.log(`${name} sidecar -> ${dest}`);
-    return [name, dest];
-  }));
+  return Object.fromEntries(
+    SIDECARS.map((name) => {
+      const built = join(targetDir, ...(cross ? [target] : []), release ? 'release' : 'debug', `${name}${ext}`);
+      const dest = join(destDir, `${name}-${target}${ext}`);
+      copyFileSync(built, dest);
+      chmodSync(dest, 0o755);
+      console.log(`${name} sidecar -> ${dest}`);
+      return [name, dest];
+    }),
+  );
 }
 
 // A universal build compiles the app once per architecture (each needs its own sidecar for

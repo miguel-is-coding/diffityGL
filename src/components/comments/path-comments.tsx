@@ -31,7 +31,7 @@ export function PathComments(props: PathCommentsProps) {
     if (!focusedThreadId) {
       return;
     }
-    const hasThread = threads.some(t => t.id === focusedThreadId);
+    const hasThread = threads.some((t) => t.id === focusedThreadId);
     if (hasThread) {
       setIsExpanded(true);
     }
@@ -59,28 +59,32 @@ export function PathComments(props: PathCommentsProps) {
       <div className="flex items-center gap-1 min-h-8 text-[13px]">
         {children}
         <div className="flex-1" />
-        {!readOnly && <button
-          onClick={handleToggle}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer"
-          title={`Comment on ${label}`}
-        >
-          <CommentIcon className="w-3.5 h-3.5" />
-          <span className="text-[13px]">
-            {threads.length > 0
-              ? `${threads.length} comment${threads.length !== 1 ? 's' : ''}`
-              : 'Add comment'}
-          </span>
-        </button>}
+        {!readOnly && (
+          <button
+            onClick={handleToggle}
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer"
+            title={`Comment on ${label}`}
+          >
+            <CommentIcon className="w-3.5 h-3.5" />
+            <span className="text-[13px]">
+              {threads.length > 0 ? `${threads.length} comment${threads.length !== 1 ? 's' : ''}` : 'Add comment'}
+            </span>
+          </button>
+        )}
         {actions}
       </div>
 
       {isExpanded && !readOnly && (
-        <div className={`mt-3 rounded-lg overflow-hidden ${threads.length > 0 ? 'bg-bg-secondary' : 'bg-bg-secondary'}`}>
+        <div
+          className={`mt-3 rounded-lg overflow-hidden ${threads.length > 0 ? 'bg-bg-secondary' : 'bg-bg-secondary'}`}
+        >
           <div className="flex items-center gap-2 px-3 py-2 text-sm">
             <CommentIcon className="w-3.5 h-3.5 text-text-muted" />
             <span className="text-text-secondary text-xs">Comments on {label}</span>
             {threads.length > 0 && (
-              <span className="text-xs font-medium bg-fill text-text-secondary px-1.5 py-0.5 rounded-full">{threads.length}</span>
+              <span className="text-xs font-medium bg-fill text-text-secondary px-1.5 py-0.5 rounded-full">
+                {threads.length}
+              </span>
             )}
             <div className="flex-1" />
             {!showForm && (
@@ -127,10 +131,8 @@ export function PathComments(props: PathCommentsProps) {
                   />
                 ))}
               </div>
-            ) : !showForm && (
-              <div className="px-3 py-4 text-center text-xs text-text-muted">
-                No comments yet
-              </div>
+            ) : (
+              !showForm && <div className="px-3 py-4 text-center text-xs text-text-muted">No comments yet</div>
             )}
           </div>
         </div>

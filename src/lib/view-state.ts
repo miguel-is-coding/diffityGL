@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+} from 'react';
 import { getRepoPathOrNull } from './api';
 
 /**
@@ -45,34 +55,43 @@ export function writeViewState(key: string, value: unknown) {
 /** One entry bound to the repository current at render, so an unmount cleanup after a project switch writes to the right one. */
 export function useViewStateSlot<T>(key: string) {
   const full = scoped(key);
-  return useMemo(() => ({
-    read: (fallback: T) => readScoped<T>(full, fallback),
-    write: (value: T | undefined) => writeScoped(full, value),
-  }), [full]);
+  return useMemo(
+    () => ({
+      read: (fallback: T) => readScoped<T>(full, fallback),
+      write: (value: T | undefined) => writeScoped(full, value),
+    }),
+    [full],
+  );
 }
 
 /** `useState` whose value is remembered per repository under `key` and restored when the component mounts again. */
 export function useViewState<T>(key: string, initial: T | (() => T)): [T, Dispatch<SetStateAction<T>>] {
   const full = scoped(key);
   const resolveInitial = () => (typeof initial === 'function' ? (initial as () => T)() : initial);
-  const [state, setState] = useState(() => ({ full, value: readScoped<T | undefined>(full, undefined) ?? resolveInitial() }));
+  const [state, setState] = useState(() => ({
+    full,
+    value: readScoped<T | undefined>(full, undefined) ?? resolveInitial(),
+  }));
   let current = state;
   if (state.full !== full) {
     current = { full, value: readScoped<T | undefined>(full, undefined) ?? resolveInitial() };
     setState(current);
   }
 
-  const set = useCallback<Dispatch<SetStateAction<T>>>((next) => {
-    setState((prev) => {
-      if (prev.full !== full) {
-        return prev;
-      }
-      const value = typeof next === 'function' ? (next as (value: T) => T)(prev.value) : next;
-      writeScoped(full, value);
-      // Scrolling sets the active file on every frame; returning prev lets React skip the re-render.
-      return Object.is(value, prev.value) ? prev : { full, value };
-    });
-  }, [full]);
+  const set = useCallback<Dispatch<SetStateAction<T>>>(
+    (next) => {
+      setState((prev) => {
+        if (prev.full !== full) {
+          return prev;
+        }
+        const value = typeof next === 'function' ? (next as (value: T) => T)(prev.value) : next;
+        writeScoped(full, value);
+        // Scrolling sets the active file on every frame; returning prev lets React skip the re-render.
+        return Object.is(value, prev.value) ? prev : { full, value };
+      });
+    },
+    [full],
+  );
 
   return [current.value, set];
 }
@@ -109,13 +128,16 @@ export function usePersistedViewState<T>(key: string, initial: T): [T, Dispatch<
     }
   }
   const [value, setValue] = useViewState<T>(key, initial);
-  const set = useCallback<Dispatch<SetStateAction<T>>>((next) => {
-    setValue((prev) => {
-      const resolved = typeof next === 'function' ? (next as (value: T) => T)(prev) : next;
-      writeStored(stored, resolved);
-      return resolved;
-    });
-  }, [setValue, stored]);
+  const set = useCallback<Dispatch<SetStateAction<T>>>(
+    (next) => {
+      setValue((prev) => {
+        const resolved = typeof next === 'function' ? (next as (value: T) => T)(prev) : next;
+        writeStored(stored, resolved);
+        return resolved;
+      });
+    },
+    [setValue, stored],
+  );
 
   return [value, set];
 }

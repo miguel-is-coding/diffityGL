@@ -19,7 +19,11 @@ export function sameCode(a: string, b: string): boolean {
 }
 
 /** Whether `code` can still be applied over the thread's lines: `current` is what they read now, `anchor` what they read when commented on. */
-export function suggestionState(code: string, current: string | undefined, anchor: string | undefined): SuggestionState {
+export function suggestionState(
+  code: string,
+  current: string | undefined,
+  anchor: string | undefined,
+): SuggestionState {
   if (current === undefined) {
     return 'unknown';
   }
@@ -41,7 +45,11 @@ export function suggestionLines(original: string, code: string): SuggestionLine[
     head++;
   }
   let tail = 0;
-  while (tail < before.length - head && tail < after.length - head && before[before.length - 1 - tail] === after[after.length - 1 - tail]) {
+  while (
+    tail < before.length - head &&
+    tail < after.length - head &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
+  ) {
     tail++;
   }
   const from = (source: string[], kind: SuggestionLine['kind'], start: number, end: number) =>

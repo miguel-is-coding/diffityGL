@@ -41,12 +41,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <h3 className="text-sm font-semibold text-text mb-1">{title}</h3>
         <p className="text-[13px] text-text-secondary mb-5 leading-relaxed [overflow-wrap:anywhere]">{message}</p>
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            ref={cancelRef}
-            onClick={onCancel}
-            className={buttonOutline}
-          >
+          <button type="button" ref={cancelRef} onClick={onCancel} className={buttonOutline}>
             Cancel
           </button>
           {secondary && (
@@ -58,7 +53,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             type="button"
             ref={confirmRef}
             onClick={onConfirm}
-            className={tone === 'primary' ? buttonPrimary : cn(buttonOutline, 'text-deleted border-deleted/35 hover:bg-deleted/8')}
+            className={
+              tone === 'primary'
+                ? buttonPrimary
+                : cn(buttonOutline, 'text-deleted border-deleted/35 hover:bg-deleted/8')
+            }
           >
             {confirmLabel}
           </button>

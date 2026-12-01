@@ -10,7 +10,8 @@ interface ExpandRowProps {
 }
 
 const gutterCell = 'w-[25px] min-w-[25px] bg-diff-hunk-bg border-r border-border-muted p-0';
-const expandBtn = 'flex items-center justify-center w-full h-6 cursor-pointer text-diff-hunk-text/70 hover:text-diff-hunk-text transition-colors';
+const expandBtn =
+  'flex items-center justify-center w-full h-6 cursor-pointer text-diff-hunk-text/70 hover:text-diff-hunk-text transition-colors';
 const expandRowClass = 'bg-diff-hunk-bg';
 
 export function ExpandRow(props: ExpandRowProps) {
@@ -30,11 +31,7 @@ export function ExpandRow(props: ExpandRowProps) {
         </td>
       ) : (
         <td className={gutterCell}>
-          <button
-            className={expandBtn}
-            onClick={() => onExpand('down')}
-            title={expandLabel(remainingLines)}
-          >
+          <button className={expandBtn} onClick={() => onExpand('down')} title={expandLabel(remainingLines)}>
             {position === 'bottom' ? <ExpandDownIcon /> : <ExpandUpIcon />}
           </button>
         </td>

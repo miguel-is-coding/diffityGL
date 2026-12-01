@@ -4,7 +4,15 @@ import type { AgentEvent, ChatMessage, ContextChip, PlanEntry, RunModel, SentAs 
 export type ActivityItem =
   | { kind: 'thought'; id: string; text: string; startedAt: number | null; endedAt: number | null }
   | { kind: 'text'; id: string; messageId: string; text: string }
-  | { kind: 'tool'; id: string; title: string; toolKind: string; status: string; locations: string[]; at: number | null }
+  | {
+      kind: 'tool';
+      id: string;
+      title: string;
+      toolKind: string;
+      status: string;
+      locations: string[];
+      at: number | null;
+    }
   | { kind: 'comment'; id: string; filePath: string; line: number; body: string; at: number };
 
 export interface ActivityLog {
@@ -46,7 +54,11 @@ export const useRunActivity = create<ActivityState>(() => ({ byRun: {} }));
 const KEEP_FINISHED = 20;
 
 /** Newest first. */
-export function projectActivities(byRun: Record<string, RunActivity>, repoPath: string, inView?: (ref: string | null) => boolean): RunActivity[] {
+export function projectActivities(
+  byRun: Record<string, RunActivity>,
+  repoPath: string,
+  inView?: (ref: string | null) => boolean,
+): RunActivity[] {
   return Object.values(byRun)
     .filter((activity) => activity.repoPath === repoPath && (!inView || inView(activity.ref)))
     .sort((a, b) => b.startedAt - a.startedAt);
@@ -78,7 +90,13 @@ export function applyEvents(log: ActivityLog, events: AgentEvent[], at: number |
         if (last?.kind === 'thought') {
           items[items.length - 1] = { ...last, text: last.text + event.delta };
         } else {
-          items.push({ kind: 'thought', id: `thought-${items.length}`, text: event.delta, startedAt: at, endedAt: null });
+          items.push({
+            kind: 'thought',
+            id: `thought-${items.length}`,
+            text: event.delta,
+            startedAt: at,
+            endedAt: null,
+          });
         }
         break;
       case 'text': {
@@ -95,7 +113,15 @@ export function applyEvents(log: ActivityLog, events: AgentEvent[], at: number |
       case 'toolCall': {
         closeThought();
         const index = findTool(items, event.id);
-        const item = { kind: 'tool' as const, id: event.id, title: event.title, toolKind: event.kind, status: event.status, locations: event.locations, at };
+        const item = {
+          kind: 'tool' as const,
+          id: event.id,
+          title: event.title,
+          toolKind: event.kind,
+          status: event.status,
+          locations: event.locations,
+          at,
+        };
         if (index === -1) {
           items.push(item);
         } else {
@@ -245,12 +271,19 @@ export function flushActivity() {
   }
   const now = Date.now();
   for (const [runId, events] of buffers) {
-    patch(runId, (activity) => ({ ...activity, ...applyEvents(activity, events, now), waiting: false, preparing: false }));
+    patch(runId, (activity) => ({
+      ...activity,
+      ...applyEvents(activity, events, now),
+      waiting: false,
+      preparing: false,
+    }));
   }
   buffers.clear();
 }
 
-export function startActivity(activity: Omit<RunActivity, 'items' | 'plan' | 'endedAt' | 'outcome' | 'waiting' | 'preparing'>) {
+export function startActivity(
+  activity: Omit<RunActivity, 'items' | 'plan' | 'endedAt' | 'outcome' | 'waiting' | 'preparing'>,
+) {
   useRunActivity.setState((state) => {
     const dropped = Object.values(state.byRun)
       .filter((item) => item.outcome !== 'running')
@@ -260,7 +293,15 @@ export function startActivity(activity: Omit<RunActivity, 'items' | 'plan' | 'en
     for (const old of dropped) {
       delete byRun[old.runId];
     }
-    byRun[activity.runId] = { ...activity, items: [], plan: [], endedAt: null, outcome: 'running', waiting: false, preparing: false };
+    byRun[activity.runId] = {
+      ...activity,
+      items: [],
+      plan: [],
+      endedAt: null,
+      outcome: 'running',
+      waiting: false,
+      preparing: false,
+    };
     return { byRun };
   });
 }
@@ -290,7 +331,12 @@ export function recordComments(runId: string, comments: Extract<ActivityItem, { 
 export function finishActivity(runId: string, outcome: Exclude<RunOutcome, 'running'>) {
   flushActivity();
   const now = Date.now();
-  patch(runId, (activity) => ({ ...activity, ...applyEvents(activity, [{ type: 'done', stopReason: outcome }], now), endedAt: now, outcome }));
+  patch(runId, (activity) => ({
+    ...activity,
+    ...applyEvents(activity, [{ type: 'done', stopReason: outcome }], now),
+    endedAt: now,
+    outcome,
+  }));
 }
 
 const TRANSCRIPT_LIMIT = 4000;

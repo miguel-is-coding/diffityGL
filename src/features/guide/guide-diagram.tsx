@@ -16,7 +16,10 @@ export function GuideDiagram(props: { guide: Guide }) {
   const refs = useGuideRefs();
   const diagram = guide.diagram ?? '';
   const chart = useMemo(() => diagramWithStyles(diagram, theme), [diagram, theme]);
-  const linkRefsById = useMemo(() => new Map([...diagramRefs(diagram)].filter(([, ref]) => refs?.has(ref.path))), [diagram, refs]);
+  const linkRefsById = useMemo(
+    () => new Map([...diagramRefs(diagram)].filter(([, ref]) => refs?.has(ref.path))),
+    [diagram, refs],
+  );
   const links = useMemo(() => new Set(linkRefsById.keys()), [linkRefsById]);
   const flow = guide.flow ?? [];
   const nodes = useMemo(() => flow.map((step) => step.node), [flow]);
@@ -33,7 +36,12 @@ export function GuideDiagram(props: { guide: Guide }) {
       onKeyDown={flow.length > 0 ? stepper.onKeyDown : undefined}
       className="mt-6 rounded-lg border border-border bg-bg outline-none"
     >
-      <div className={cn('flex items-center gap-3 pl-4 text-xs text-text-secondary', flow.length > 0 ? 'pr-1.5 h-9 border-b border-border-muted' : 'pr-4 pt-3')}>
+      <div
+        className={cn(
+          'flex items-center gap-3 pl-4 text-xs text-text-secondary',
+          flow.length > 0 ? 'pr-1.5 h-9 border-b border-border-muted' : 'pr-4 pt-3',
+        )}
+      >
         <span className="font-medium text-text">How it flows</span>
         <Legend className="bg-diff-add-bg border-added/60" label="New" />
         <Legend className="bg-modified/15 border-modified/60" label="Changed" />
@@ -62,7 +70,9 @@ export function GuideDiagram(props: { guide: Guide }) {
       </div>
       {current && (
         <div className="flex items-start gap-3 px-4 py-2.5 border-t border-border-muted">
-          <span className="mt-px font-mono text-[11px] text-claude tabular-nums shrink-0">{String((stepper.active ?? 0) + 1).padStart(2, '0')}</span>
+          <span className="mt-px font-mono text-[11px] text-claude tabular-nums shrink-0">
+            {String((stepper.active ?? 0) + 1).padStart(2, '0')}
+          </span>
           <div className="flex-1 min-w-0 text-[13px] leading-5 text-text select-text [&_p]:m-0">
             <MarkdownContent content={linkRefs(current.text)} />
           </div>

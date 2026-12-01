@@ -50,31 +50,61 @@ function NewTaskForm(props: { repoPath: string }) {
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const tasks = useAllTasks();
   const setupKey = `tasks.setup:${repoPath}`;
-  const configQuery = useQuery({ queryKey: ['task-config', repoPath], queryFn: () => tauri.taskConfig(repoPath), staleTime: 60_000 });
-  const savedSetupQuery = useQuery({ queryKey: ['setting', setupKey], queryFn: () => tauri.getSetting(setupKey), staleTime: 60_000 });
+  const configQuery = useQuery({
+    queryKey: ['task-config', repoPath],
+    queryFn: () => tauri.taskConfig(repoPath),
+    staleTime: 60_000,
+  });
+  const savedSetupQuery = useQuery({
+    queryKey: ['setting', setupKey],
+    queryFn: () => tauri.getSetting(setupKey),
+    staleTime: 60_000,
+  });
   const config = configQuery.data;
   const savedSetup = savedSetupQuery.data;
   // The setup row and the base branch are decided from loaded data, so they don't flip once it arrives.
   const setupReady = useLatch(!configQuery.isPending && !savedSetupQuery.isPending);
   const branchesReady = useLatch(!branchesQuery.isPending);
-  const fileSetup = config?.fromFile ? config.setup ?? null : null;
+  const fileSetup = config?.fromFile ? (config.setup ?? null) : null;
   const knownSetup = fileSetup ?? (savedSetup || null) ?? config?.suggestedSetup ?? null;
   const [setupOn, setSetupOn] = useState<boolean | null>(null);
   const [setupText, setSetupText] = useState<string | null>(null);
   const setupCommand = setupText ?? knownSetup ?? '';
   const setupChecked = setupOn ?? (!!fileSetup || !!savedSetup);
-  const running = useClaude((state) => state.runs.filter((run) => run.state === 'running' && tasks.some((task) => task.path === run.context.repoPath)).length);
+  const running = useClaude(
+    (state) =>
+      state.runs.filter((run) => run.state === 'running' && tasks.some((task) => task.path === run.context.repoPath))
+        .length,
+  );
 
-  const locals = useMemo(() => new Set((branches ?? []).filter((item) => !item.isRemote).map((item) => item.name)), [branches]);
-  const baseOptions = useMemo(() => (branches ?? []).filter((item) => !item.isRemote && !item.name.startsWith('diffity/')).map((item) => item.name), [branches]);
+  const locals = useMemo(
+    () => new Set((branches ?? []).filter((item) => !item.isRemote).map((item) => item.name)),
+    [branches],
+  );
+  const baseOptions = useMemo(
+    () =>
+      (branches ?? []).filter((item) => !item.isRemote && !item.name.startsWith('diffity/')).map((item) => item.name),
+    [branches],
+  );
   const defaultBase = localBase(branches ? guessBaseBranch(branches, null) : null, locals);
   const effectiveBase = base ?? defaultBase ?? 'HEAD';
-  const checkoutQuery = useQuery({ queryKey: ['checkout-status', repoPath], queryFn: () => tauri.gitStatus(repoPath), staleTime: 10_000 });
+  const checkoutQuery = useQuery({
+    queryKey: ['checkout-status', repoPath],
+    queryFn: () => tauri.gitStatus(repoPath),
+    staleTime: 10_000,
+  });
   const checkout = checkoutQuery.data;
   const checkoutReady = useLatch(!checkoutQuery.isPending);
-  const yourBranch = branchesReady && checkoutReady && checkout?.branch && baseOptions.includes(checkout.branch) ? checkout.branch : null;
+  const yourBranch =
+    branchesReady && checkoutReady && checkout?.branch && baseOptions.includes(checkout.branch)
+      ? checkout.branch
+      : null;
   const offerYourBranch = yourBranch !== null && yourBranch !== effectiveBase;
-  const agentEditing = useClaude((state) => state.runs.some((run) => run.state === 'running' && run.context.repoPath === repoPath && laneOf(run.action.kind) === 'edit'));
+  const agentEditing = useClaude((state) =>
+    state.runs.some(
+      (run) => run.state === 'running' && run.context.repoPath === repoPath && laneOf(run.action.kind) === 'edit',
+    ),
+  );
   const fromYourBranch = yourBranch !== null && yourBranch === effectiveBase;
   const leavesChangesBehind = fromYourBranch && (checkout?.dirty || agentEditing);
   const title = titleFromPrompt(prompt);
@@ -104,7 +134,15 @@ function NewTaskForm(props: { repoPath: string }) {
       if (!fileSetup && (setupOn !== null || setupText !== null)) {
         void tauri.setSetting(setupKey, setup ?? '').catch(() => undefined);
       }
-      const task = await startTask({ repoPath, prompt: prompt.trim(), title, baseRef: effectiveBase, branch: effectiveBranch.trim(), pick, setup });
+      const task = await startTask({
+        repoPath,
+        prompt: prompt.trim(),
+        title,
+        baseRef: effectiveBase,
+        branch: effectiveBranch.trim(),
+        pick,
+        setup,
+      });
       closeNewTask();
       navigate(`${repoBase(task.path)}/diff?ref=${encodeURIComponent(task.baseRef)}`);
     } catch (error) {
@@ -114,7 +152,10 @@ function NewTaskForm(props: { repoPath: string }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-[12vh] px-4" onClick={closeNewTask}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-[12vh] px-4"
+      onClick={closeNewTask}
+    >
       <form
         role="dialog"
         aria-labelledby="new-task-title"
@@ -126,7 +167,9 @@ function NewTaskForm(props: { repoPath: string }) {
         }}
       >
         <div className="flex items-baseline gap-2">
-          <h3 id="new-task-title" className="text-[15px] font-semibold text-text">New task</h3>
+          <h3 id="new-task-title" className="text-[15px] font-semibold text-text">
+            New task
+          </h3>
           <span className="text-xs text-text-muted truncate">Runs on its own branch, so your copy stays as it is</span>
         </div>
         <textarea
@@ -155,10 +198,15 @@ function NewTaskForm(props: { repoPath: string }) {
               className={cn(inputField, 'pr-7 cursor-pointer disabled:cursor-default')}
             >
               {!branchesReady && <option value="" />}
-              {branchesReady && !baseOptions.includes(effectiveBase) && <option value={effectiveBase}>{effectiveBase}</option>}
-              {branchesReady && baseOptions.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
+              {branchesReady && !baseOptions.includes(effectiveBase) && (
+                <option value={effectiveBase}>{effectiveBase}</option>
+              )}
+              {branchesReady &&
+                baseOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs text-text-secondary min-w-0">
@@ -177,7 +225,11 @@ function NewTaskForm(props: { repoPath: string }) {
         </div>
         {offerYourBranch && (
           <p className="-mt-1.5 text-xs text-text-muted">
-            <button type="button" onClick={() => setBase(yourBranch)} className="text-text-secondary hover:text-text hover:underline underline-offset-2 cursor-pointer">
+            <button
+              type="button"
+              onClick={() => setBase(yourBranch)}
+              className="text-text-secondary hover:text-text hover:underline underline-offset-2 cursor-pointer"
+            >
               Start from {yourBranch}
             </button>
             , the branch your copy is on
@@ -190,9 +242,7 @@ function NewTaskForm(props: { repoPath: string }) {
               : 'Starts from the last commit: your uncommitted changes stay in your copy.'}
           </p>
         )}
-        {!checkoutReady && (
-          <Skeleton className="-mt-1.5 w-56 h-3" />
-        )}
+        {!checkoutReady && <Skeleton className="-mt-1.5 w-56 h-3" />}
         {!setupReady && (
           <div aria-busy className="flex items-center gap-2 h-6">
             <Skeleton className="w-3.5 h-3.5" />
@@ -209,7 +259,9 @@ function NewTaskForm(props: { repoPath: string }) {
               onChange={(event) => setSetupOn(event.target.checked)}
               className="shrink-0 accent-[var(--color-primary)] cursor-pointer"
             />
-            <label htmlFor="new-task-setup-on" className="shrink-0 cursor-pointer">Run first</label>
+            <label htmlFor="new-task-setup-on" className="shrink-0 cursor-pointer">
+              Run first
+            </label>
             <input
               id="new-task-setup"
               value={setupCommand}
@@ -221,7 +273,14 @@ function NewTaskForm(props: { repoPath: string }) {
               aria-label="Setup command"
               className={cn(inputField, 'h-6 font-mono text-xs flex-1 min-w-0', !setupChecked && 'text-text-muted')}
             />
-            <span className="shrink-0 text-xs text-text-muted" title={fileSetup ? 'From .diffity/workspace.json' : 'Guessed from the lockfile; saved for this repository once you use it'}>
+            <span
+              className="shrink-0 text-xs text-text-muted"
+              title={
+                fileSetup
+                  ? 'From .diffity/workspace.json'
+                  : 'Guessed from the lockfile; saved for this repository once you use it'
+              }
+            >
               {fileSetup ? 'workspace.json' : 'before the agent'}
             </span>
           </div>
@@ -230,7 +289,9 @@ function NewTaskForm(props: { repoPath: string }) {
           <ModelPicker value={pick} onChange={setPicked} className="-ml-1.5 h-7 px-2.5 text-[13px]" />
           <span className="flex-1" />
           {running > 0 && <span className="text-xs text-text-muted shrink-0">{running} running</span>}
-          <button type="button" onClick={closeNewTask} className={buttonGhost}>Cancel</button>
+          <button type="button" onClick={closeNewTask} className={buttonGhost}>
+            Cancel
+          </button>
           <button type="submit" disabled={!canStart} className={buttonPrimary}>
             {starting ? 'Starting…' : 'Start task'}
             <KeyLabel keys={`${modKey}↵`} className="opacity-70 text-xs" />

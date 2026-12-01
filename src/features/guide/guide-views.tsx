@@ -28,7 +28,10 @@ export function CareCallout(props: { notes: GuideNote[] }) {
             <div className="select-text [&_p]:m-0">
               <MarkdownContent content={linkRefs(note.text)} />
             </div>
-            <GuideRefLink guideRef={{ path: note.path, line: note.line, side: note.side }} className="inline-block mt-1 text-[11px]" />
+            <GuideRefLink
+              guideRef={{ path: note.path, line: note.line, side: note.side }}
+              className="inline-block mt-1 text-[11px]"
+            />
           </li>
         ))}
       </ul>

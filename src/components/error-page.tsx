@@ -1,8 +1,8 @@
-import { AlertCircleIcon } from "./ui/icon";
-import { buttonOutline, buttonPrimary } from "./ui/button-styles";
-import { useEffect } from "react";
-import { isAppError } from "../lib/tauri";
-import { hideStaticSplash } from "./layout/skeleton";
+import { AlertCircleIcon } from './ui/icon';
+import { buttonOutline, buttonPrimary } from './ui/button-styles';
+import { useEffect } from 'react';
+import { isAppError } from '../lib/tauri';
+import { hideStaticSplash } from './layout/skeleton';
 
 type ErrorPageProps = {
   error: unknown;
@@ -16,32 +16,32 @@ export function ErrorPage(props: ErrorPageProps) {
     hideStaticSplash();
   }, []);
 
-  let title = "Something went wrong";
-  let message = "An unexpected error occurred.";
-  let detail = "";
+  let title = 'Something went wrong';
+  let message = 'An unexpected error occurred.';
+  let detail = '';
   const code = isAppError(error) ? error.code : null;
-  let hint = "";
-  if (code === "not_a_repo") {
-    title = "Not a Git repository";
-    hint = "Diffity reviews changes tracked by Git. Run git init in that folder, or open the repository root.";
-  } else if (code === "not_found") {
-    title = "Folder not found";
-  } else if (code === "invalid_ref") {
-    title = "Could not find that commit or branch";
-  } else if (code === "git_failed") {
-    title = "Git command failed";
+  let hint = '';
+  if (code === 'not_a_repo') {
+    title = 'Not a Git repository';
+    hint = 'Diffity reviews changes tracked by Git. Run git init in that folder, or open the repository root.';
+  } else if (code === 'not_found') {
+    title = 'Folder not found';
+  } else if (code === 'invalid_ref') {
+    title = 'Could not find that commit or branch';
+  } else if (code === 'git_failed') {
+    title = 'Git command failed';
   }
 
   const text = isAppError(error) ? error.message : error instanceof Error ? error.message : null;
   if (text !== null) {
-    const lines = text.split("\n");
-    const gitError = lines.find((l) => l.includes("fatal:"));
+    const lines = text.split('\n');
+    const gitError = lines.find((l) => l.includes('fatal:'));
     if (gitError) {
       message = gitError.trim();
     } else {
       message = lines[0];
     }
-    detail = lines.length > 1 ? text : "";
+    detail = lines.length > 1 ? text : '';
   }
 
   return (
@@ -61,22 +61,14 @@ export function ErrorPage(props: ErrorPageProps) {
           {actions.map((action) => {
             if (action.primary) {
               return (
-                <button
-                  key={action.label}
-                  className={buttonPrimary}
-                  onClick={action.onClick}
-                >
+                <button key={action.label} className={buttonPrimary} onClick={action.onClick}>
                   {action.label}
                 </button>
               );
             }
 
             return (
-              <button
-                key={action.label}
-                className={buttonOutline}
-                onClick={action.onClick}
-              >
+              <button key={action.label} className={buttonOutline} onClick={action.onClick}>
                 {action.label}
               </button>
             );

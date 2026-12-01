@@ -37,7 +37,12 @@ describe('splitMentions', () => {
       { text: ', check this', mention: false },
     ]);
     expect(splitMentions('@claude')).toEqual([{ text: '@claude', mention: true }]);
-    expect(splitMentions('@codex fix')).toEqual([{ text: '@codex', mention: true }, { text: ' fix', mention: false }]);
-    expect(splitMentions('bob@claude.ai and @claude_bot')).toEqual([{ text: 'bob@claude.ai and @claude_bot', mention: false }]);
+    expect(splitMentions('@codex fix')).toEqual([
+      { text: '@codex', mention: true },
+      { text: ' fix', mention: false },
+    ]);
+    expect(splitMentions('bob@claude.ai and @claude_bot')).toEqual([
+      { text: 'bob@claude.ai and @claude_bot', mention: false },
+    ]);
   });
 });

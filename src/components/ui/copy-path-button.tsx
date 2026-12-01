@@ -22,7 +22,7 @@ export function CopyPathButton(props: CopyPathButtonProps) {
       }}
       className={cn(
         'w-6 h-6 shrink-0 inline-flex items-center justify-center rounded-md text-text-muted hover:text-text hover:bg-hover transition-colors cursor-pointer',
-        className
+        className,
       )}
       title={copied ? 'Copied!' : `Copy ${label}`}
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}

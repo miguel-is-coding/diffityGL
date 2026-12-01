@@ -60,7 +60,10 @@ describe('groupThreads', () => {
   });
 
   it('names a group left on another branch by that branch', () => {
-    const groups = groupThreads([thread({ id: '1', ref: 'main...HEAD', refLabel: 'Harden login sessions', otherBranch: 'feature/auth' })], 'work');
+    const groups = groupThreads(
+      [thread({ id: '1', ref: 'main...HEAD', refLabel: 'Harden login sessions', otherBranch: 'feature/auth' })],
+      'work',
+    );
     expect(groups[0].label).toBe('On feature/auth · Harden login sessions');
     expect(groups[0].otherBranch).toBe('feature/auth');
   });

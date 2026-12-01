@@ -45,7 +45,9 @@ function useWindowTitle(repoPath: string) {
     if (!isTauri) {
       return;
     }
-    getCurrentWindow().setTitle(name).catch(() => undefined);
+    getCurrentWindow()
+      .setTitle(name)
+      .catch(() => undefined);
   }, [repoPath]);
 }
 
@@ -217,47 +219,81 @@ export function RepoLayout() {
       <RepoPrefetch />
       <RailFrame>
         <div className="flex h-screen">
-        <div className="flex-1 min-w-0 relative">
-        <RouteErrorBoundary
-          resetKey={location.pathname + location.search}
-          actions={(reset, error) => {
-            const code = tauri.isAppError(error) ? error.code : null;
-            if (code === 'not_a_repo' || code === 'not_found') {
-              return [{ label: 'Open another repository', primary: true, onClick: () => { reset(); openQuickOpen(); } }];
-            }
-            return [
-              { label: 'Retry', primary: true, onClick: () => { void client.resetQueries(); reset(); } },
-              { label: 'Uncommitted changes', onClick: () => { reset(); nav.toDiff('work'); } },
-              { label: 'Browse files', onClick: () => { reset(); nav.toTree(); } },
-              { label: 'Open another repository', onClick: () => { reset(); openQuickOpen(); } },
-            ];
-          }}
-        >
-          <Suspense
-            fallback={
-              <OpeningSkeleton
-                repoName={repoName(repoPath)}
-                view={openingViewFor(location.pathname)}
-                diffRef={new URLSearchParams(location.search).get('ref') || 'work'}
-                onCancel={() => {
-                  endOpening();
-                  const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-                  if (idx > 0) {
-                    window.history.back();
-                    return;
-                  }
-                  nav.toWelcome();
-                }}
-              />
-            }
-          >
-            <Outlet />
-          </Suspense>
-        </RouteErrorBoundary>
-        <NavigationProgress />
-        </div>
-        <ClaudePanel />
-        <CommentsPanel />
+          <div className="flex-1 min-w-0 relative">
+            <RouteErrorBoundary
+              resetKey={location.pathname + location.search}
+              actions={(reset, error) => {
+                const code = tauri.isAppError(error) ? error.code : null;
+                if (code === 'not_a_repo' || code === 'not_found') {
+                  return [
+                    {
+                      label: 'Open another repository',
+                      primary: true,
+                      onClick: () => {
+                        reset();
+                        openQuickOpen();
+                      },
+                    },
+                  ];
+                }
+                return [
+                  {
+                    label: 'Retry',
+                    primary: true,
+                    onClick: () => {
+                      void client.resetQueries();
+                      reset();
+                    },
+                  },
+                  {
+                    label: 'Uncommitted changes',
+                    onClick: () => {
+                      reset();
+                      nav.toDiff('work');
+                    },
+                  },
+                  {
+                    label: 'Browse files',
+                    onClick: () => {
+                      reset();
+                      nav.toTree();
+                    },
+                  },
+                  {
+                    label: 'Open another repository',
+                    onClick: () => {
+                      reset();
+                      openQuickOpen();
+                    },
+                  },
+                ];
+              }}
+            >
+              <Suspense
+                fallback={
+                  <OpeningSkeleton
+                    repoName={repoName(repoPath)}
+                    view={openingViewFor(location.pathname)}
+                    diffRef={new URLSearchParams(location.search).get('ref') || 'work'}
+                    onCancel={() => {
+                      endOpening();
+                      const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+                      if (idx > 0) {
+                        window.history.back();
+                        return;
+                      }
+                      nav.toWelcome();
+                    }}
+                  />
+                }
+              >
+                <Outlet />
+              </Suspense>
+            </RouteErrorBoundary>
+            <NavigationProgress />
+          </div>
+          <ClaudePanel />
+          <CommentsPanel />
         </div>
       </RailFrame>
       <ClaudeApprovalModal />

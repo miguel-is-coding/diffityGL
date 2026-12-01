@@ -38,7 +38,9 @@ type Scope = 'all' | 'file' | 'glob';
 
 /** Instructions that ask for edits rather than a review, e.g. "remove the debug logs": better sent as a chat message. */
 export function readsAsChangeRequest(text: string): boolean {
-  return /^\s*(?:please\s+|can you\s+|could you\s+)?(?:remove|delete|add|rename|fix|change|replace|refactor|update|move|rewrite|convert|implement|make|drop|clean up|extract|inline|format)\b/i.test(text);
+  return /^\s*(?:please\s+|can you\s+|could you\s+)?(?:remove|delete|add|rename|fix|change|replace|refactor|update|move|rewrite|convert|implement|make|drop|clean up|extract|inline|format)\b/i.test(
+    text,
+  );
 }
 
 const FOCUS_KEY = 'diffity-claude-focus:';
@@ -110,22 +112,31 @@ function ReviewTarget(props: { diffRef: string; onClose: () => void }) {
     const subject = commit?.message.split('\n')[0];
     label = subject ? `Commit ${commitSha.slice(0, 7)} · ${subject}` : `Commit ${commitSha.slice(0, 7)}`;
   }
-  const reviewPr = pr && !isPr ? () => {
-    onClose();
-    nav.toDiff(prRef ?? prRefFor(pr));
-    requestAskClaude(prRef ?? prRefFor(pr));
-  } : null;
+  const reviewPr =
+    pr && !isPr
+      ? () => {
+          onClose();
+          nav.toDiff(prRef ?? prRefFor(pr));
+          requestAskClaude(prRef ?? prRefFor(pr));
+        }
+      : null;
 
   return (
     <div className="flex flex-col gap-1 text-xs">
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="shrink-0 text-text-secondary">Reviews</span>
-        <span className="min-w-0 truncate font-medium text-text" title={label}>{label}</span>
+        <span className="min-w-0 truncate font-medium text-text" title={label}>
+          {label}
+        </span>
       </div>
       {reviewPr && pr && (
         <div className="flex items-center gap-1.5 min-w-0 text-text-muted">
           <span className="min-w-0 truncate">Only this view, not all of pull request #{pr.number}.</span>
-          <button type="button" onClick={reviewPr} className="shrink-0 text-text-secondary hover:text-text underline underline-offset-2 cursor-pointer">
+          <button
+            type="button"
+            onClick={reviewPr}
+            className="shrink-0 text-text-secondary hover:text-text underline underline-offset-2 cursor-pointer"
+          >
             Review #{pr.number} instead
           </button>
         </div>
@@ -181,7 +192,9 @@ export function ReviewForm(props: ReviewFormProps) {
   const scopedFile = chosenFile ?? onScreen ?? files[0] ?? null;
   const paths = scope === 'file' && scopedFile ? [scopedFile] : scope === 'glob' ? globMatches : [];
   const alreadyReviewing = useClaude((state) =>
-    state.runs.some((run) => run.action.kind === 'review' && run.context.repoPath === repoPath && sameView(run.ref, diffRef)),
+    state.runs.some(
+      (run) => run.action.kind === 'review' && run.context.repoPath === repoPath && sameView(run.ref, diffRef),
+    ),
   );
   const noFiles = scope === 'glob' && globMatches.length === 0;
   const blocked = noFiles || alreadyReviewing;
@@ -225,7 +238,12 @@ export function ReviewForm(props: ReviewFormProps) {
   };
 
   const scopeOption = (value: Scope, label: ReactNode, disabled = false) => (
-    <label className={cn('flex items-center gap-2 min-h-7 text-[13px] cursor-pointer', disabled && 'opacity-45 cursor-default')}>
+    <label
+      className={cn(
+        'flex items-center gap-2 min-h-7 text-[13px] cursor-pointer',
+        disabled && 'opacity-45 cursor-default',
+      )}
+    >
       <input
         type="radio"
         name="claude-scope"
@@ -286,7 +304,10 @@ export function ReviewForm(props: ReviewFormProps) {
       <FocusChips repoPath={repoPath} selected={focus} onSelectedChange={setFocus} />
       <div className="flex flex-col gap-0.5">
         <span className="text-xs font-medium text-text-secondary mb-0.5">Scope</span>
-        {scopeOption('all', `All changes in this view${files.length ? ` (${files.length} file${files.length === 1 ? '' : 's'})` : ''}`)}
+        {scopeOption(
+          'all',
+          `All changes in this view${files.length ? ` (${files.length} file${files.length === 1 ? '' : 's'})` : ''}`,
+        )}
         {files.length > 1 && scopeOption('file', 'Only one file')}
         {scope === 'file' && scopedFile && (
           <div className="relative pl-6 pt-1">
@@ -298,10 +319,15 @@ export function ReviewForm(props: ReviewFormProps) {
               className={cn(inputField, 'pr-7 font-mono text-xs truncate appearance-none cursor-pointer')}
             >
               {files.map((file) => (
-                <option key={file} value={file}>{file === onScreen ? `${file} (on screen)` : file}</option>
+                <option key={file} value={file}>
+                  {file === onScreen ? `${file} (on screen)` : file}
+                </option>
               ))}
             </select>
-            <ChevronDownIcon size="xs" className="pointer-events-none absolute right-2.5 top-[calc(50%+2px)] -translate-y-1/2 text-text-muted" />
+            <ChevronDownIcon
+              size="xs"
+              className="pointer-events-none absolute right-2.5 top-[calc(50%+2px)] -translate-y-1/2 text-text-muted"
+            />
           </div>
         )}
         {scopeOption('glob', 'Only files matching…')}
@@ -318,7 +344,9 @@ export function ReviewForm(props: ReviewFormProps) {
               className={cn(inputField, 'font-mono text-xs')}
             />
             <span className="block mt-1 text-[11px] text-text-muted">
-              {glob.trim() ? `${globMatches.length} of ${files.length} files match` : 'Use * and ** like a .gitignore pattern'}
+              {glob.trim()
+                ? `${globMatches.length} of ${files.length} files match`
+                : 'Use * and ** like a .gitignore pattern'}
             </span>
           </div>
         )}
@@ -333,11 +361,21 @@ export function ReviewForm(props: ReviewFormProps) {
           type="submit"
           disabled={blocked}
           className={buttonClaudeSolid}
-          title={alreadyReviewing ? `${agent.short} is already reviewing this view` : noFiles ? 'No files match the pattern' : waitsFor ? `Starts after ${waitLabel(waitsFor)}, so it reads the finished code (${modKey}↵)` : `Start (${modKey}↵)`}
+          title={
+            alreadyReviewing
+              ? `${agent.short} is already reviewing this view`
+              : noFiles
+                ? 'No files match the pattern'
+                : waitsFor
+                  ? `Starts after ${waitLabel(waitsFor)}, so it reads the finished code (${modKey}↵)`
+                  : `Start (${modKey}↵)`
+          }
         >
           <SparkleIcon size="sm" />
           {waitsFor ? 'Queue review' : 'Start review'}
-          <kbd className="ml-1 font-sans text-[11px] opacity-75"><KeyLabel keys={`${modKey}↵`} /></kbd>
+          <kbd className="ml-1 font-sans text-[11px] opacity-75">
+            <KeyLabel keys={`${modKey}↵`} />
+          </kbd>
         </button>
       </div>
     </form>
@@ -354,7 +392,14 @@ export function ReviewPopover(props: ReviewPopoverProps) {
   const { open, onClose, anchorRef, ...rest } = props;
 
   return (
-    <Popover open={open} onClose={onClose} anchorRef={anchorRef} align="end" width={400} className="p-0 overflow-visible">
+    <Popover
+      open={open}
+      onClose={onClose}
+      anchorRef={anchorRef}
+      align="end"
+      width={400}
+      className="p-0 overflow-visible"
+    >
       <ReviewForm {...rest} onClose={onClose} />
     </Popover>
   );

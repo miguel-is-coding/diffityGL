@@ -40,7 +40,8 @@ export function filterInbox(items: InboxItem[], text: string, group: InboxGroup 
     if (group !== 'all' && item.group !== group) {
       return false;
     }
-    const haystack = `${item.pr.title} ${item.pr.repo} ${item.pr.repo}#${item.pr.number} ${item.pr.author}`.toLowerCase();
+    const haystack =
+      `${item.pr.title} ${item.pr.repo} ${item.pr.repo}#${item.pr.number} ${item.pr.author}`.toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
 }
@@ -54,7 +55,9 @@ export function inboxCounts(items: InboxItem[]): Record<InboxGroup | 'all', numb
 }
 
 /** What a reviewer needs to know at a glance: whose move it is. */
-export function reviewLabel(pr: InboxPullRequest): { label: string; tone: 'requested' | 'changes' | 'approved' | 'draft' } | null {
+export function reviewLabel(
+  pr: InboxPullRequest,
+): { label: string; tone: 'requested' | 'changes' | 'approved' | 'draft' } | null {
   if (pr.isDraft) {
     return { label: 'Draft', tone: 'draft' };
   }

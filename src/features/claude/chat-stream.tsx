@@ -15,7 +15,16 @@ import { setLastSent, useEditing } from './composer-state';
 import { useEditTarget, whereEditsShow } from './edit-target';
 import { ChatSkeleton, Timeline, ToolRow, actionTitle, formatElapsed, useNow } from './run-details';
 import { Skeleton } from '../../components/ui/skeleton';
-import { applyEvents, logFromMessages, projectActivities, toolCount, useRunActivity, wrapUp, type ActivityLog, type RunActivity } from './run-activity';
+import {
+  applyEvents,
+  logFromMessages,
+  projectActivities,
+  toolCount,
+  useRunActivity,
+  wrapUp,
+  type ActivityLog,
+  type RunActivity,
+} from './run-activity';
 import { agentMeta } from './agents';
 import { chipLabel } from './selection-chip';
 import { describeTool } from './tool-label';
@@ -74,31 +83,60 @@ const SAVE_SLACK_MS = 2000;
 
 /** Where the panel starts for a view with no chat picked: the latest conversation, or the latest run. */
 /** Everything the agent did in the view since the chat started, oldest first: your messages and its replies, and runs. */
-export function ChatStream(props: { repoPath: string; viewRef: string; chats: Chat[]; loading: boolean; agentName: string }) {
+export function ChatStream(props: {
+  repoPath: string;
+  viewRef: string;
+  chats: Chat[];
+  loading: boolean;
+  agentName: string;
+}) {
   const { repoPath, viewRef, chats, loading, agentName } = props;
   const conversation = useConversation(repoPath, viewRef);
   const byRun = useRunActivity((state) => state.byRun);
   const runs = useClaude((state) => state.runs);
-  const queuedElsewhere = runs.filter((run) => run.state === 'queued' && run.context.repoPath === repoPath && !sameView(run.ref, viewRef)).length;
+  const queuedElsewhere = runs.filter(
+    (run) => run.state === 'queued' && run.context.repoPath === repoPath && !sameView(run.ref, viewRef),
+  ).length;
   const editsElsewhere = useEditTarget(repoPath, viewRef) === 'working-copy';
   const editing = useEditing(repoPath, viewRef);
   const since = conversation?.since ?? defaultSince(chats);
-  const viewActivities = useMemo(() => projectActivities(byRun, repoPath, (ref) => sameView(ref, viewRef)), [byRun, repoPath, viewRef]);
-  const runningChats = useMemo(() => new Set(viewActivities.filter((activity) => activity.outcome === 'running').map((activity) => activity.chatId)), [viewActivities]);
+  const viewActivities = useMemo(
+    () => projectActivities(byRun, repoPath, (ref) => sameView(ref, viewRef)),
+    [byRun, repoPath, viewRef],
+  );
+  const runningChats = useMemo(
+    () =>
+      new Set(viewActivities.filter((activity) => activity.outcome === 'running').map((activity) => activity.chatId)),
+    [viewActivities],
+  );
   const shown = useMemo(
-    () => chats
-      .filter((chat) => Date.parse(chat.createdAt) >= since - SAVE_SLACK_MS || (!isConversation(chat) && runningChats.has(chat.id)))
-      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
+    () =>
+      chats
+        .filter(
+          (chat) =>
+            Date.parse(chat.createdAt) >= since - SAVE_SLACK_MS || (!isConversation(chat) && runningChats.has(chat.id)),
+        )
+        .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
     [chats, since, runningChats],
   );
   const conversations = useMemo(() => shown.filter(isConversation), [shown]);
   const messages = useQueries({
-    queries: conversations.map((chat) => ({ queryKey: ['chat-messages', chat.id], queryFn: () => tauri.getChatMessages(chat.id) })),
+    queries: conversations.map((chat) => ({
+      queryKey: ['chat-messages', chat.id],
+      queryFn: () => tauri.getChatMessages(chat.id),
+    })),
     combine: messagesOf,
   });
-  const savedTurns = useMemo(() => conversations.flatMap((chat, index) => turnsOf(chat.id, messages[index] ?? [])), [conversations, messages]);
+  const savedTurns = useMemo(
+    () => conversations.flatMap((chat, index) => turnsOf(chat.id, messages[index] ?? [])),
+    [conversations, messages],
+  );
   const lives = useMemo(
-    () => viewActivities.filter((activity) => activity.startedAt >= since - SAVE_SLACK_MS || (!activity.prompt && activity.outcome === 'running')),
+    () =>
+      viewActivities.filter(
+        (activity) =>
+          activity.startedAt >= since - SAVE_SLACK_MS || (!activity.prompt && activity.outcome === 'running'),
+      ),
     [viewActivities, since],
   );
 
@@ -108,9 +146,12 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
     // A run about one comment shows on that comment, not here.
     const liveRuns = lives.filter((activity) => !activity.prompt && !activity.commentId);
     const sameTurn = (turn: Turn, activity: RunActivity) =>
-      turn.chatId === activity.chatId && turn.at >= activity.startedAt - SAVE_SLACK_MS && turn.text === activity.prompt?.text;
+      turn.chatId === activity.chatId &&
+      turn.at >= activity.startedAt - SAVE_SLACK_MS &&
+      turn.text === activity.prompt?.text;
     // A message just sent shows from memory until its reply is saved; then the saved copy takes over.
-    const saved = (activity: RunActivity) => activity.outcome !== 'running' && savedTurns.some((turn) => sameTurn(turn, activity) && !!turn.log);
+    const saved = (activity: RunActivity) =>
+      activity.outcome !== 'running' && savedTurns.some((turn) => sameTurn(turn, activity) && !!turn.log);
     for (const turn of savedTurns) {
       const activity = liveTurns.find((item) => sameTurn(turn, item));
       if (activity && !saved(activity)) {
@@ -122,9 +163,17 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
       list.push({ kind: 'live', key: `live-${activity.runId}`, at: activity.startedAt, live: activity });
     }
     for (const chat of shown.filter((item) => !isConversation(item) && !isCommentChat(item))) {
-      list.push({ kind: 'run', key: chat.id, at: Date.parse(chat.createdAt), chat, live: liveRuns.find((activity) => activity.chatId === chat.id) ?? null });
+      list.push({
+        kind: 'run',
+        key: chat.id,
+        at: Date.parse(chat.createdAt),
+        chat,
+        live: liveRuns.find((activity) => activity.chatId === chat.id) ?? null,
+      });
     }
-    for (const activity of liveRuns.filter((item) => item.outcome === 'running' && !shown.some((chat) => chat.id === item.chatId))) {
+    for (const activity of liveRuns.filter(
+      (item) => item.outcome === 'running' && !shown.some((chat) => chat.id === item.chatId),
+    )) {
       list.push({ kind: 'run', key: `live-${activity.runId}`, at: activity.startedAt, chat: null, live: activity });
     }
     return list.sort((a, b) => a.at - b.at);
@@ -136,7 +185,8 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
       setLastSent(repoPath, viewRef, null);
       return;
     }
-    const sent = last.kind === 'turn' ? last.turn : { text: last.live.prompt?.text ?? '', chips: last.live.prompt?.chips ?? [] };
+    const sent =
+      last.kind === 'turn' ? last.turn : { text: last.live.prompt?.text ?? '', chips: last.live.prompt?.chips ?? [] };
     setLastSent(repoPath, viewRef, { key: last.key, text: sent.text, chips: sent.chips });
   }, [entries, repoPath, viewRef]);
 
@@ -174,9 +224,15 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
   if (empty) {
     return (
       <div className="flex-1 flex flex-col justify-end gap-1 px-5 pb-5 text-[13px] leading-5">
-        <span className="text-text-secondary">Ask about {viewRef === TREE_REF ? 'this code' : 'these changes'}, or tell {agentName} what to change.</span>
+        <span className="text-text-secondary">
+          Ask about {viewRef === TREE_REF ? 'this code' : 'these changes'}, or tell {agentName} what to change.
+        </span>
         <span className="text-xs text-text-muted">
-          Select lines and press <kbd className="font-sans"><KeyLabel keys={`${modKey}L`} /></kbd> to ask about them · <kbd className="font-sans">@</kbd> mentions a file
+          Select lines and press{' '}
+          <kbd className="font-sans">
+            <KeyLabel keys={`${modKey}L`} />
+          </kbd>{' '}
+          to ask about them · <kbd className="font-sans">@</kbd> mentions a file
         </span>
       </div>
     );
@@ -204,13 +260,22 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
               text={entry.turn.text}
               chips={entry.turn.chips}
               sentAs={entry.turn.sentAs}
-              reply={<SavedReply repoPath={repoPath} viewRef={viewRef} log={entry.turn.log} stopped={entry.turn.stopped} editsElsewhere={editsElsewhere} />}
+              reply={
+                <SavedReply
+                  repoPath={repoPath}
+                  viewRef={viewRef}
+                  log={entry.turn.log}
+                  stopped={entry.turn.stopped}
+                  editsElsewhere={editsElsewhere}
+                />
+              }
               editing={copying ? 'Editing a copy below' : null}
             />
           );
         }
         if (entry.kind === 'live') {
-          const changing = editing?.kind === 'running' && editing.id === entry.live.runId && entry.live.outcome === 'running';
+          const changing =
+            editing?.kind === 'running' && editing.id === entry.live.runId && entry.live.outcome === 'running';
           return (
             <ChatTurn
               key={entry.key}
@@ -219,14 +284,29 @@ export function ChatStream(props: { repoPath: string; viewRef: string; chats: Ch
               text={entry.live.prompt?.text ?? ''}
               chips={entry.live.prompt?.chips ?? []}
               sentAs={entry.live.prompt?.sentAs ?? null}
-              reply={<LiveReply repoPath={repoPath} viewRef={viewRef} live={entry.live} editsElsewhere={editsElsewhere} />}
+              reply={
+                <LiveReply repoPath={repoPath} viewRef={viewRef} live={entry.live} editsElsewhere={editsElsewhere} />
+              }
               editing={changing ? 'Editing below' : null}
             />
           );
         }
-        return <RunTurn key={entry.key} repoPath={repoPath} viewRef={viewRef} chat={entry.chat} live={entry.live} editsElsewhere={editsElsewhere} />;
+        return (
+          <RunTurn
+            key={entry.key}
+            repoPath={repoPath}
+            viewRef={viewRef}
+            chat={entry.chat}
+            live={entry.live}
+            editsElsewhere={editsElsewhere}
+          />
+        );
       })}
-      {queuedElsewhere > 0 && <span className="self-end text-[11px] text-text-muted">{plural(queuedElsewhere, 'more message')} queued in other views</span>}
+      {queuedElsewhere > 0 && (
+        <span className="self-end text-[11px] text-text-muted">
+          {plural(queuedElsewhere, 'more message')} queued in other views
+        </span>
+      )}
     </div>
   );
 }
@@ -235,10 +315,18 @@ export function ChipTag(props: { chip: ContextChip; onRemove?: () => void }) {
   const { chip, onRemove } = props;
 
   return (
-    <span className="inline-flex items-center gap-1 h-5 pl-1.5 pr-1 rounded bg-accent/12 font-mono text-[11px] text-accent" title={chip.filePath}>
+    <span
+      className="inline-flex items-center gap-1 h-5 pl-1.5 pr-1 rounded bg-accent/12 font-mono text-[11px] text-accent"
+      title={chip.filePath}
+    >
       {chipLabel(chip)}
       {onRemove && (
-        <button type="button" onClick={onRemove} className="flex items-center justify-center w-3.5 h-3.5 rounded hover:bg-accent/20 cursor-pointer" aria-label={`Remove ${chipLabel(chip)}`}>
+        <button
+          type="button"
+          onClick={onRemove}
+          className="flex items-center justify-center w-3.5 h-3.5 rounded hover:bg-accent/20 cursor-pointer"
+          aria-label={`Remove ${chipLabel(chip)}`}
+        >
           <XIcon size="xs" />
         </button>
       )}
@@ -271,7 +359,9 @@ function ChatTurn(props: ChatTurnProps) {
         {sentAs && <span className="text-[11px] text-text-muted">{SENT_AS_LABEL[sentAs]}</span>}
         {chips.length > 0 && (
           <div className="flex flex-wrap justify-end gap-1">
-            {chips.map((chip, index) => <ChipTag key={index} chip={chip} />)}
+            {chips.map((chip, index) => (
+              <ChipTag key={index} chip={chip} />
+            ))}
           </div>
         )}
         {text && (
@@ -284,7 +374,12 @@ function ChatTurn(props: ChatTurnProps) {
             {text}
           </div>
         )}
-        {editing && <span className="flex items-center gap-1 text-[11px] text-claude"><PencilIcon size="xs" />{editing}</span>}
+        {editing && (
+          <span className="flex items-center gap-1 text-[11px] text-claude">
+            <PencilIcon size="xs" />
+            {editing}
+          </span>
+        )}
       </div>
       {reply}
     </div>
@@ -296,7 +391,16 @@ function LiveReply(props: { repoPath: string; viewRef: string; live: RunActivity
   const now = useNow(live.outcome === 'running');
 
   if (live.outcome !== 'running') {
-    return <SavedReply repoPath={repoPath} viewRef={viewRef} log={live} stopped={live.outcome === 'stopped'} failed={live.outcome === 'failed'} editsElsewhere={editsElsewhere} />;
+    return (
+      <SavedReply
+        repoPath={repoPath}
+        viewRef={viewRef}
+        log={live}
+        stopped={live.outcome === 'stopped'}
+        failed={live.outcome === 'failed'}
+        editsElsewhere={editsElsewhere}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-3">
@@ -348,7 +452,12 @@ function SavedReply(props: SavedReplyProps) {
   return (
     <div className="flex flex-col gap-2">
       {count > 0 && (
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="self-start flex items-center gap-1.5 text-text-muted hover:text-text cursor-pointer">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className="self-start flex items-center gap-1.5 text-text-muted hover:text-text cursor-pointer"
+        >
           <ChevronRightIcon size="xs" className={cn('transition-transform', open && 'rotate-90')} />
           {plural(count, 'step')}
         </button>
@@ -360,7 +469,9 @@ function SavedReply(props: SavedReplyProps) {
       )}
       {!open && changes.length > 0 && (
         <div className="flex flex-col">
-          {changes.map((tool) => <ToolRow key={tool.id} tool={tool} startedAt={0} repoPath={repoPath} fresh={false} />)}
+          {changes.map((tool) => (
+            <ToolRow key={tool.id} tool={tool} startedAt={0} repoPath={repoPath} fresh={false} />
+          ))}
         </div>
       )}
       {editsElsewhere && edited && (
@@ -369,7 +480,9 @@ function SavedReply(props: SavedReplyProps) {
           onClick={() => goToThread(repoPath, { ref: seeEdits.ref, threadId: null })}
           className="self-start flex items-center gap-1.5 px-2 py-1 -ml-0.5 rounded-md border border-border text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
         >
-          {seeEdits.allChanges ? 'These edits show in All changes · Switch' : 'These edits are in Uncommitted changes · View'}
+          {seeEdits.allChanges
+            ? 'These edits show in All changes · Switch'
+            : 'These edits are in Uncommitted changes · View'}
         </button>
       )}
       {closing && (
@@ -406,7 +519,13 @@ function runTitle(chat: Chat | null, actionKind: string): string {
   return title || actionTitle(actionKind);
 }
 
-function RunTurn(props: { repoPath: string; viewRef: string; chat: Chat | null; live: RunActivity | null; editsElsewhere: boolean }) {
+function RunTurn(props: {
+  repoPath: string;
+  viewRef: string;
+  chat: Chat | null;
+  live: RunActivity | null;
+  editsElsewhere: boolean;
+}) {
   const { repoPath, viewRef, chat, live, editsElsewhere } = props;
   const { data: messages } = useQuery({
     queryKey: ['chat-messages', chat?.id],
@@ -415,7 +534,8 @@ function RunTurn(props: { repoPath: string; viewRef: string; chat: Chat | null; 
   });
   const saved = useMemo(() => (messages ? logFromMessages(messages) : null), [messages]);
   const running = live?.outcome === 'running';
-  const commentIds = !live || running ? [] : live.items.filter((item) => item.kind === 'comment').map((item) => item.id);
+  const commentIds =
+    !live || running ? [] : live.items.filter((item) => item.kind === 'comment').map((item) => item.id);
   const ref = live?.ref ?? chat?.ref ?? null;
   const loadingReply = !live && !!chat && messages === undefined;
   const reply = live ? (
@@ -436,11 +556,19 @@ function RunTurn(props: { repoPath: string; viewRef: string; chat: Chat | null; 
     <div className="flex flex-col gap-2.5 px-3 py-2.5 rounded-lg border border-border bg-bg-secondary">
       <div className="flex items-center gap-1.5 h-6 text-text-secondary">
         <span className="min-w-0 truncate font-medium text-text">{runTitle(chat, live?.actionKind ?? 'review')}</span>
-        <span aria-hidden className="text-text-muted">·</span>
+        <span aria-hidden className="text-text-muted">
+          ·
+        </span>
         <span className="shrink-0 text-text-muted">{agent}</span>
-        {live && running && <span className="ml-auto shrink-0 tabular-nums text-text-muted">{formatElapsed(now - live.startedAt)}</span>}
         {live && running && (
-          <button type="button" onClick={() => void stopRun(live.runId)} className="shrink-0 -mr-1 px-1.5 h-6 rounded-md text-text-secondary hover:text-text hover:bg-hover cursor-pointer">
+          <span className="ml-auto shrink-0 tabular-nums text-text-muted">{formatElapsed(now - live.startedAt)}</span>
+        )}
+        {live && running && (
+          <button
+            type="button"
+            onClick={() => void stopRun(live.runId)}
+            className="shrink-0 -mr-1 px-1.5 h-6 rounded-md text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
+          >
             Stop
           </button>
         )}

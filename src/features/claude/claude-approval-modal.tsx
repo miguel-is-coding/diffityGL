@@ -20,7 +20,12 @@ export function hideApproval(requestId: string) {
 
 /** Brings back the approvals put aside in a project. */
 export function showApprovals(repoPath: string) {
-  const asked = new Set(useClaude.getState().permissions.filter((item) => item.repoPath === repoPath).map((item) => item.requestId));
+  const asked = new Set(
+    useClaude
+      .getState()
+      .permissions.filter((item) => item.repoPath === repoPath)
+      .map((item) => item.requestId),
+  );
   useLaterApprovals.setState((state) => ({ ids: state.ids.filter((id) => !asked.has(id)) }));
 }
 
@@ -31,7 +36,13 @@ export function showApproval(requestId: string) {
 /** How many of a project's requests wait behind "Later". */
 export function useWaitingApprovals(repoPath: string, runIds?: string[]): number {
   const later = useLaterApprovals((state) => state.ids);
-  return useClaude((state) => state.permissions.filter((item) => item.repoPath === repoPath && later.includes(item.requestId) && (!runIds || runIds.includes(item.runId))).length);
+  return useClaude(
+    (state) =>
+      state.permissions.filter(
+        (item) =>
+          item.repoPath === repoPath && later.includes(item.requestId) && (!runIds || runIds.includes(item.runId)),
+      ).length,
+  );
 }
 
 function isReject(option: PermissionOption) {
@@ -59,12 +70,17 @@ function DiffPreview(props: { oldText: string | null; newText: string }) {
             if (!row) {
               return (
                 <tr key={`gap-${index}`}>
-                  <td className="px-3 py-0.5 bg-diff-hunk-bg text-diff-hunk-text text-[11px]" colSpan={2}>⋯</td>
+                  <td className="px-3 py-0.5 bg-diff-hunk-bg text-diff-hunk-text text-[11px]" colSpan={2}>
+                    ⋯
+                  </td>
                 </tr>
               );
             }
             return (
-              <tr key={index} className={cn(row.type === 'add' && 'bg-diff-add-bg', row.type === 'delete' && 'bg-diff-del-bg')}>
+              <tr
+                key={index}
+                className={cn(row.type === 'add' && 'bg-diff-add-bg', row.type === 'delete' && 'bg-diff-del-bg')}
+              >
                 <td className="w-5 select-none text-center text-text-muted align-top">
                   {row.type === 'add' ? '+' : row.type === 'delete' ? '-' : ''}
                 </td>
@@ -90,7 +106,8 @@ export function ClaudeApprovalModal() {
   const name = agentId ? agentMeta(agentId).short : 'The agent';
 
   const reject = permission?.options.find(isReject) ?? null;
-  const allowOnce = permission?.options.find(isAllowOnce) ?? permission?.options.find((option) => !isReject(option)) ?? null;
+  const allowOnce =
+    permission?.options.find(isAllowOnce) ?? permission?.options.find((option) => !isReject(option)) ?? null;
   const isEdit = !!permission?.diff;
 
   const deny = () => {
@@ -125,14 +142,22 @@ export function ClaudeApprovalModal() {
   }, [requestId]);
 
   if (!permission) {
-    return <div aria-hidden className="fixed inset-0 z-50 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-150" />;
+    return (
+      <div
+        aria-hidden
+        className="fixed inset-0 z-50 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-150"
+      />
+    );
   }
 
   const diff = permission.diff;
   const verb = diff ? (diff.oldText === null ? 'create' : 'edit') : 'run';
   const target = diff ? relativePath(diff.path, permission.repoPath) : permission.title;
   const askingTask = taskForPath(tasks, permission.repoPath);
-  const otherProject = permission.repoPath !== repoPath ? askingTask?.title ?? permission.repoPath.split('/').filter(Boolean).pop() : null;
+  const otherProject =
+    permission.repoPath !== repoPath
+      ? (askingTask?.title ?? permission.repoPath.split('/').filter(Boolean).pop())
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 transition-opacity duration-150">
@@ -140,7 +165,10 @@ export function ClaudeApprovalModal() {
         <div className="flex items-start gap-2.5 px-4 pt-4 pb-3">
           <SparkleIcon className="w-4 h-4 mt-0.5 text-claude shrink-0" />
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-text">{name} wants to {verb} {diff ? 'a file' : 'a command'}{otherProject && ` in ${otherProject}`}</h3>
+            <h3 className="text-sm font-semibold text-text">
+              {name} wants to {verb} {diff ? 'a file' : 'a command'}
+              {otherProject && ` in ${otherProject}`}
+            </h3>
             <p className="text-xs text-text-muted font-mono break-all mt-0.5">{target}</p>
           </div>
         </div>

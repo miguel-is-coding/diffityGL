@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { DiffFile, DiffLine } from '@/lib/diff-parser';
 import { carryCurrent, diffFindLines, fileFindLines, firstMatchFrom, searchLines } from '../src/lib/find';
 
-function line(type: DiffLine['type'], content: string, oldLineNumber: number | null, newLineNumber: number | null): DiffLine {
+function line(
+  type: DiffLine['type'],
+  content: string,
+  oldLineNumber: number | null,
+  newLineNumber: number | null,
+): DiffLine {
   return { type, content, oldLineNumber, newLineNumber };
 }
 
@@ -20,7 +25,11 @@ function file(path: string, lines: DiffLine[], extra: Partial<DiffFile> = {}): D
 }
 
 const files = [
-  file('a.ts', [line('context', 'const Foo = 1;', 1, 1), line('delete', 'foo(foo)', 2, null), line('add', 'bar()', null, 2)]),
+  file('a.ts', [
+    line('context', 'const Foo = 1;', 1, 1),
+    line('delete', 'foo(foo)', 2, null),
+    line('add', 'bar()', null, 2),
+  ]),
   file('b.ts', [line('add', 'FOO', null, 1)]),
   file('gone.ts', [line('delete', 'foo', 1, null)], { status: 'deleted', newPath: '/dev/null' }),
 ];
@@ -71,7 +80,10 @@ describe('searchLines', () => {
   });
 
   it('caps the matches and says so', () => {
-    const many = fileFindLines('big.txt', Array.from({ length: 100 }, () => 'aaaa'));
+    const many = fileFindLines(
+      'big.txt',
+      Array.from({ length: 100 }, () => 'aaaa'),
+    );
     const result = searchLines(many, 'a', { caseSensitive: false }, 50);
     expect(result.matches).toHaveLength(50);
     expect(result.truncated).toBe(true);

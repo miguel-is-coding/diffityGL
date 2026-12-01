@@ -92,7 +92,6 @@ function QuickOpenHost() {
   return <QuickOpen />;
 }
 
-
 export function App() {
   const panelOpen = usePanel((state) => state.open);
   const commentsOpen = useUi((state) => state.commentsOpen);
@@ -151,8 +150,10 @@ export function App() {
           },
           classNames: {
             description: '!text-text-secondary !text-xs whitespace-pre-line break-words max-h-32 overflow-y-auto',
-            actionButton: '!bg-raised !text-text !border !border-control-border hover:!bg-control-hover !h-6 !px-2 !rounded-md !text-xs !font-medium',
-            cancelButton: '!bg-transparent !text-text-secondary !border !border-transparent hover:!bg-control-hover !h-6 !px-2 !rounded-md !text-xs !font-medium',
+            actionButton:
+              '!bg-raised !text-text !border !border-control-border hover:!bg-control-hover !h-6 !px-2 !rounded-md !text-xs !font-medium',
+            cancelButton:
+              '!bg-transparent !text-text-secondary !border !border-transparent hover:!bg-control-hover !h-6 !px-2 !rounded-md !text-xs !font-medium',
           },
         }}
       />

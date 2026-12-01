@@ -17,7 +17,10 @@ export function ResizeHandle(props: ResizeHandleProps) {
         aria-orientation="vertical"
         aria-valuenow={resize.width}
         title="Drag to resize, double-click to reset"
-        className={cn('group absolute top-0 bottom-0 w-[7px] z-20 cursor-col-resize', edge === 'right' ? '-right-[4px]' : '-left-[4px]')}
+        className={cn(
+          'group absolute top-0 bottom-0 w-[7px] z-20 cursor-col-resize',
+          edge === 'right' ? '-right-[4px]' : '-left-[4px]',
+        )}
         {...resize.handle}
       >
         <span

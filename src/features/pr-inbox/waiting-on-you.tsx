@@ -30,7 +30,9 @@ export function WaitingOnYou() {
         </button>
       </div>
       {waiting.length === 0 ? (
-        <p className="px-3 py-4 rounded-lg border border-border bg-bg text-[13px] text-text-secondary text-center">No reviews waiting on you</p>
+        <p className="px-3 py-4 rounded-lg border border-border bg-bg text-[13px] text-text-secondary text-center">
+          No reviews waiting on you
+        </p>
       ) : (
         <div className="rounded-lg border border-border bg-bg p-1">
           {waiting.slice(0, SHOWN).map((item) => (

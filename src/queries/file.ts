@@ -16,7 +16,12 @@ export function fileVersionsOptions(filePath: string, oldPath: string | undefine
   });
 }
 
-export function binaryVersionsOptions(filePath: string, oldPath: string | undefined, ref: string | undefined, withData: boolean) {
+export function binaryVersionsOptions(
+  filePath: string,
+  oldPath: string | undefined,
+  ref: string | undefined,
+  withData: boolean,
+) {
   return queryOptions({
     queryKey: ['binary-versions', filePath, oldPath ?? null, ref ?? null, withData],
     queryFn: () => fetchBinaryVersions(filePath, oldPath, ref, withData),

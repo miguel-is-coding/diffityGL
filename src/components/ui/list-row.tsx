@@ -30,20 +30,21 @@ export function ListRow(props: ListRowProps) {
   const [contextAt, setContextAt] = useState<{ x: number; y: number } | null>(null);
   const hasActions = actions.length > 0;
 
-  const renderItems = (close: () => void) => actions.map((action, index) => (
-    <Fragment key={action.label}>
-      {action.separated && index > 0 && <MenuSeparator />}
-      <MenuItem
-        icon={action.icon}
-        label={action.label}
-        title={action.title}
-        onSelect={() => {
-          close();
-          action.onSelect();
-        }}
-      />
-    </Fragment>
-  ));
+  const renderItems = (close: () => void) =>
+    actions.map((action, index) => (
+      <Fragment key={action.label}>
+        {action.separated && index > 0 && <MenuSeparator />}
+        <MenuItem
+          icon={action.icon}
+          label={action.label}
+          title={action.title}
+          onSelect={() => {
+            close();
+            action.onSelect();
+          }}
+        />
+      </Fragment>
+    ));
 
   return (
     <li className="group relative">

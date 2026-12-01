@@ -26,19 +26,16 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function CommentToolbarActions(props: CommentToolbarActionsProps) {
-  const {
-    threads,
-    onScrollToThread,
-    onDeleteAllComments,
-    formatForCopy,
-    extras = true,
-    keys = false,
-    files,
-  } = props;
+  const { threads, onScrollToThread, onDeleteAllComments, formatForCopy, extras = true, keys = false, files } = props;
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { copied, copy } = useCopy();
-  const { currentIndex, count: unresolvedCount, goToPrevious, goToNext } = useThreadNavigation(threads, onScrollToThread, files);
+  const {
+    currentIndex,
+    count: unresolvedCount,
+    goToPrevious,
+    goToNext,
+  } = useThreadNavigation(threads, onScrollToThread, files);
   const stepRef = useRef({ goToPrevious, goToNext });
   stepRef.current = { goToPrevious, goToNext };
 
@@ -47,7 +44,14 @@ export function CommentToolbarActions(props: CommentToolbarActionsProps) {
       return;
     }
     const handler = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || (event.key !== '[' && event.key !== ']') || isTyping(event.target)) {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        (event.key !== '[' && event.key !== ']') ||
+        isTyping(event.target)
+      ) {
         return;
       }
       event.preventDefault();
@@ -69,9 +73,7 @@ export function CommentToolbarActions(props: CommentToolbarActionsProps) {
     <>
       <div className={buttonGroup}>
         <span className="flex items-center text-[13px] text-text-secondary px-2.5 whitespace-nowrap tabular-nums">
-          {currentIndex >= 0
-            ? `${currentIndex + 1}/${unresolvedCount} open`
-            : `${unresolvedCount} open`}
+          {currentIndex >= 0 ? `${currentIndex + 1}/${unresolvedCount} open` : `${unresolvedCount} open`}
         </span>
         <button
           onClick={goToPrevious}

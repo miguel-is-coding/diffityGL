@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { chord, shortcutHint } from '../../lib/shortcuts';
-import { carryCurrent, FIND_MATCH_LIMIT, firstMatchFrom, rangeFor, searchLines, textSegments, type FindMatch } from '../../lib/find';
+import {
+  carryCurrent,
+  FIND_MATCH_LIMIT,
+  firstMatchFrom,
+  rangeFor,
+  searchLines,
+  textSegments,
+  type FindMatch,
+} from '../../lib/find';
 import { usePageActions, type PaletteAction } from '../palette/palette-store';
 import { ChevronDownIcon, ChevronUpIcon, SearchIcon, XIcon } from '../../components/ui/icon';
 import { OptionToggle } from '../../components/ui/option-toggle';
@@ -176,15 +184,17 @@ export function FindHost() {
     if (!source) {
       return EMPTY_ACTIONS;
     }
-    return [{
-      id: 'find',
-      title: source.label === 'file' ? 'Find in file' : 'Find in changes',
-      group: 'View',
-      hint: shortcutHint('find'),
-      keywords: 'search text',
-      icon: <SearchIcon size="sm" />,
-      run: () => window.setTimeout(openFind, 0),
-    }];
+    return [
+      {
+        id: 'find',
+        title: source.label === 'file' ? 'Find in file' : 'Find in changes',
+        group: 'View',
+        hint: shortcutHint('find'),
+        keywords: 'search text',
+        icon: <SearchIcon size="sm" />,
+        run: () => window.setTimeout(openFind, 0),
+      },
+    ];
   }, [source]);
   usePageActions('find', actions);
 
@@ -273,7 +283,14 @@ export function FindHost() {
   return null;
 }
 
-function status(query: string, count: number, current: number, truncated: boolean, busy: boolean, invalid: boolean): string {
+function status(
+  query: string,
+  count: number,
+  current: number,
+  truncated: boolean,
+  busy: boolean,
+  invalid: boolean,
+): string {
   if (!query) {
     return '';
   }
@@ -355,15 +372,39 @@ export function FindBar(props: { className?: string }) {
           spellCheck={false}
           autoComplete="off"
           aria-invalid={invalid}
-          className={cn('h-7 w-56 min-w-16 shrink bg-transparent px-1 text-[13px] text-text placeholder:text-text-muted focus:outline-none', regex && 'font-mono text-xs')}
+          className={cn(
+            'h-7 w-56 min-w-16 shrink bg-transparent px-1 text-[13px] text-text placeholder:text-text-muted focus:outline-none',
+            regex && 'font-mono text-xs',
+          )}
         />
-        <span className={cn('min-w-[72px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums', invalid ? 'text-deleted' : 'text-text-muted')} aria-live="polite">
+        <span
+          className={cn(
+            'min-w-[72px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums',
+            invalid ? 'text-deleted' : 'text-text-muted',
+          )}
+          aria-live="polite"
+        >
           {label}
         </span>
         <span className="ml-1 flex items-center gap-0.5">
-          <OptionToggle label="Aa" title="Match case" active={caseSensitive} onToggle={() => useFind.setState({ caseSensitive: !caseSensitive })} />
-          <OptionToggle label={<span className="underline underline-offset-2">ab</span>} title="Match whole word" active={wholeWord} onToggle={() => useFind.setState({ wholeWord: !wholeWord })} />
-          <OptionToggle label=".*" title="Use regular expression" active={regex} onToggle={() => useFind.setState({ regex: !regex })} />
+          <OptionToggle
+            label="Aa"
+            title="Match case"
+            active={caseSensitive}
+            onToggle={() => useFind.setState({ caseSensitive: !caseSensitive })}
+          />
+          <OptionToggle
+            label={<span className="underline underline-offset-2">ab</span>}
+            title="Match whole word"
+            active={wholeWord}
+            onToggle={() => useFind.setState({ wholeWord: !wholeWord })}
+          />
+          <OptionToggle
+            label=".*"
+            title="Use regular expression"
+            active={regex}
+            onToggle={() => useFind.setState({ regex: !regex })}
+          />
         </span>
         <button
           type="button"
@@ -395,12 +436,12 @@ export function FindBar(props: { className?: string }) {
           <XIcon size="sm" />
         </button>
       </div>
-      {invalid && (
-        <p className="border-t border-border-muted px-3 py-1.5 text-[11.5px] text-deleted">{error}</p>
-      )}
+      {invalid && <p className="border-t border-border-muted px-3 py-1.5 text-[11.5px] text-deleted">{error}</p>}
       {!invalid && (truncated || (busy && query)) && (
         <p className="border-t border-border-muted px-3 py-1.5 text-[11.5px] text-text-muted">
-          {truncated ? `Showing the first ${FIND_MATCH_LIMIT.toLocaleString()} matches. Type more to narrow it down.` : `Loading ${source.pending} large file${source.pending === 1 ? '' : 's'} to search…`}
+          {truncated
+            ? `Showing the first ${FIND_MATCH_LIMIT.toLocaleString()} matches. Type more to narrow it down.`
+            : `Loading ${source.pending} large file${source.pending === 1 ? '' : 's'} to search…`}
         </p>
       )}
     </div>

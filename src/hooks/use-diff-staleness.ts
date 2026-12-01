@@ -18,11 +18,14 @@ export function useDiffStaleness(baseline: string | undefined, ref?: string, sho
       return;
     }
     let cancelled = false;
-    fetchDiffFingerprint(ref, showIgnored).then((fingerprint) => {
-      if (!cancelled && fingerprint !== baseline) {
-        setStaleFor(baseline);
-      }
-    }, () => undefined);
+    fetchDiffFingerprint(ref, showIgnored).then(
+      (fingerprint) => {
+        if (!cancelled && fingerprint !== baseline) {
+          setStaleFor(baseline);
+        }
+      },
+      () => undefined,
+    );
     return () => {
       cancelled = true;
     };

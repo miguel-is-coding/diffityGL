@@ -18,7 +18,7 @@ export interface DirNode {
 export type TreeNode = FileNode | DirNode;
 
 function getOrCreateDir(children: TreeNode[], name: string, path: string): DirNode {
-  let dir = children.find(c => c.type === 'dir' && c.name === name) as DirNode | undefined;
+  let dir = children.find((c) => c.type === 'dir' && c.name === name) as DirNode | undefined;
   if (!dir) {
     dir = { type: 'dir', name, path, children: [] };
     children.push(dir);
@@ -75,7 +75,7 @@ export function buildFileTreeFromPaths(paths: string[]): TreeNode[] {
 }
 
 export function collapseSingleChildDirs(nodes: TreeNode[]): TreeNode[] {
-  return nodes.map(node => {
+  return nodes.map((node) => {
     if (node.type !== 'dir') {
       return node;
     }
@@ -105,7 +105,7 @@ export function sortTree(nodes: TreeNode[]): TreeNode[] {
     return a.name.localeCompare(b.name);
   });
 
-  return sorted.map(node => {
+  return sorted.map((node) => {
     if (node.type === 'dir') {
       return { ...node, children: sortTree(node.children) };
     }

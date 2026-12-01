@@ -13,11 +13,28 @@ import { RepoBadge } from '../welcome/repo-badge';
 import { parentPathOf, taskForPath, useAllTasks } from '../tasks/tasks';
 import { viewedPrsKey } from '../pr/pr-checkout';
 import { agentMeta } from './agents';
-import { commentOf, openRunResult, runVerb, runViewLabel, showRun, useClaude, type ClaudeAction, type ClaudeRun } from './claude-runner';
+import {
+  commentOf,
+  openRunResult,
+  runVerb,
+  runViewLabel,
+  showRun,
+  useClaude,
+  type ClaudeAction,
+  type ClaudeRun,
+} from './claude-runner';
 import { showApproval } from './claude-approval-modal';
 import { openClaudePanel } from './panel-store';
 import { ago, formatElapsed, useNow } from './run-details';
-import { actionTitle, clearFinished, dismissFinished, dropSeenFinished, finishedLabel, useFinishedRuns, type FinishedRun } from './agent-activity';
+import {
+  actionTitle,
+  clearFinished,
+  dismissFinished,
+  dropSeenFinished,
+  finishedLabel,
+  useFinishedRuns,
+  type FinishedRun,
+} from './agent-activity';
 
 interface Props {
   tooltip: (title: string, detail: string) => ReactNode;
@@ -82,11 +99,16 @@ export function ActivityButton(props: Props) {
   const finished = useFinishedRuns((state) => state.items);
   const now = useNow(menu.open);
 
-  const prRepos = [...new Set(
-    [...runs.map((run) => ({ path: run.context.repoPath, ref: run.ref })), ...finished.map((item) => ({ path: item.repoPath, ref: item.ref }))]
-      .filter((item) => viewedPrNumber(item.ref) !== null)
-      .map((item) => item.path),
-  )];
+  const prRepos = [
+    ...new Set(
+      [
+        ...runs.map((run) => ({ path: run.context.repoPath, ref: run.ref })),
+        ...finished.map((item) => ({ path: item.repoPath, ref: item.ref })),
+      ]
+        .filter((item) => viewedPrNumber(item.ref) !== null)
+        .map((item) => item.path),
+    ),
+  ];
   const prQueries = useQueries({
     queries: prRepos.map((path) => ({
       queryKey: viewedPrsKey(path),
@@ -147,7 +169,9 @@ export function ActivityButton(props: Props) {
     running.length > 0 && `${running.length} working`,
     queued > 0 && `${queued} queued`,
     finished.length > 0 && `${finished.length} new result${finished.length === 1 ? '' : 's'}`,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const busy = running.length > 0;
   const count = permissions.length > 0 ? permissions.length : busy ? 0 : finished.length;
 
@@ -189,7 +213,11 @@ export function ActivityButton(props: Props) {
                 <Row
                   key={permission.requestId}
                   path={project}
-                  title={run ? title(permission.repoPath, run.ref, run.action, !!run.context.conversation) : baseName(project)}
+                  title={
+                    run
+                      ? title(permission.repoPath, run.ref, run.action, !!run.context.conversation)
+                      : baseName(project)
+                  }
                   meta={`${baseName(project)} · ${permission.title}`}
                   status={<span className="text-modified">Approve</span>}
                   onOpen={close(() => {
@@ -237,7 +265,11 @@ export function ActivityButton(props: Props) {
           <Section
             title="New results"
             action={
-              <button type="button" onClick={clearFinished} className="text-[11px] text-text-muted hover:text-text cursor-pointer">
+              <button
+                type="button"
+                onClick={clearFinished}
+                className="text-[11px] text-text-muted hover:text-text cursor-pointer"
+              >
                 Clear
               </button>
             }
@@ -251,7 +283,11 @@ export function ActivityButton(props: Props) {
                   path={project}
                   title={title(item.repoPath, item.ref, item.action, item.conversation)}
                   meta={`${baseName(project)} · ${name} · ${ago(item.endedAt)}`}
-                  status={<span className={item.outcome === 'failed' ? 'text-deleted' : 'text-text-secondary'}>{finishedLabel(item)}</span>}
+                  status={
+                    <span className={item.outcome === 'failed' ? 'text-deleted' : 'text-text-secondary'}>
+                      {finishedLabel(item)}
+                    </span>
+                  }
                   onOpen={close(() => openFinished(item))}
                 />
               );

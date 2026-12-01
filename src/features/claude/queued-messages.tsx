@@ -1,11 +1,22 @@
 import { useMemo } from 'react';
 import { cn } from '../../lib/cn';
 import { ArrowUpIcon, PencilIcon, XIcon } from '../../components/ui/icon';
-import { blockerOf, cancelQueuedRun, queuedMessagesFor, runViewLabel, sendQueuedNow, steerTarget, useClaude, waitLabel, type ClaudeRun } from './claude-runner';
+import {
+  blockerOf,
+  cancelQueuedRun,
+  queuedMessagesFor,
+  runViewLabel,
+  sendQueuedNow,
+  steerTarget,
+  useClaude,
+  waitLabel,
+  type ClaudeRun,
+} from './claude-runner';
 import { sameView } from './conversation';
 import { queuedTitle } from './chat-stream';
 
-const action = 'shrink-0 flex items-center justify-center w-6 h-6 rounded-md text-text-muted hover:text-text hover:bg-hover cursor-pointer';
+const action =
+  'shrink-0 flex items-center justify-center w-6 h-6 rounded-md text-text-muted hover:text-text hover:bg-hover cursor-pointer';
 
 function shortReason(run: ClaudeRun, reason: string): string {
   if (run.held) {
@@ -48,17 +59,31 @@ export function QueuedMessages(props: { repoPath: string; viewRef: string; onEdi
         const conversation = !!run.context.conversation;
         const reason = reasonFor(runs, run, repoPath, viewRef);
         return (
-          <div key={run.id} className="flex items-center gap-2 h-7 pl-2.5 pr-1 rounded-lg border border-dashed border-control-border bg-bg-secondary text-[12px]">
-            <span className="flex-1 min-w-0 truncate text-text-secondary" title={conversation ? run.context.text : undefined}>
+          <div
+            key={run.id}
+            className="flex items-center gap-2 h-7 pl-2.5 pr-1 rounded-lg border border-dashed border-control-border bg-bg-secondary text-[12px]"
+          >
+            <span
+              className="flex-1 min-w-0 truncate text-text-secondary"
+              title={conversation ? run.context.text : undefined}
+            >
               {conversation ? run.context.text : queuedTitle(run)}
             </span>
-            <span className={cn('shrink-0 text-[11px]', run.held ? 'text-claude' : 'text-text-muted')} title={reason}>{shortReason(run, reason)}</span>
+            <span className={cn('shrink-0 text-[11px]', run.held ? 'text-claude' : 'text-text-muted')} title={reason}>
+              {shortReason(run, reason)}
+            </span>
             {conversation && (
               <button type="button" onClick={() => onEdit(run.id)} className={action} title="Edit" aria-label="Edit">
                 <PencilIcon size="xs" />
               </button>
             )}
-            <button type="button" onClick={() => cancelQueuedRun(run.id)} className={action} title="Remove" aria-label="Remove">
+            <button
+              type="button"
+              onClick={() => cancelQueuedRun(run.id)}
+              className={action}
+              title="Remove"
+              aria-label="Remove"
+            >
               <XIcon size="xs" />
             </button>
             {conversation && (run.held || turn) && (

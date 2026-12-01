@@ -30,7 +30,15 @@ interface HunkWithGapProps extends LineRenderProps {
 
 export function HunkWithGap(props: HunkWithGapProps) {
   const {
-    hunk, viewMode, syntaxMap, expandControls, topExpansionLines, gapExpansion, gapId, highlightCode, changeActions,
+    hunk,
+    viewMode,
+    syntaxMap,
+    expandControls,
+    topExpansionLines,
+    gapExpansion,
+    gapId,
+    highlightCode,
+    changeActions,
     ...commentProps
   } = props;
 
@@ -41,21 +49,14 @@ export function HunkWithGap(props: HunkWithGapProps) {
     ...(gapExpansion?.linesFromTop || []),
     ...(gapExpansion?.linesFromBottom || []),
   ];
-  const expansionSyntaxMap = allExpansionLines.length > 0
-    ? buildExpansionSyntaxMap(allExpansionLines, syntaxMap, highlightCode)
-    : undefined;
+  const expansionSyntaxMap =
+    allExpansionLines.length > 0 ? buildExpansionSyntaxMap(allExpansionLines, syntaxMap, highlightCode) : undefined;
 
   return (
     <>
       {gapExpansion && gapExpansion.linesFromTop.length > 0 && (
         <tbody>
-          {renderExpansionRows(
-            gapExpansion.linesFromTop,
-            viewMode,
-            `${gapId}-top`,
-            expansionSyntaxMap,
-            commentProps,
-          )}
+          {renderExpansionRows(gapExpansion.linesFromTop, viewMode, `${gapId}-top`, expansionSyntaxMap, commentProps)}
         </tbody>
       )}
       <HunkComponent
@@ -64,7 +65,9 @@ export function HunkWithGap(props: HunkWithGapProps) {
         syntaxMap={syntaxMap}
         expandControls={expandControls}
         topExpansionLines={topExpansionLines && topExpansionLines.length > 0 ? topExpansionLines : undefined}
-        bottomExpansionLines={gapExpansion && gapExpansion.linesFromBottom.length > 0 ? gapExpansion.linesFromBottom : undefined}
+        bottomExpansionLines={
+          gapExpansion && gapExpansion.linesFromBottom.length > 0 ? gapExpansion.linesFromBottom : undefined
+        }
         expansionSyntaxMap={expansionSyntaxMap}
         changeActions={changeActions}
       />

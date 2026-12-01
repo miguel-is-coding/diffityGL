@@ -38,10 +38,7 @@ describe('computeWordDiff', () => {
   });
 
   it('detects multiple word changes', () => {
-    const result = computeWordDiff(
-      'import { foo } from "bar";',
-      'import { baz } from "qux";'
-    );
+    const result = computeWordDiff('import { foo } from "bar";', 'import { baz } from "qux";');
 
     expect(result).toEqual([
       { text: 'import { ', type: 'equal' },
@@ -95,10 +92,7 @@ describe('computeWordDiff', () => {
   });
 
   it('handles string content change', () => {
-    const result = computeWordDiff(
-      'const msg = "hello";',
-      'const msg = "world";'
-    );
+    const result = computeWordDiff('const msg = "hello";', 'const msg = "world";');
 
     expect(result).toEqual([
       { text: 'const msg = "', type: 'equal' },

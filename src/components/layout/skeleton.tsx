@@ -38,7 +38,10 @@ export function AppSplash(props: { label?: string }) {
   }, []);
 
   return (
-    <div data-tauri-drag-region className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-frame font-sans select-none">
+    <div
+      data-tauri-drag-region
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-frame font-sans select-none"
+    >
       <BrandLogo className="w-14 h-14" />
       <div className="flex items-center gap-2 text-xs text-text-muted">
         <Spinner className="w-3.5 h-3.5 text-accent" />
@@ -128,9 +131,7 @@ function OpeningTitleBar(props: { repoName: string; view: OpeningView }) {
   return (
     <TitleBar>
       <div data-tauri-drag-region className="flex items-center gap-2.5 min-w-0 shrink">
-        <Breadcrumb name={repoName}>
-          {view === 'files' && <CurrentCrumb>Files</CurrentCrumb>}
-        </Breadcrumb>
+        <Breadcrumb name={repoName}>{view === 'files' && <CurrentCrumb>Files</CurrentCrumb>}</Breadcrumb>
       </div>
       <div data-tauri-drag-region className="flex-1 min-w-2 self-stretch" />
       <div className="flex items-center gap-2 shrink-0">
@@ -147,7 +148,12 @@ function OpeningTitleBar(props: { repoName: string; view: OpeningView }) {
  * skeleton form. Bars appear after 150ms so cached switches never flash; a step label appears after 400ms and a
  * way back after a few seconds.
  */
-export function OpeningSkeleton(props: { repoName: string; onCancel?: () => void; view?: OpeningView; diffRef?: string }) {
+export function OpeningSkeleton(props: {
+  repoName: string;
+  onCancel?: () => void;
+  view?: OpeningView;
+  diffRef?: string;
+}) {
   const { repoName, onCancel, view = 'diff', diffRef } = props;
   const home = view === 'home';
   const status = useDelayed(400);
@@ -169,35 +175,58 @@ export function OpeningSkeleton(props: { repoName: string; onCancel?: () => void
       {home ? <HomeTitleBar name={repoName} /> : <OpeningTitleBar repoName={repoName} view={view} />}
       <Workspace>
         <div className="relative flex flex-1 overflow-hidden">
-          {home ? <HomeSkeletonMain repoName={repoName} /> : (
-          <>
-            <div className="shrink-0 border-r border-border bg-sidebar p-3 space-y-3" style={{ width: storedSidebarWidth() }}>
-              <Bar className="h-8 w-full" />
-              <Bar className="h-7 w-full" />
-              {[70, 55, 80, 45, 62, 50].map((width, index) => (
-                <div key={index} className="flex items-center gap-2" style={{ paddingLeft: (index % 3) * 12 }}>
-                  <Bar className="w-3.5 h-3.5" />
-                  <div style={{ width: `${width}%` }}><Bar className="h-3" /></div>
+          {home ? (
+            <HomeSkeletonMain repoName={repoName} />
+          ) : (
+            <>
+              <div
+                className="shrink-0 border-r border-border bg-sidebar p-3 space-y-3"
+                style={{ width: storedSidebarWidth() }}
+              >
+                <Bar className="h-8 w-full" />
+                <Bar className="h-7 w-full" />
+                {[70, 55, 80, 45, 62, 50].map((width, index) => (
+                  <div key={index} className="flex items-center gap-2" style={{ paddingLeft: (index % 3) * 12 }}>
+                    <Bar className="w-3.5 h-3.5" />
+                    <div style={{ width: `${width}%` }}>
+                      <Bar className="h-3" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col">
+                <div className="flex items-center h-10 shrink-0 px-5 border-b border-border-muted">
+                  <Bar className="w-48 h-7" />
                 </div>
-              ))}
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col">
-              <div className="flex items-center h-10 shrink-0 px-5 border-b border-border-muted">
-                <Bar className="w-48 h-7" />
+                <div className="flex-1 px-5 py-4 space-y-4 overflow-hidden">
+                  {[0, 1, 2].map((i) => (
+                    <FileBlockSkeleton key={i} lines={i === 0 ? 8 : 5} />
+                  ))}
+                </div>
               </div>
-              <div className="flex-1 px-5 py-4 space-y-4 overflow-hidden">
-                {[0, 1, 2].map((i) => <FileBlockSkeleton key={i} lines={i === 0 ? 8 : 5} />)}
-              </div>
-            </div>
-          </>
+            </>
           )}
           {status && (
-            <div className={cn('absolute left-1/2 top-16 -translate-x-1/2 flex items-center gap-2.5 h-9 pl-3 pr-2 rounded-full border border-overlay-border bg-overlay text-[13px] text-text-secondary', !statusHandedOver && 'animate-fade-in')}>
+            <div
+              className={cn(
+                'absolute left-1/2 top-16 -translate-x-1/2 flex items-center gap-2.5 h-9 pl-3 pr-2 rounded-full border border-overlay-border bg-overlay text-[13px] text-text-secondary',
+                !statusHandedOver && 'animate-fade-in',
+              )}
+            >
               <Spinner className="w-3.5 h-3.5 text-text-secondary" />
-              <span>Opening <span className="font-medium text-text">{repoName}</span> · {step}…</span>
+              <span>
+                Opening <span className="font-medium text-text">{repoName}</span> · {step}…
+              </span>
               {slow && onCancel ? (
-                <button onClick={onCancel} className="h-6 px-2 rounded-full text-xs text-text-secondary hover:text-text hover:bg-hover cursor-pointer">Cancel</button>
-              ) : <span className="w-1" />}
+                <button
+                  onClick={onCancel}
+                  className="h-6 px-2 rounded-full text-xs text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
+                >
+                  Cancel
+                </button>
+              ) : (
+                <span className="w-1" />
+              )}
             </div>
           )}
         </div>
@@ -285,7 +314,11 @@ export function PendingLine(props: { pending: boolean; className?: string }) {
     return null;
   }
   return (
-    <div role="progressbar" aria-label="Loading" className={cn('absolute left-0 right-0 top-11 z-30 h-0.5 overflow-hidden pointer-events-none', className)}>
+    <div
+      role="progressbar"
+      aria-label="Loading"
+      className={cn('absolute left-0 right-0 top-11 z-30 h-0.5 overflow-hidden pointer-events-none', className)}
+    >
       <div className="h-full bg-accent/70 pending-line" />
     </div>
   );
@@ -297,12 +330,25 @@ export function NavigationProgress() {
 }
 
 /** Network enrichment that loads behind a view that is already usable; it never drives the progress bar. */
-const BACKGROUND_KEYS = new Set(['github-details', 'pull-requests', 'github-auth', 'agents', 'setting', 'quick-open-roots', 'dir-suggestions', 'pr-inbox', 'recent-remotes']);
+const BACKGROUND_KEYS = new Set([
+  'github-details',
+  'pull-requests',
+  'github-auth',
+  'agents',
+  'setting',
+  'quick-open-roots',
+  'dir-suggestions',
+  'pr-inbox',
+  'recent-remotes',
+]);
 
 /** Thin bar along the top of the window while a page loads data for the first time or a mutation runs. */
 export function TopProgress() {
   const loading = useIsFetching({
-    predicate: (query) => query.state.data === undefined && query.state.status !== 'error' && !BACKGROUND_KEYS.has(String(query.queryKey[0])),
+    predicate: (query) =>
+      query.state.data === undefined &&
+      query.state.status !== 'error' &&
+      !BACKGROUND_KEYS.has(String(query.queryKey[0])),
   });
   const mutating = useIsMutating();
   const linePending = usePendingLines((state) => state.count > 0);

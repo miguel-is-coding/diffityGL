@@ -44,7 +44,11 @@ function suggestedMessage(): string {
       if (new Date(last.createdAt).getTime() < since) {
         continue;
       }
-      const line = last.body.split('\n')[0].replace(/^fixed:\s*/i, '').replace(/[`*]/g, '').trim();
+      const line = last.body
+        .split('\n')[0]
+        .replace(/^fixed:\s*/i, '')
+        .replace(/[`*]/g, '')
+        .trim();
       if (line && !/^no change/i.test(line) && !summaries.includes(line)) {
         summaries.push(line.length > 90 ? `${line.slice(0, 87)}…` : line);
       }
@@ -82,14 +86,24 @@ function CommitDialogBody(props: { prNumber: number | null }) {
     queryFn: () => tauri.getDiff(nav.repoPath, 'work', false),
     staleTime: 0,
   });
-  const files = useMemo(() => (filesQuery.data ? commitFiles(filesQuery.data.files, filesQuery.data.hiddenFiles ?? []) : []), [filesQuery.data]);
+  const files = useMemo(
+    () => (filesQuery.data ? commitFiles(filesQuery.data.files, filesQuery.data.hiddenFiles ?? []) : []),
+    [filesQuery.data],
+  );
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
   const [message, setMessage] = useState(suggestedMessage);
   const [busy, setBusy] = useState<'commit' | 'push' | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const allRef = useRef<HTMLInputElement>(null);
   const picked = useMemo(() => files.filter((file) => !excluded.has(file.path)), [files, excluded]);
-  const totals = useMemo(() => picked.reduce((sum, file) => ({ add: sum.add + file.additions, del: sum.del + file.deletions }), { add: 0, del: 0 }), [picked]);
+  const totals = useMemo(
+    () =>
+      picked.reduce((sum, file) => ({ add: sum.add + file.additions, del: sum.del + file.deletions }), {
+        add: 0,
+        del: 0,
+      }),
+    [picked],
+  );
   const branch = status?.branch ?? 'this branch';
   const loading = filesQuery.isPending;
   const reason = useMemo(() => {
@@ -170,7 +184,10 @@ function CommitDialogBody(props: { prNumber: number | null }) {
         }
       }
       const what = plural(picked.length, 'file');
-      toast.success(push ? `Committed and pushed ${what}${prNumber ? ` to PR #${prNumber}` : ''}` : `Committed ${what}`, { description: message.split('\n')[0] });
+      toast.success(
+        push ? `Committed and pushed ${what}${prNumber ? ` to PR #${prNumber}` : ''}` : `Committed ${what}`,
+        { description: message.split('\n')[0] },
+      );
       closeCommitDialog();
     } catch (error) {
       toast.error('Commit failed', { description: tauri.errorMessage(error) });
@@ -204,7 +221,9 @@ function CommitDialogBody(props: { prNumber: number | null }) {
           }
         }}
       >
-        <h3 className="text-[15px] font-semibold text-text">{prNumber ? `Commit and push to PR #${prNumber}` : 'Commit changes'}</h3>
+        <h3 className="text-[15px] font-semibold text-text">
+          {prNumber ? `Commit and push to PR #${prNumber}` : 'Commit changes'}
+        </h3>
         <p className="mt-1 text-[13px] text-text-secondary">
           Commits the ticked files on <code className="font-mono text-xs text-text break-all">{branch}</code>
           {prNumber ? ', then pushes the branch so the pull request updates.' : '.'} Unticked files stay as they are.
@@ -221,12 +240,17 @@ function CommitDialogBody(props: { prNumber: number | null }) {
               aria-label={picked.length === files.length ? 'Untick all files' : 'Tick all files'}
             />
             <span className="font-medium text-text tabular-nums">
-              {loading ? 'Changed files' : files.length === picked.length ? plural(files.length, 'file') : `${picked.length} of ${plural(files.length, 'file')}`}
+              {loading
+                ? 'Changed files'
+                : files.length === picked.length
+                  ? plural(files.length, 'file')
+                  : `${picked.length} of ${plural(files.length, 'file')}`}
             </span>
             {left > 0 && <span className="truncate text-text-muted">· {left} left out</span>}
             {!loading && picked.length > 0 && (
               <span className="ml-auto shrink-0 font-mono text-xs tabular-nums">
-                <span className="text-diff-added">+{totals.add}</span> <span className="text-diff-deleted">−{totals.del}</span>
+                <span className="text-diff-added">+{totals.add}</span>{' '}
+                <span className="text-diff-deleted">−{totals.del}</span>
               </span>
             )}
           </label>
@@ -239,7 +263,9 @@ function CommitDialogBody(props: { prNumber: number | null }) {
               </div>
             )}
             {filesQuery.isError && (
-              <p className="px-3 py-2 text-xs text-text-secondary">Couldn’t list the changed files: {tauri.errorMessage(filesQuery.error)}</p>
+              <p className="px-3 py-2 text-xs text-text-secondary">
+                Couldn’t list the changed files: {tauri.errorMessage(filesQuery.error)}
+              </p>
             )}
             {!loading && !filesQuery.isError && files.length === 0 && (
               <p className="px-3 py-2 text-xs text-text-secondary">No uncommitted changes.</p>
@@ -282,14 +308,24 @@ function CommitDialogBody(props: { prNumber: number | null }) {
         />
         <div className="mt-4 flex shrink-0 items-center justify-end gap-2">
           {reason && <span className="mr-auto min-w-0 truncate text-xs text-text-muted">{reason}</span>}
-          <button type="button" onClick={closeCommitDialog} className={buttonGhost}>Cancel</button>
+          <button type="button" onClick={closeCommitDialog} className={buttonGhost}>
+            Cancel
+          </button>
           {prNumber !== null && (
             <button type="button" onClick={() => void run(false)} disabled={blocked} className={buttonOutline}>
               {busy === 'commit' ? 'Committing…' : 'Commit only'}
             </button>
           )}
           <button type="submit" disabled={blocked} className={buttonPrimary} title={chord('↵')}>
-            {busy === 'push' ? 'Pushing…' : busy === 'commit' ? 'Committing…' : prNumber !== null ? 'Commit & push' : picked.length > 0 && !loading ? `Commit ${plural(picked.length, 'file')}` : 'Commit'}
+            {busy === 'push'
+              ? 'Pushing…'
+              : busy === 'commit'
+                ? 'Committing…'
+                : prNumber !== null
+                  ? 'Commit & push'
+                  : picked.length > 0 && !loading
+                    ? `Commit ${plural(picked.length, 'file')}`
+                    : 'Commit'}
           </button>
         </div>
       </form>

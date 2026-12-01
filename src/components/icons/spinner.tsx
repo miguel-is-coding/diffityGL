@@ -7,10 +7,7 @@ export function Spinner(props: { className?: string; label?: string }) {
   return (
     <SpinnerIcon
       title={label}
-      className={cn(
-        'w-3 h-3 text-text-muted animate-spin motion-reduce:[animation-duration:2.4s]',
-        className,
-      )}
+      className={cn('w-3 h-3 text-text-muted animate-spin motion-reduce:[animation-duration:2.4s]', className)}
     />
   );
 }

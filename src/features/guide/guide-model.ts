@@ -137,13 +137,27 @@ export function isGuideStale(guide: Guide, fingerprint: string | undefined, chap
 
 /** Mermaid lines that colour the nodes for the current theme: `:::added`, `:::changed` and `:::removed` ones the agent marked, the rest neutral. */
 export function diagramWithStyles(chart: string, theme: 'light' | 'dark'): string {
-  const trimmed = chart.trim().replace(/^```(?:mermaid)?\s*\n?/, '').replace(/\n?```\s*$/, '');
+  const trimmed = chart
+    .trim()
+    .replace(/^```(?:mermaid)?\s*\n?/, '')
+    .replace(/\n?```\s*$/, '');
   if (!/^(flowchart|graph)\b/.test(trimmed)) {
     return trimmed;
   }
-  const colors = theme === 'dark'
-    ? { plain: 'fill:#1c2128,stroke:#545d68,color:#e6edf3', added: 'fill:#12301f,stroke:#3fb950,color:#e6edf3', changed: 'fill:#2f2711,stroke:#d29922,color:#e6edf3', removed: 'fill:#3a1618,stroke:#f85149,stroke-dasharray:4 3,color:#e6edf3' }
-    : { plain: 'fill:#f6f8fa,stroke:#afb8c1,color:#1f2328', added: 'fill:#e9f7ec,stroke:#2da44e,color:#1f2328', changed: 'fill:#fff5d6,stroke:#bf8700,color:#1f2328', removed: 'fill:#ffebe9,stroke:#cf222e,stroke-dasharray:4 3,color:#1f2328' };
+  const colors =
+    theme === 'dark'
+      ? {
+          plain: 'fill:#1c2128,stroke:#545d68,color:#e6edf3',
+          added: 'fill:#12301f,stroke:#3fb950,color:#e6edf3',
+          changed: 'fill:#2f2711,stroke:#d29922,color:#e6edf3',
+          removed: 'fill:#3a1618,stroke:#f85149,stroke-dasharray:4 3,color:#e6edf3',
+        }
+      : {
+          plain: 'fill:#f6f8fa,stroke:#afb8c1,color:#1f2328',
+          added: 'fill:#e9f7ec,stroke:#2da44e,color:#1f2328',
+          changed: 'fill:#fff5d6,stroke:#bf8700,color:#1f2328',
+          removed: 'fill:#ffebe9,stroke:#cf222e,stroke-dasharray:4 3,color:#1f2328',
+        };
   const lines = [trimmed];
   // Unchanged nodes stay neutral so the new and changed ones stand out.
   if (!/classDef\s+default\b/.test(trimmed)) {
@@ -168,6 +182,8 @@ export function flowFocus(nodes: string[], active: number | null): DiagramFocus 
   }
   const node = nodes[active];
   const previous = active > 0 ? nodes[active - 1] : null;
-  const edges = new Set<string>(previous && previous !== node ? [edgeKey(previous, node), edgeKey(node, previous)] : []);
+  const edges = new Set<string>(
+    previous && previous !== node ? [edgeKey(previous, node), edgeKey(node, previous)] : [],
+  );
   return { node, edges, visited: new Set(nodes.slice(0, active)) };
 }

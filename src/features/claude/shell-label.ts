@@ -107,7 +107,24 @@ function words(step: string): string[] {
   return out.filter((word) => !/^\d?>>?/.test(word) && !/^&>/.test(word));
 }
 
-const FILTERS = new Set(['head', 'tail', 'grep', 'sort', 'uniq', 'wc', 'cut', 'awk', 'tr', 'less', 'cat', 'jq', 'column', 'xargs', 'sed', 'nl']);
+const FILTERS = new Set([
+  'head',
+  'tail',
+  'grep',
+  'sort',
+  'uniq',
+  'wc',
+  'cut',
+  'awk',
+  'tr',
+  'less',
+  'cat',
+  'jq',
+  'column',
+  'xargs',
+  'sed',
+  'nl',
+]);
 
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
@@ -140,15 +157,36 @@ function operands(args: string[], valued: string[] = []): string[] {
 function searchTerms(pattern: string, extended: boolean): string[] {
   const parts = extended ? pattern.split('|') : pattern.split('\\|');
   return parts
-    .map((part) => part.replace(/\\b|\\w\+?|\\s\*?|\^|\$|\\\(|\\\)|[()]/g, '').replace(/\\(.)/g, '$1').trim())
+    .map((part) =>
+      part
+        .replace(/\\b|\\w\+?|\\s\*?|\^|\$|\\\(|\\\)|[()]/g, '')
+        .replace(/\\(.)/g, '$1')
+        .trim(),
+    )
     .filter(Boolean);
 }
 
 function describeSearch(tool: string, args: string[]): ShellSummary {
   const extended = tool === 'rg' || tool === 'egrep' || args.some((arg) => /^-[a-zA-Z]*E/.test(arg));
   const explicit = args.findIndex((arg) => arg === '-e');
-  const valued = ['-e', '-A', '-B', '-C', '-m', '--include', '--exclude', '--exclude-dir', '-g', '--glob', '-t', '--type'];
-  const rest = operands(args.filter((arg) => !/^--(include|exclude|exclude-dir|glob)=/.test(arg)), valued);
+  const valued = [
+    '-e',
+    '-A',
+    '-B',
+    '-C',
+    '-m',
+    '--include',
+    '--exclude',
+    '--exclude-dir',
+    '-g',
+    '--glob',
+    '-t',
+    '--type',
+  ];
+  const rest = operands(
+    args.filter((arg) => !/^--(include|exclude|exclude-dir|glob)=/.test(arg)),
+    valued,
+  );
   const pattern = explicit !== -1 ? args[explicit + 1] : rest.shift();
   if (!pattern) {
     return { verb: 'Searched', subject: null, subjectKind: 'text', more: 0 };
@@ -156,7 +194,12 @@ function describeSearch(tool: string, args: string[]): ShellSummary {
   const terms = searchTerms(pattern, extended);
   const shown = terms.length > 3 ? `${terms.slice(0, 3).join(', ')} +${terms.length - 3}` : terms.join(', ');
   const where = rest.filter((path) => path !== '.');
-  const scope = where.length === 1 ? ` in ${baseName(where[0])}` : where.length > 1 ? ` in ${plural(where.length, 'path', 'paths')}` : '';
+  const scope =
+    where.length === 1
+      ? ` in ${baseName(where[0])}`
+      : where.length > 1
+        ? ` in ${plural(where.length, 'path', 'paths')}`
+        : '';
   return { verb: 'Searched for', subject: `${shown || pattern}${scope}`, subjectKind: 'code', more: 0 };
 }
 
@@ -166,7 +209,12 @@ function describeRead(args: string[], range: string | null): ShellSummary {
     return { verb: 'Read', subject: null, subjectKind: 'text', more: 0 };
   }
   if (files.length > 1) {
-    return { verb: 'Read', subject: `${files.map(baseName).slice(0, 3).join(', ')}${files.length > 3 ? ` +${files.length - 3}` : ''}`, subjectKind: 'code', more: 0 };
+    return {
+      verb: 'Read',
+      subject: `${files.map(baseName).slice(0, 3).join(', ')}${files.length > 3 ? ` +${files.length - 3}` : ''}`,
+      subjectKind: 'code',
+      more: 0,
+    };
   }
   return { verb: 'Read', subject: range ? `${files[0]} (${range})` : files[0], subjectKind: 'path', more: 0 };
 }
@@ -203,7 +251,9 @@ function describeGit(args: string[]): ShellSummary {
   if (sub === 'grep') {
     return describeSearch('grep', rest);
   }
-  const files = operands(rest, ['-n', '-U', '--format', '--pretty']).filter((arg) => arg.includes('/') || arg.includes('.'));
+  const files = operands(rest, ['-n', '-U', '--format', '--pretty']).filter(
+    (arg) => arg.includes('/') || arg.includes('.'),
+  );
   const verb = GIT[sub];
   if (!verb) {
     return { verb: 'Ran', subject: `git ${sub}`, subjectKind: 'code', more: 0 };
@@ -225,7 +275,12 @@ function isTest(tool: string, args: string[]) {
     return true;
   }
   if (['npm', 'pnpm', 'yarn'].includes(tool)) {
-    return args[0] === 'test' || args[0] === 't' || (args[0] === 'run' && /test/.test(args[1] ?? '')) || /^test/.test(args[0] ?? '');
+    return (
+      args[0] === 'test' ||
+      args[0] === 't' ||
+      (args[0] === 'run' && /test/.test(args[1] ?? '')) ||
+      /^test/.test(args[0] ?? '')
+    );
   }
   return false;
 }
@@ -264,19 +319,32 @@ function describeStep(step: string): ShellSummary {
       const range = args.find((arg) => /^\d+(,\d+)?p$/.test(arg));
       if (range && args.includes('-n')) {
         const [from, to] = range.slice(0, -1).split(',');
-        return describeRead(args.filter((arg) => arg !== range && arg !== '-n'), to ? `${from} - ${to}` : from);
+        return describeRead(
+          args.filter((arg) => arg !== range && arg !== '-n'),
+          to ? `${from} - ${to}` : from,
+        );
       }
       return { verb: 'Ran', subject: step, subjectKind: 'code', more: 0 };
     }
     case 'ls':
     case 'tree': {
       const dirs = operands(args, ['-L', '-I']);
-      return { verb: 'Listed files', subject: dirs.length > 0 ? `in ${dirs.map(baseName).join(', ')}` : null, subjectKind: 'text', more: 0 };
+      return {
+        verb: 'Listed files',
+        subject: dirs.length > 0 ? `in ${dirs.map(baseName).join(', ')}` : null,
+        subjectKind: 'text',
+        more: 0,
+      };
     }
     case 'find':
     case 'fd': {
       const name = args[args.indexOf('-name') + 1] ?? args[args.indexOf('-iname') + 1];
-      return { verb: 'Looked for files', subject: args.includes('-name') || args.includes('-iname') ? name : null, subjectKind: 'code', more: 0 };
+      return {
+        verb: 'Looked for files',
+        subject: args.includes('-name') || args.includes('-iname') ? name : null,
+        subjectKind: 'code',
+        more: 0,
+      };
     }
     case 'git':
       return describeGit(args);
@@ -289,14 +357,24 @@ function describeStep(step: string): ShellSummary {
     case 'clippy':
       return { verb: 'Linted', subject: null, subjectKind: 'text', more: 0 };
     case 'wc':
-      return { verb: 'Counted lines', subject: operands(args).map(baseName).join(', ') || null, subjectKind: 'code', more: 0 };
+      return {
+        verb: 'Counted lines',
+        subject: operands(args).map(baseName).join(', ') || null,
+        subjectKind: 'code',
+        more: 0,
+      };
     case 'mkdir':
       return { verb: 'Made a folder', subject: operands(args).join(' ') || null, subjectKind: 'code', more: 0 };
     case 'rm':
       return { verb: 'Deleted', subject: operands(args).join(' ') || null, subjectKind: 'code', more: 0 };
     case 'cargo':
       if (args[0] === 'build' || args[0] === 'check') {
-        return { verb: args[0] === 'build' ? 'Built' : 'Checked the build', subject: null, subjectKind: 'text', more: 0 };
+        return {
+          verb: args[0] === 'build' ? 'Built' : 'Checked the build',
+          subject: null,
+          subjectKind: 'text',
+          more: 0,
+        };
       }
       break;
   }

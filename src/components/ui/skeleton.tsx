@@ -72,7 +72,12 @@ export function Skeleton(props: SkeletonProps) {
     <span
       data-skeleton
       aria-hidden
-      className={cn('skeleton block shrink-0', continued && 'skeleton-instant', circle ? 'rounded-full' : 'rounded', className)}
+      className={cn(
+        'skeleton block shrink-0',
+        continued && 'skeleton-instant',
+        circle ? 'rounded-full' : 'rounded',
+        className,
+      )}
       style={continued ? { ...continued, ...style } : style}
     />
   );

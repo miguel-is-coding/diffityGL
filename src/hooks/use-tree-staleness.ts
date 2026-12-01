@@ -16,11 +16,14 @@ export function useTreeStaleness() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchTreeFingerprint().then((fingerprint) => {
-      if (!cancelled) {
-        baselineRef.current = fingerprint;
-      }
-    }, () => undefined);
+    fetchTreeFingerprint().then(
+      (fingerprint) => {
+        if (!cancelled) {
+          baselineRef.current = fingerprint;
+        }
+      },
+      () => undefined,
+    );
     return () => {
       cancelled = true;
     };
@@ -31,14 +34,17 @@ export function useTreeStaleness() {
       return;
     }
     let cancelled = false;
-    fetchTreeFingerprint().then((fingerprint) => {
-      if (cancelled || baselineRef.current === null) {
-        return;
-      }
-      if (fingerprint !== baselineRef.current) {
-        setIsStale(true);
-      }
-    }, () => undefined);
+    fetchTreeFingerprint().then(
+      (fingerprint) => {
+        if (cancelled || baselineRef.current === null) {
+          return;
+        }
+        if (fingerprint !== baselineRef.current) {
+          setIsStale(true);
+        }
+      },
+      () => undefined,
+    );
     return () => {
       cancelled = true;
     };

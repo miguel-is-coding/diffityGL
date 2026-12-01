@@ -5,7 +5,19 @@ import type { ConfigChoice, ModelCatalog, ModelChoice } from '../../lib/types';
 import { Popover, useMenu } from '../../components/ui/popover';
 import { CheckIcon, ChevronDownIcon, RefreshIcon, SearchIcon } from '../../components/ui/icon';
 import { Spinner } from '../../components/icons/spinner';
-import { findModel, hasManyProviders, modelName, modelProvider, providerLabel, refreshModelCatalog, runModelLabel, useModelCatalog, useModelCatalogs, withModel, type RunPick } from './model-setting';
+import {
+  findModel,
+  hasManyProviders,
+  modelName,
+  modelProvider,
+  providerLabel,
+  refreshModelCatalog,
+  runModelLabel,
+  useModelCatalog,
+  useModelCatalogs,
+  withModel,
+  type RunPick,
+} from './model-setting';
 import { agentMeta, useInstalledAgents, type AgentMeta } from './agents';
 
 interface ModelMenuProps {
@@ -66,7 +78,9 @@ function EffortBars(props: EffortBarsProps) {
     <div className="flex flex-col gap-1.5 -mx-1 -mb-1 mt-1 px-2.5 pt-2 pb-2.5 border-t border-overlay-border">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-text-muted">Effort</span>
-        <span className={cn('truncate text-xs', shown >= 0 ? 'text-text font-medium' : 'text-text-muted')}>{shown >= 0 ? efforts[shown].name : 'Default'}</span>
+        <span className={cn('truncate text-xs', shown >= 0 ? 'text-text font-medium' : 'text-text-muted')}>
+          {shown >= 0 ? efforts[shown].name : 'Default'}
+        </span>
       </div>
       <div
         role="group"
@@ -112,9 +126,21 @@ function EffortBars(props: EffortBarsProps) {
   );
 }
 
-function buildSection(agent: AgentMeta, query: { data?: ModelCatalog | null; isLoading: boolean; error: unknown }, value: RunPick, needle: string, expanded: boolean): Section {
+function buildSection(
+  agent: AgentMeta,
+  query: { data?: ModelCatalog | null; isLoading: boolean; error: unknown },
+  value: RunPick,
+  needle: string,
+  expanded: boolean,
+): Section {
   const catalog = query.data;
-  const empty = { agent, rows: [], folded: 0, loading: query.isLoading, error: query.error ? tauri.errorMessage(query.error) : null };
+  const empty = {
+    agent,
+    rows: [],
+    folded: 0,
+    loading: query.isLoading,
+    error: query.error ? tauri.errorMessage(query.error) : null,
+  };
   if (!catalog) {
     return empty;
   }
@@ -145,7 +171,8 @@ function buildSection(agent: AgentMeta, query: { data?: ModelCatalog | null; isL
     label: 'Default',
     hint: current && !isDefaultEntry(current) ? modelName(current) : 'Recommended',
   };
-  const pickedIndex = value.agent === agent.id && value.model ? models.findIndex((model) => model.value === value.model) : -1;
+  const pickedIndex =
+    value.agent === agent.id && value.model ? models.findIndex((model) => model.value === value.model) : -1;
   const fold = !expanded && models.length > FOLD_AFTER + 2 && pickedIndex < FOLD_AFTER;
   const shown = fold ? models.slice(0, FOLD_AFTER) : models;
   return { ...empty, rows: [defaultRow, ...shown.map(toRow)], folded: models.length - shown.length };
@@ -169,14 +196,19 @@ export function ModelMenu(props: ModelMenuProps) {
 
   const sections = agents.map((agent, index) => {
     const query = queries[index];
-    const state = { data: query?.data, isLoading: !!query?.isLoading || (refreshing && !query?.data), error: query?.error ?? null };
+    const state = {
+      data: query?.data,
+      isLoading: !!query?.isLoading || (refreshing && !query?.data),
+      error: query?.error ?? null,
+    };
     return buildSection(agent, state, value, needle, expanded.has(agent.id));
   });
   const visible = needle ? sections.filter((section) => section.rows.length > 0) : sections;
   const rows = visible.flatMap((section) => section.rows);
 
   const selectedCatalog = queries[agents.findIndex((agent) => agent.id === value.agent)]?.data;
-  const effective = findModel(selectedCatalog, value.model) ?? findModel(selectedCatalog, selectedCatalog?.currentModel);
+  const effective =
+    findModel(selectedCatalog, value.model) ?? findModel(selectedCatalog, selectedCatalog?.currentModel);
   const efforts = (effective?.efforts ?? []).filter((effort) => !isDefaultEffort(effort));
 
   useEffect(() => {
@@ -267,12 +299,22 @@ export function ModelMenu(props: ModelMenuProps) {
         </button>
       </div>
 
-      <div ref={listRef} role="listbox" aria-label="Models" className="max-h-[264px] overflow-y-auto scrollbar-overlay" onMouseLeave={() => setActive(-1)}>
-        {visible.length === 0 && <div className="px-2.5 py-3 text-xs text-text-muted">No model matches “{search.trim()}”.</div>}
+      <div
+        ref={listRef}
+        role="listbox"
+        aria-label="Models"
+        className="max-h-[264px] overflow-y-auto scrollbar-overlay"
+        onMouseLeave={() => setActive(-1)}
+      >
+        {visible.length === 0 && (
+          <div className="px-2.5 py-3 text-xs text-text-muted">No model matches “{search.trim()}”.</div>
+        )}
         {visible.map((section) => (
           <div key={section.agent.id}>
             {grouped && (
-              <div className="sticky top-0 z-[1] bg-overlay px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-text-muted">{section.agent.name}</div>
+              <div className="sticky top-0 z-[1] bg-overlay px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-text-muted">
+                {section.agent.name}
+              </div>
             )}
             {section.loading && (
               <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-text-muted">
@@ -282,8 +324,14 @@ export function ModelMenu(props: ModelMenuProps) {
             )}
             {!section.loading && section.rows.length === 0 && !needle && (
               <div className="flex flex-col gap-1.5 px-2.5 py-2 text-xs">
-                <span className="text-text-secondary">{section.error ?? `${section.agent.name} did not list any models.`}</span>
-                <button type="button" onClick={() => void refresh([section.agent.id])} className="self-start text-text-muted hover:text-text cursor-pointer">
+                <span className="text-text-secondary">
+                  {section.error ?? `${section.agent.name} did not list any models.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void refresh([section.agent.id])}
+                  className="self-start text-text-muted hover:text-text cursor-pointer"
+                >
                   Try again
                 </button>
               </div>
@@ -304,10 +352,17 @@ export function ModelMenu(props: ModelMenuProps) {
                       setActive(index);
                     }
                   }}
-                  className={cn('flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-left text-[13px] cursor-pointer', index === active && 'bg-hover')}
+                  className={cn(
+                    'flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-left text-[13px] cursor-pointer',
+                    index === active && 'bg-hover',
+                  )}
                 >
-                  <span className={cn('flex-1 min-w-0 truncate', row.model ? 'text-text' : 'text-text-secondary')}>{row.label}</span>
-                  {row.hint && <span className="shrink-0 truncate max-w-[45%] text-xs text-text-muted">{row.hint}</span>}
+                  <span className={cn('flex-1 min-w-0 truncate', row.model ? 'text-text' : 'text-text-secondary')}>
+                    {row.label}
+                  </span>
+                  {row.hint && (
+                    <span className="shrink-0 truncate max-w-[45%] text-xs text-text-muted">{row.hint}</span>
+                  )}
                   <CheckIcon size="sm" className={cn('shrink-0 text-text', !picked && 'invisible')} />
                 </button>
               );
@@ -325,9 +380,15 @@ export function ModelMenu(props: ModelMenuProps) {
         ))}
       </div>
 
-      {refreshError && <div className="px-2.5 pt-1 text-[11px] text-deleted truncate" title={refreshError}>{refreshError}</div>}
+      {refreshError && (
+        <div className="px-2.5 pt-1 text-[11px] text-deleted truncate" title={refreshError}>
+          {refreshError}
+        </div>
+      )}
 
-      {efforts.length > 0 && <EffortBars efforts={efforts} value={value.effort} onChange={(effort) => onChange({ ...value, effort })} />}
+      {efforts.length > 0 && (
+        <EffortBars efforts={efforts} value={value.effort} onChange={(effort) => onChange({ ...value, effort })} />
+      )}
     </div>
   );
 }

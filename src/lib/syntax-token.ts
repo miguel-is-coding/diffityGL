@@ -46,7 +46,9 @@ export function tokensToHtml(tokens: SyntaxToken[]): string {
       continue;
     }
     const name = colorClass(token.color);
-    html += name ? `<span class="${name}">${text}</span>` : `<span style="color:${escapeHtml(token.color)}">${text}</span>`;
+    html += name
+      ? `<span class="${name}">${text}</span>`
+      : `<span style="color:${escapeHtml(token.color)}">${text}</span>`;
   }
   return html;
 }

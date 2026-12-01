@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { claudeReviewThreads, unaddressedThreads } from '../src/features/claude/send-comments';
 import type { CommentThread } from '../src/components/comments/types';
 
-function thread(id: string, authors: ('user' | 'agent' | 'github')[], extra: Partial<CommentThread> = {}): CommentThread {
+function thread(
+  id: string,
+  authors: ('user' | 'agent' | 'github')[],
+  extra: Partial<CommentThread> = {},
+): CommentThread {
   return {
     id,
     filePath: 'src/a.ts',

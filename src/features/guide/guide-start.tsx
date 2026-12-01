@@ -53,9 +53,16 @@ export function GuideStart(props: GuideStartProps) {
             : `This change is small, so the diff may be all you need. ${agent.short} can still explain why it was made and what to check.`}
         </p>
         <div className="mt-5 flex items-center justify-center gap-2 min-h-8 max-w-full">
-          {run ? <GuideProgress diffRef={diffRef} /> : (
+          {run ? (
+            <GuideProgress diffRef={diffRef} />
+          ) : (
             <>
-              <ModelPicker value={pick} onChange={setPicked} align="end" className="h-7 px-2.5 text-[13px] text-text-secondary" />
+              <ModelPicker
+                value={pick}
+                onChange={setPicked}
+                align="end"
+                className="h-7 px-2.5 text-[13px] text-text-secondary"
+              />
               <button onClick={start} className={buttonClaudeSolid}>
                 <SparkleIcon size="sm" />
                 Write guide
@@ -68,7 +75,8 @@ export function GuideStart(props: GuideStartProps) {
   );
 }
 
-const linkButton = 'text-text-muted hover:text-text underline decoration-text-muted/40 underline-offset-2 cursor-pointer shrink-0';
+const linkButton =
+  'text-text-muted hover:text-text underline decoration-text-muted/40 underline-offset-2 cursor-pointer shrink-0';
 
 /** The guide run for this view, as one quiet line: queued behind another run, or writing. */
 export function GuideProgress(props: { diffRef: string; className?: string }) {
@@ -76,7 +84,7 @@ export function GuideProgress(props: { diffRef: string; className?: string }) {
   const repoPath = getRepoPath();
   const run = useGuideRun(repoPath, diffRef);
   const now = useNow(!!run?.startedAt);
-  const activity = useRunActivity((state) => (run ? state.byRun[run.id] ?? null : null));
+  const activity = useRunActivity((state) => (run ? (state.byRun[run.id] ?? null) : null));
   const blocker = useClaude((state) => (run ? blockerOf(state.runs, run) : null));
 
   if (!run) {
@@ -90,17 +98,29 @@ export function GuideProgress(props: { diffRef: string; className?: string }) {
     <div className={cn('flex items-center gap-2 min-w-0 text-[13px] text-text-secondary', className)}>
       <Spinner className="text-claude shrink-0" />
       <span className="truncate">
-        {queued
-          ? blocker ? `Starts after ${waitLabel(blocker)}` : 'Waiting to start'
-          : reading
-            ? <>{name} is reading <span className="font-mono text-xs text-text">{reading.split('/').pop()}</span></>
-            : `${name} is reading the change`}
+        {queued ? (
+          blocker ? (
+            `Starts after ${waitLabel(blocker)}`
+          ) : (
+            'Waiting to start'
+          )
+        ) : reading ? (
+          <>
+            {name} is reading <span className="font-mono text-xs text-text">{reading.split('/').pop()}</span>
+          </>
+        ) : (
+          `${name} is reading the change`
+        )}
       </span>
-      {run.startedAt && <span className="text-text-muted tabular-nums shrink-0">{formatElapsed(now - run.startedAt)}</span>}
+      {run.startedAt && (
+        <span className="text-text-muted tabular-nums shrink-0">{formatElapsed(now - run.startedAt)}</span>
+      )}
       <span className="text-text-muted shrink-0">·</span>
       {!queued && (
         <>
-          <button onClick={openClaudePanel} className={linkButton}>Activity</button>
+          <button onClick={openClaudePanel} className={linkButton}>
+            Activity
+          </button>
           <span className="text-text-muted shrink-0">·</span>
         </>
       )}
@@ -125,13 +145,18 @@ export function GuideBarStatus(props: { diffRef: string; stale: boolean; onRewri
     return null;
   }
   return (
-    <span className="flex items-center gap-1.5 text-xs shrink-0" title="The changes moved on after this guide was written, so parts of it may be out of date.">
+    <span
+      className="flex items-center gap-1.5 text-xs shrink-0"
+      title="The changes moved on after this guide was written, so parts of it may be out of date."
+    >
       <span className="w-1.5 h-1.5 rounded-full bg-modified" />
       <span className="text-text-secondary">Out of date</span>
       {onRewrite && (
         <>
           <span className="text-text-muted">·</span>
-          <button onClick={onRewrite} className={linkButton}>Rewrite</button>
+          <button onClick={onRewrite} className={linkButton}>
+            Rewrite
+          </button>
         </>
       )}
     </span>

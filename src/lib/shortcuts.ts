@@ -68,7 +68,11 @@ export const SHORTCUT_SECTIONS: ShortcutSection[] = [
       { id: 'find', label: 'Find in all changed files', keys: [chord('F')] },
       { label: 'Next or previous match', keys: [chord('G'), chord('G', { shift: true })] },
       { id: 'copy-path', label: 'Copy the focused file’s path', keys: [chord('C', { alt: true })] },
-      { id: 'copy-contents', label: 'Copy the focused file’s contents', keys: [chord('C', { alt: true, shift: true })] },
+      {
+        id: 'copy-contents',
+        label: 'Copy the focused file’s contents',
+        keys: [chord('C', { alt: true, shift: true })],
+      },
     ],
   },
   {
@@ -108,7 +112,11 @@ export const SHORTCUT_SECTIONS: ShortcutSection[] = [
   {
     title: 'Chat',
     shortcuts: [
-      { id: 'agent-activity', label: 'Chat with {agent} about this view, bringing the selected lines', keys: [chord('L')] },
+      {
+        id: 'agent-activity',
+        label: 'Chat with {agent} about this view, bringing the selected lines',
+        keys: [chord('L')],
+      },
       { label: 'Send the message; while {agent} works on the chat, it stops and reads it', keys: ['↵'] },
       { label: 'Queue the message for after the current run', keys: [chord('↵')] },
       { label: 'New line in the message', keys: ['⇧↵'] },
@@ -139,7 +147,11 @@ export function withAgent(sections: ShortcutSection[], agent: { short: string; h
   const fill = (text: string) => text.replaceAll('{agent}', agent.short).replaceAll('{handle}', agent.handle);
   return sections.map((section) => ({
     ...section,
-    shortcuts: section.shortcuts.map((shortcut) => ({ ...shortcut, label: fill(shortcut.label), keys: shortcut.keys.map(fill) })),
+    shortcuts: section.shortcuts.map((shortcut) => ({
+      ...shortcut,
+      label: fill(shortcut.label),
+      keys: shortcut.keys.map(fill),
+    })),
   }));
 }
 

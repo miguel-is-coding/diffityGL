@@ -23,7 +23,14 @@ interface PanelState {
   actions: ViewActions | null;
 }
 
-export const usePanel = create<PanelState>(() => ({ open: false, details: null, history: false, card: null, slot: null, actions: null }));
+export const usePanel = create<PanelState>(() => ({
+  open: false,
+  details: null,
+  history: false,
+  card: null,
+  slot: null,
+  actions: null,
+}));
 
 export function openClaudePanel() {
   flushActivity();
@@ -79,7 +86,11 @@ export function setCardSlot(slot: HTMLElement | null) {
 
 export function publishViewActions(actions: ViewActions | null) {
   const current = usePanel.getState().actions;
-  if (current?.ref === actions?.ref && current?.reviewable === actions?.reviewable && current?.fixCount === actions?.fixCount) {
+  if (
+    current?.ref === actions?.ref &&
+    current?.reviewable === actions?.reviewable &&
+    current?.fixCount === actions?.fixCount
+  ) {
     return;
   }
   usePanel.setState({ actions });

@@ -130,7 +130,8 @@ export async function installedFonts(): Promise<InstalledFonts> {
     return { all: [], monospaced: [] };
   }
   const fonts = await getSystemFonts();
-  const names = (list: typeof fonts) => Array.from(new Set(list.map((font) => font.name))).sort((a, b) => a.localeCompare(b));
+  const names = (list: typeof fonts) =>
+    Array.from(new Set(list.map((font) => font.name))).sort((a, b) => a.localeCompare(b));
   return { all: names(fonts), monospaced: names(fonts.filter((font) => font.monospaced)) };
 }
 

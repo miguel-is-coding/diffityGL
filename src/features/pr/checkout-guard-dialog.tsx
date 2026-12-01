@@ -3,7 +3,16 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useRepoNav } from '../../hooks/use-repo';
 import type { GitStatus } from '../../lib/types';
-import { checkoutPullRequest, dismissGuard, openPrWorktree, prNumberOf, returnLabel, useCheckoutState, viewPullRequest, type CheckoutGuard } from './pr-checkout';
+import {
+  checkoutPullRequest,
+  dismissGuard,
+  openPrWorktree,
+  prNumberOf,
+  returnLabel,
+  useCheckoutState,
+  viewPullRequest,
+  type CheckoutGuard,
+} from './pr-checkout';
 import { stopRunsOnCheckout } from '../claude/claude-runner';
 import { buttonOutline, buttonPrimary } from '../../components/ui/button-styles';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
@@ -33,23 +42,33 @@ function summary(status: GitStatus): string {
 function AgentsGuard(props: { guard: Extract<CheckoutGuard, { kind: 'agents' }> }) {
   const { guard } = props;
   const many = guard.count > 1;
-  const title = guard.count === 0
-    ? `${guard.queued} message${guard.queued === 1 ? ' is' : 's are'} waiting for an agent here`
-    : many ? `${guard.count} agents are still working here` : 'An agent is still working here';
+  const title =
+    guard.count === 0
+      ? `${guard.queued} message${guard.queued === 1 ? ' is' : 's are'} waiting for an agent here`
+      : many
+        ? `${guard.count} agents are still working here`
+        : 'An agent is still working here';
   const they = many ? 'they' : 'it';
-  const why = guard.count === 0
-    ? `They were meant for this branch, so switching to ${guard.target} drops them.`
-    : guard.editing
-      ? `${many ? 'They are' : 'It is'} changing files here. Switching to ${guard.target} now would mix ${many ? 'their' : 'its'} edits into the other branch. Stop ${many ? 'them' : 'it'} first, or wait until ${they} finish${many ? '' : 'es'}.`
-      : `Switching to ${guard.target} changes the files ${many ? 'they are' : 'it is'} reading, so ${many ? 'their' : 'its'} comments would land on the wrong lines. Stop ${many ? 'them' : 'it'} first, or wait until ${they} finish${many ? '' : 'es'}.`;
-  const dropped = guard.count > 0 && guard.queued > 0 ? ` Stopping also drops ${guard.queued} queued message${guard.queued === 1 ? '' : 's'}.` : '';
+  const why =
+    guard.count === 0
+      ? `They were meant for this branch, so switching to ${guard.target} drops them.`
+      : guard.editing
+        ? `${many ? 'They are' : 'It is'} changing files here. Switching to ${guard.target} now would mix ${many ? 'their' : 'its'} edits into the other branch. Stop ${many ? 'them' : 'it'} first, or wait until ${they} finish${many ? '' : 'es'}.`
+        : `Switching to ${guard.target} changes the files ${many ? 'they are' : 'it is'} reading, so ${many ? 'their' : 'its'} comments would land on the wrong lines. Stop ${many ? 'them' : 'it'} first, or wait until ${they} finish${many ? '' : 'es'}.`;
+  const dropped =
+    guard.count > 0 && guard.queued > 0
+      ? ` Stopping also drops ${guard.queued} queued message${guard.queued === 1 ? '' : 's'}.`
+      : '';
   const stopAndSwitch = () => {
     dismissGuard();
     void stopRunsOnCheckout(guard.repoPath).then(guard.proceed);
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans" onMouseDown={dismissGuard}>
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans"
+      onMouseDown={dismissGuard}
+    >
       <div
         role="alertdialog"
         aria-modal="true"
@@ -64,7 +83,8 @@ function AgentsGuard(props: { guard: Extract<CheckoutGuard, { kind: 'agents' }> 
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-text">{title}</h3>
             <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-              {why}{dropped}
+              {why}
+              {dropped}
             </p>
           </div>
         </div>
@@ -123,7 +143,10 @@ function WorktreeGuard(props: { guard: Extract<CheckoutGuard, { kind: 'worktree'
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans" onMouseDown={dismissGuard}>
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans"
+      onMouseDown={dismissGuard}
+    >
       <div
         role="alertdialog"
         aria-modal="true"
@@ -137,10 +160,23 @@ function WorktreeGuard(props: { guard: Extract<CheckoutGuard, { kind: 'worktree'
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold text-text">{title}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-text-secondary">A branch can only be checked out in one place at a time.</p>
+            <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+              A branch can only be checked out in one place at a time.
+            </p>
             <div className="mt-2.5 flex items-center gap-1.5 h-7 pl-2.5 pr-1 rounded-md border border-control-border bg-bg-secondary">
-              <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-text-secondary" title={guard.task.path}>{guard.task.path}</span>
-              <button type="button" onClick={copyPath} aria-label="Copy path" title="Copy path" className="flex size-5 shrink-0 items-center justify-center rounded text-text-muted hover:text-text hover:bg-hover cursor-pointer">
+              <span
+                className="min-w-0 flex-1 truncate font-mono text-[11px] text-text-secondary"
+                title={guard.task.path}
+              >
+                {guard.task.path}
+              </span>
+              <button
+                type="button"
+                onClick={copyPath}
+                aria-label="Copy path"
+                title="Copy path"
+                className="flex size-5 shrink-0 items-center justify-center rounded text-text-muted hover:text-text hover:bg-hover cursor-pointer"
+              >
                 <CopyIcon size="xs" />
               </button>
             </div>
@@ -203,8 +239,14 @@ export function CheckoutGuardDialog() {
   }
 
   const branch = guard.status.branch ?? 'this commit';
-  const target = guard.kind === 'back' ? returnLabel(guard.point) : guard.kind === 'branch' ? guard.branch : `pull request ${guard.label}`;
-  const title = guard.kind === 'checkout' ? `${branch} has uncommitted changes` : 'Commit or discard your changes first';
+  const target =
+    guard.kind === 'back'
+      ? returnLabel(guard.point)
+      : guard.kind === 'branch'
+        ? guard.branch
+        : `pull request ${guard.label}`;
+  const title =
+    guard.kind === 'checkout' ? `${branch} has uncommitted changes` : 'Commit or discard your changes first';
   const viewChanges = () => {
     dismissGuard();
     nav.toDiff('work');
@@ -229,7 +271,10 @@ export function CheckoutGuardDialog() {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans" onMouseDown={dismissGuard}>
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 font-sans"
+      onMouseDown={dismissGuard}
+    >
       <div
         role="alertdialog"
         aria-modal="true"
@@ -261,7 +306,11 @@ export function CheckoutGuardDialog() {
                   View changes
                 </button>
               ) : (
-                <button onClick={viewInstead} className={buttonOutline} title="Read and comment on it without switching your branch">
+                <button
+                  onClick={viewInstead}
+                  className={buttonOutline}
+                  title="Read and comment on it without switching your branch"
+                >
                   View without checking out
                 </button>
               )}

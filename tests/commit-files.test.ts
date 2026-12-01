@@ -18,7 +18,19 @@ describe('commit files', () => {
   });
 
   it('takes a rename’s old path along', () => {
-    const files = commitFiles([{ path: 'src/cache.ts', oldPath: 'src/legacy-cache.ts', status: 'renamed', additions: 7, deletions: 0, binary: false }], []);
+    const files = commitFiles(
+      [
+        {
+          path: 'src/cache.ts',
+          oldPath: 'src/legacy-cache.ts',
+          status: 'renamed',
+          additions: 7,
+          deletions: 0,
+          binary: false,
+        },
+      ],
+      [],
+    );
     expect(commitPathspecs(files)).toEqual(['src/cache.ts', 'src/legacy-cache.ts']);
   });
 });

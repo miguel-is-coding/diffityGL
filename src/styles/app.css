@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", "Consolas", "Menlo", monospace;
 
   --text-xs: 12px;
   --text-xs--line-height: 16px;
@@ -103,7 +103,7 @@
   color: var(--project-ink);
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   --color-bg: #19191c;
   --color-bg-secondary: #1e1e21;
   --color-bg-tertiary: #27272b;
@@ -170,7 +170,7 @@
 }
 
 /* Colour-blind friendly diff colours: blue for added, orange for removed (GitHub's colourblind palette). */
-[data-diff-palette='colorblind'] {
+[data-diff-palette="colorblind"] {
   --color-diff-add-bg: #eaf5ff;
   --color-diff-add-line: #d6ebff;
   --color-diff-add-word: #b6e3ff;
@@ -182,7 +182,7 @@
   --color-diff-renamed: #8250df;
 }
 
-[data-theme='dark'][data-diff-palette='colorblind'] {
+[data-theme="dark"][data-diff-palette="colorblind"] {
   --color-diff-add-bg: #172a3f;
   --color-diff-add-line: #14243a;
   --color-diff-add-word: #1f4a78;
@@ -292,12 +292,16 @@ td.diff-gutter.diff-gutter-marked {
 
 tr.bg-diff-add-bg > td.diff-gutter.diff-gutter-marked:first-child,
 td.diff-gutter.diff-gutter-marked.bg-diff-add-bg {
-  box-shadow: inset 2px 0 0 var(--color-diff-added), inset -3px 0 0 var(--color-diff-comment-mark);
+  box-shadow:
+    inset 2px 0 0 var(--color-diff-added),
+    inset -3px 0 0 var(--color-diff-comment-mark);
 }
 
 tr.bg-diff-del-bg > td.diff-gutter.diff-gutter-marked:first-child,
 td.diff-gutter.diff-gutter-marked.bg-diff-del-bg {
-  box-shadow: inset 2px 0 0 var(--color-diff-deleted), inset -3px 0 0 var(--color-diff-comment-mark);
+  box-shadow:
+    inset 2px 0 0 var(--color-diff-deleted),
+    inset -3px 0 0 var(--color-diff-comment-mark);
 }
 
 * {
@@ -390,10 +394,17 @@ dialog {
 /* Loading placeholders: invisible for the first 150ms (fast loads never flash), then a quiet shimmer. */
 .skeleton {
   background-color: var(--color-fill);
-  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-fill-hover) 90%, transparent) 50%, transparent 100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-fill-hover) 90%, transparent) 50%,
+    transparent 100%
+  );
   background-size: 200% 100%;
   background-repeat: no-repeat;
-  animation: skeleton-in 120ms ease-out 150ms both, skeleton-shimmer 1.6s ease-in-out 270ms infinite;
+  animation:
+    skeleton-in 120ms ease-out 150ms both,
+    skeleton-shimmer 1.6s ease-in-out 270ms infinite;
 }
 
 /* Takes over from a placeholder already on screen: no fade-in, shimmer in step with the one it replaces. */
@@ -488,7 +499,10 @@ dialog {
 
 /* The block the guide jumped to: tinted, with a bar on the left and a box drawn from its first row to its last. */
 tr.guide-line-focus > td {
-  background-image: linear-gradient(color-mix(in srgb, var(--color-claude) 24%, transparent), color-mix(in srgb, var(--color-claude) 24%, transparent));
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--color-claude) 24%, transparent),
+    color-mix(in srgb, var(--color-claude) 24%, transparent)
+  );
   animation: guide-line-arrive 0.9s ease-out;
 }
 
@@ -505,19 +519,28 @@ tr.guide-line-focus.guide-range-bottom > td {
 }
 
 tr.guide-line-focus.guide-range-top.guide-range-bottom > td {
-  box-shadow: inset 0 1.5px 0 var(--color-claude), inset 0 -1.5px 0 var(--color-claude);
+  box-shadow:
+    inset 0 1.5px 0 var(--color-claude),
+    inset 0 -1.5px 0 var(--color-claude);
 }
 
 tr.guide-line-focus.guide-range-top > td:first-child {
-  box-shadow: inset 4px 0 0 var(--color-claude), inset 0 1.5px 0 var(--color-claude);
+  box-shadow:
+    inset 4px 0 0 var(--color-claude),
+    inset 0 1.5px 0 var(--color-claude);
 }
 
 tr.guide-line-focus.guide-range-bottom > td:first-child {
-  box-shadow: inset 4px 0 0 var(--color-claude), inset 0 -1.5px 0 var(--color-claude);
+  box-shadow:
+    inset 4px 0 0 var(--color-claude),
+    inset 0 -1.5px 0 var(--color-claude);
 }
 
 tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
-  box-shadow: inset 4px 0 0 var(--color-claude), inset 0 1.5px 0 var(--color-claude), inset 0 -1.5px 0 var(--color-claude);
+  box-shadow:
+    inset 4px 0 0 var(--color-claude),
+    inset 0 1.5px 0 var(--color-claude),
+    inset 0 -1.5px 0 var(--color-claude);
 }
 
 @keyframes guide-line-arrive {
@@ -619,8 +642,12 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   color: var(--color-text);
 }
 
-.gh-md-body > *:first-child { margin-top: 0; }
-.gh-md-body > *:last-child { margin-bottom: 0; }
+.gh-md-body > *:first-child {
+  margin-top: 0;
+}
+.gh-md-body > *:last-child {
+  margin-bottom: 0;
+}
 
 .gh-md-body h1,
 .gh-md-body h2,
@@ -635,24 +662,54 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   color: var(--color-text);
 }
 
-.gh-md-body h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--color-border); }
-.gh-md-body h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--color-border); }
-.gh-md-body h3 { font-size: 1.25em; }
-.gh-md-body h4 { font-size: 1em; }
-.gh-md-body h5 { font-size: .875em; }
-.gh-md-body h6 { font-size: .85em; color: var(--color-text-muted); }
+.gh-md-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-border);
+}
+.gh-md-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-border);
+}
+.gh-md-body h3 {
+  font-size: 1.25em;
+}
+.gh-md-body h4 {
+  font-size: 1em;
+}
+.gh-md-body h5 {
+  font-size: 0.875em;
+}
+.gh-md-body h6 {
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
 
-.gh-md-body p { margin-top: 0; margin-bottom: 16px; }
+.gh-md-body p {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
 
-.gh-md-body a { color: var(--color-accent); text-decoration: none; }
-.gh-md-body a:hover { text-decoration: underline; }
+.gh-md-body a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+.gh-md-body a:hover {
+  text-decoration: underline;
+}
 
-.gh-md-body strong { font-weight: 600; }
+.gh-md-body strong {
+  font-weight: 600;
+}
 
-.gh-md-body img { max-width: 100%; box-sizing: border-box; }
+.gh-md-body img {
+  max-width: 100%;
+  box-sizing: border-box;
+}
 
 .gh-md-body hr {
-  height: .25em;
+  height: 0.25em;
   padding: 0;
   margin: 24px 0;
   background-color: var(--color-border);
@@ -664,10 +721,14 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   margin: 0 0 16px;
   padding: 0 1em;
   color: var(--color-text-secondary);
-  border-left: .25em solid var(--color-border);
+  border-left: 0.25em solid var(--color-border);
 }
-.gh-md-body blockquote > :first-child { margin-top: 0; }
-.gh-md-body blockquote > :last-child { margin-bottom: 0; }
+.gh-md-body blockquote > :first-child {
+  margin-top: 0;
+}
+.gh-md-body blockquote > :last-child {
+  margin-bottom: 0;
+}
 
 .gh-md-body ul,
 .gh-md-body ol {
@@ -675,11 +736,21 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   margin-bottom: 16px;
   padding-left: 2em;
 }
-.gh-md-body ul { list-style-type: disc; }
-.gh-md-body ol { list-style-type: decimal; }
-.gh-md-body li { margin-top: .25em; }
-.gh-md-body li > p { margin-top: 16px; }
-.gh-md-body li + li { margin-top: .25em; }
+.gh-md-body ul {
+  list-style-type: disc;
+}
+.gh-md-body ol {
+  list-style-type: decimal;
+}
+.gh-md-body li {
+  margin-top: 0.25em;
+}
+.gh-md-body li > p {
+  margin-top: 16px;
+}
+.gh-md-body li + li {
+  margin-top: 0.25em;
+}
 
 .gh-md-body ul ul,
 .gh-md-body ul ol,
@@ -691,7 +762,7 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
 
 /* Task list checkboxes */
 .gh-md-body input[type="checkbox"] {
-  margin: 0 .35em .25em -1.4em;
+  margin: 0 0.35em 0.25em -1.4em;
   vertical-align: middle;
 }
 .gh-md-body li:has(> input[type="checkbox"]) {
@@ -700,7 +771,7 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
 
 /* Inline code */
 .gh-md-inline-code {
-  padding: .2em .4em;
+  padding: 0.2em 0.4em;
   margin: 0;
   font-size: 85%;
   white-space: break-spaces;
@@ -717,11 +788,11 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   background-color: var(--color-bg-secondary);
 }
 
-[data-theme='dark'] .gh-md-code-block {
+[data-theme="dark"] .gh-md-code-block {
   background-color: var(--color-bg-tertiary);
 }
 
-[data-theme='dark'] .gh-md-inline-code {
+[data-theme="dark"] .gh-md-inline-code {
   background-color: rgba(110, 118, 129, 0.4);
 }
 
@@ -765,7 +836,9 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
 }
 
 /* Delete / strikethrough */
-.gh-md-body del { color: var(--color-text-muted); }
+.gh-md-body del {
+  color: var(--color-text-muted);
+}
 
 /* Frontmatter table */
 .gh-md-frontmatter {
@@ -852,59 +925,59 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   --width: 360px;
 }
 
-[data-sonner-toast][data-styled='true'] {
+[data-sonner-toast][data-styled="true"] {
   -webkit-user-select: none;
   user-select: none;
   align-items: flex-start;
   column-gap: 8px;
 }
 
-[data-sonner-toast][data-styled='true'] [data-icon] {
+[data-sonner-toast][data-styled="true"] [data-icon] {
   height: 20px;
   margin: 0;
 }
 
-[data-sonner-toast][data-styled='true'] [data-content] {
+[data-sonner-toast][data-styled="true"] [data-content] {
   flex: 1 1 0;
   min-width: 0;
 }
 
-[data-sonner-toast][data-styled='true'] [data-title],
-[data-sonner-toast][data-styled='true'] [data-description] {
+[data-sonner-toast][data-styled="true"] [data-title],
+[data-sonner-toast][data-styled="true"] [data-description] {
   overflow-wrap: anywhere;
   line-height: 20px;
 }
 
-[data-sonner-toast][data-styled='true'] [data-description] {
+[data-sonner-toast][data-styled="true"] [data-description] {
   line-height: 16px;
 }
 
-[data-sonner-toast][data-styled='true'][data-type='error'] [data-description] {
+[data-sonner-toast][data-styled="true"][data-type="error"] [data-description] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
 
-[data-sonner-toast][data-styled='true'] [data-button] {
+[data-sonner-toast][data-styled="true"] [data-button] {
   margin: 0;
   flex-shrink: 0;
   white-space: nowrap;
 }
 
-[data-sonner-toast][data-styled='true'] [data-action] {
+[data-sonner-toast][data-styled="true"] [data-action] {
   order: 1;
 }
 
-[data-sonner-toast][data-styled='true'] [data-cancel] {
+[data-sonner-toast][data-styled="true"] [data-cancel] {
   order: 2;
 }
 
-[data-find-paint='a'] [data-find-line] {
+[data-find-paint="a"] [data-find-line] {
   outline: 0 solid transparent;
 }
 
-[data-find-paint='b'] [data-find-line] {
+[data-find-paint="b"] [data-find-line] {
   outline: 0.01px solid transparent;
 }
 
@@ -917,15 +990,14 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   color: #111111;
 }
 
-[data-theme='dark'] ::highlight(diffity-find) {
+[data-theme="dark"] ::highlight(diffity-find) {
   background-color: rgba(234, 179, 8, 0.32);
 }
 
-[data-theme='dark'] ::highlight(diffity-find-current) {
+[data-theme="dark"] ::highlight(diffity-find-current) {
   background-color: #f59e0b;
   color: #111111;
 }
-
 
 /* Code search results in the sidebar: the find colours, stronger on the opened result. */
 .search-mark {
@@ -939,11 +1011,11 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
   color: #111111;
 }
 
-[data-theme='dark'] .search-mark {
+[data-theme="dark"] .search-mark {
   background-color: rgba(234, 179, 8, 0.32);
 }
 
-[data-theme='dark'] .search-row-active .search-mark {
+[data-theme="dark"] .search-row-active .search-mark {
   background-color: #f59e0b;
   color: #111111;
 }
@@ -996,9 +1068,9 @@ tr.guide-line-focus.guide-range-top.guide-range-bottom > td:first-child {
 .window-buttons-blurred:not(:hover) .window-button {
   background: #dcdcdc;
 }
-[data-theme='dark'] .window-button {
+[data-theme="dark"] .window-button {
   border-color: rgb(255 255 255 / 0.08);
 }
-[data-theme='dark'] .window-buttons-blurred:not(:hover) .window-button {
+[data-theme="dark"] .window-buttons-blurred:not(:hover) .window-button {
   background: #4a4a4a;
 }
