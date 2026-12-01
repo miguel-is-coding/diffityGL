@@ -41,7 +41,8 @@ export function expandLabel(lines: number, all = false): string {
 const SMALL_GAP_THRESHOLD = 40;
 
 const gutterCell = 'w-[25px] min-w-[25px] bg-diff-hunk-bg border-r border-border-muted p-0';
-const expandBtn = 'flex items-center justify-center w-full h-6 cursor-pointer text-diff-hunk-text/70 hover:text-diff-hunk-text transition-colors';
+const expandBtn =
+  'flex items-center justify-center w-full h-6 cursor-pointer text-diff-hunk-text/70 hover:text-diff-hunk-text transition-colors';
 const expandRow = 'bg-diff-hunk-bg';
 
 function SpinnerCell() {
@@ -70,7 +71,8 @@ export function HunkHeader(props: HunkHeaderProps) {
     );
   }
 
-  const { position, remainingLines, remainingUp, remainingDown, loadingDirection, wasExpanded, onExpand } = expandControls;
+  const { position, remainingLines, remainingUp, remainingDown, loadingDirection, wasExpanded, onExpand } =
+    expandControls;
 
   if (remainingLines <= 0) {
     if (wasExpanded) {
@@ -92,7 +94,9 @@ export function HunkHeader(props: HunkHeaderProps) {
   if (position === 'top') {
     return (
       <tr className="bg-diff-hunk-bg group/hunk">
-        {loadingDirection ? <SpinnerCell /> : (
+        {loadingDirection ? (
+          <SpinnerCell />
+        ) : (
           <td className={gutterCell}>
             <button className={expandBtn} onClick={() => onExpand('up')} title={expandLabel(remainingLines)}>
               <ExpandUpIcon />
@@ -109,7 +113,9 @@ export function HunkHeader(props: HunkHeaderProps) {
   if (isSmallGap || (!showUp && showDown) || (showUp && !showDown)) {
     return (
       <tr className="bg-diff-hunk-bg group/hunk">
-        {loadingDirection ? <SpinnerCell /> : (
+        {loadingDirection ? (
+          <SpinnerCell />
+        ) : (
           <td className={gutterCell}>
             <button
               className={expandBtn}
@@ -130,7 +136,9 @@ export function HunkHeader(props: HunkHeaderProps) {
   return (
     <>
       <tr className={expandRow}>
-        {loadingDirection === 'down' ? <SpinnerCell /> : (
+        {loadingDirection === 'down' ? (
+          <SpinnerCell />
+        ) : (
           <td className={gutterCell}>
             <button className={expandBtn} onClick={() => onExpand('down')} title="Expand down">
               <ExpandDownIcon />
@@ -146,7 +154,9 @@ export function HunkHeader(props: HunkHeaderProps) {
         </td>
       </tr>
       <tr className={expandRow}>
-        {loadingDirection === 'up' ? <SpinnerCell /> : (
+        {loadingDirection === 'up' ? (
+          <SpinnerCell />
+        ) : (
           <td className={gutterCell}>
             <button className={expandBtn} onClick={() => onExpand('up')} title="Expand up">
               <ExpandUpIcon />

@@ -25,7 +25,15 @@ interface ReviewStateValue {
   promoteBlocked: string | null;
 }
 
-const ReviewStateContext = createContext<ReviewStateValue>({ enabled: false, sessionId: null, pendingReview: null, prMode: false, ownPrNumber: null, promotePr: null, promoteBlocked: null });
+const ReviewStateContext = createContext<ReviewStateValue>({
+  enabled: false,
+  sessionId: null,
+  pendingReview: null,
+  prMode: false,
+  ownPrNumber: null,
+  promotePr: null,
+  promoteBlocked: null,
+});
 
 export function ReviewStateProvider(props: {
   sessionId: string | null;
@@ -39,7 +47,9 @@ export function ReviewStateProvider(props: {
   const pendingReview = usePendingReview(sessionId);
 
   return (
-    <ReviewStateContext.Provider value={{ enabled: sessionId !== null, sessionId, pendingReview, prMode, ownPrNumber, promotePr, promoteBlocked }}>
+    <ReviewStateContext.Provider
+      value={{ enabled: sessionId !== null, sessionId, pendingReview, prMode, ownPrNumber, promotePr, promoteBlocked }}
+    >
       {children}
     </ReviewStateContext.Provider>
   );
@@ -151,7 +161,9 @@ export function useReviewActions(sessionId: string | null) {
       const claude = triggerClaude(result.review, result.claude);
       const count = result.review.commentCount;
       const parts = [count > 0 ? `${count} ${count === 1 ? 'comment' : 'comments'}` : null, claude].filter(Boolean);
-      toast.success(successTitle(result.review, result.claude, claude !== null), { description: parts.join(' · ') || undefined });
+      toast.success(successTitle(result.review, result.claude, claude !== null), {
+        description: parts.join(' · ') || undefined,
+      });
     },
     onError: (error) => toast.error(tauri.errorMessage(error)),
   });

@@ -27,7 +27,10 @@ export function stripCode(body: string): string {
 }
 
 const HANDLES = AGENT_HANDLES.join('|');
-const MENTION_GLOBAL = new RegExp(`(^|[^\\p{L}\\p{N}_\\-@./])(@(${HANDLES}))(?![\\p{L}\\p{N}_\\-@/]|\\.[\\p{L}\\p{N}_-])`, 'giu');
+const MENTION_GLOBAL = new RegExp(
+  `(^|[^\\p{L}\\p{N}_\\-@./])(@(${HANDLES}))(?![\\p{L}\\p{N}_\\-@/]|\\.[\\p{L}\\p{N}_-])`,
+  'giu',
+);
 
 /** The agent id of the earliest agent mention outside code, if any. */
 export function mentionedAgent(body: string): string | null {

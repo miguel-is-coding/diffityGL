@@ -4,7 +4,13 @@ import { cn } from '../../lib/cn';
 import { buttonGhost, buttonPrimary, inputField } from '../ui/button-styles';
 import { SwapIcon } from '../ui/icon';
 
-function RefInput(props: { value: string; onChange: (value: string) => void; placeholder: string; options: string[]; autoFocus?: boolean }) {
+function RefInput(props: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  options: string[];
+  autoFocus?: boolean;
+}) {
   const { value, onChange, placeholder, options, autoFocus } = props;
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -75,7 +81,11 @@ function RefInput(props: { value: string; onChange: (value: string) => void; pla
 }
 
 /** Base and Compare fields for picking any two refs; `onCompare` gets the trimmed pair (Compare defaults to HEAD). */
-export function CompareForm(props: { defaultBase: string | null; defaultHead?: string; onCompare: (base: string, head: string) => void }) {
+export function CompareForm(props: {
+  defaultBase: string | null;
+  defaultHead?: string;
+  onCompare: (base: string, head: string) => void;
+}) {
   const { defaultBase, defaultHead = 'HEAD', onCompare } = props;
   const { data: branches } = useBranches();
   const [base, setBase] = useState('');
@@ -94,10 +104,18 @@ export function CompareForm(props: { defaultBase: string | null; defaultHead?: s
       }}
     >
       <div className="text-[13px] font-medium text-text">Compare changes</div>
-      <p className="mt-0.5 mb-3 text-xs text-text-secondary">The changes Compare has on top of Base, the way a pull request shows them.</p>
+      <p className="mt-0.5 mb-3 text-xs text-text-secondary">
+        The changes Compare has on top of Base, the way a pull request shows them.
+      </p>
       <div className="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-x-2 gap-y-2">
         <span className="text-xs text-text-secondary">Base</span>
-        <RefInput autoFocus value={base} onChange={setBase} placeholder={defaultBase ?? 'branch, tag or commit'} options={refOptions} />
+        <RefInput
+          autoFocus
+          value={base}
+          onChange={setBase}
+          placeholder={defaultBase ?? 'branch, tag or commit'}
+          options={refOptions}
+        />
         <span className="text-xs text-text-secondary">Compare</span>
         <RefInput value={head} onChange={setHead} placeholder="HEAD" options={refOptions} />
       </div>

@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { DiffFile, DiffHunk, DiffLine } from '@/lib/diff-parser';
-import { getAutoCollapsedPaths, getChangeGroups, buildChangeGroupPatch, deferReason, getFilePath, sliceHunk } from '../src/lib/diff-utils';
+import {
+  getAutoCollapsedPaths,
+  getChangeGroups,
+  buildChangeGroupPatch,
+  deferReason,
+  getFilePath,
+  sliceHunk,
+} from '../src/lib/diff-utils';
 
 function makeFile(path: string, status: DiffFile['status'] = 'modified'): DiffFile {
   return {
@@ -10,13 +17,31 @@ function makeFile(path: string, status: DiffFile['status'] = 'modified'): DiffFi
     additions: 1,
     deletions: 0,
     isBinary: false,
-    hunks: [{ header: '@@ -1 +1 @@', oldStart: 1, oldCount: 1, newStart: 1, newCount: 1, lines: [{ type: 'add', content: 'x', oldLineNumber: null, newLineNumber: 1 }] }],
+    hunks: [
+      {
+        header: '@@ -1 +1 @@',
+        oldStart: 1,
+        oldCount: 1,
+        newStart: 1,
+        newCount: 1,
+        lines: [{ type: 'add', content: 'x', oldLineNumber: null, newLineNumber: 1 }],
+      },
+    ],
   };
 }
 
 function withRows(file: DiffFile, rows: number): DiffFile {
-  const lines: DiffLine[] = Array.from({ length: rows }, (_, i) => ({ type: 'add', content: `line ${i}`, oldLineNumber: null, newLineNumber: i + 1 }));
-  return { ...file, additions: rows, hunks: [{ header: `@@ -0,0 +1,${rows} @@`, oldStart: 0, oldCount: 0, newStart: 1, newCount: rows, lines }] };
+  const lines: DiffLine[] = Array.from({ length: rows }, (_, i) => ({
+    type: 'add',
+    content: `line ${i}`,
+    oldLineNumber: null,
+    newLineNumber: i + 1,
+  }));
+  return {
+    ...file,
+    additions: rows,
+    hunks: [{ header: `@@ -0,0 +1,${rows} @@`, oldStart: 0, oldCount: 0, newStart: 1, newCount: rows, lines }],
+  };
 }
 
 function heldBack(files: DiffFile[]): Set<string> {
@@ -165,12 +190,7 @@ describe('collapsed or held back files', () => {
   });
 
   it('does not collapse regular source files', () => {
-    const files = [
-      makeFile('src/app.tsx'),
-      makeFile('lib/utils.ts'),
-      makeFile('README.md'),
-      makeFile('package.json'),
-    ];
+    const files = [makeFile('src/app.tsx'), makeFile('lib/utils.ts'), makeFile('README.md'), makeFile('package.json')];
     const collapsed = heldBack(files);
 
     expect(collapsed.size).toBe(0);
@@ -234,10 +254,7 @@ function makeDiffFile(hunks: DiffHunk[], status: DiffFile['status'] = 'modified'
 
 describe('getChangeGroups', () => {
   it('returns empty array for all context lines', () => {
-    const lines = [
-      makeLine('context', 'a', 1, 1),
-      makeLine('context', 'b', 2, 2),
-    ];
+    const lines = [makeLine('context', 'a', 1, 1), makeLine('context', 'b', 2, 2)];
 
     expect(getChangeGroups(lines)).toEqual([]);
   });
@@ -272,31 +289,21 @@ describe('getChangeGroups', () => {
   });
 
   it('handles change group at start of hunk', () => {
-    const lines = [
-      makeLine('add', 'new', null, 1),
-      makeLine('context', 'a', 1, 2),
-    ];
+    const lines = [makeLine('add', 'new', null, 1), makeLine('context', 'a', 1, 2)];
     const groups = getChangeGroups(lines);
 
     expect(groups).toEqual([{ startIndex: 0, endIndex: 0 }]);
   });
 
   it('handles change group at end of hunk', () => {
-    const lines = [
-      makeLine('context', 'a', 1, 1),
-      makeLine('delete', 'old', 2, null),
-    ];
+    const lines = [makeLine('context', 'a', 1, 1), makeLine('delete', 'old', 2, null)];
     const groups = getChangeGroups(lines);
 
     expect(groups).toEqual([{ startIndex: 1, endIndex: 1 }]);
   });
 
   it('handles all changed lines as one group', () => {
-    const lines = [
-      makeLine('delete', 'a', 1, null),
-      makeLine('delete', 'b', 2, null),
-      makeLine('add', 'c', null, 1),
-    ];
+    const lines = [makeLine('delete', 'a', 1, null), makeLine('delete', 'b', 2, null), makeLine('add', 'c', null, 1)];
     const groups = getChangeGroups(lines);
 
     expect(groups).toEqual([{ startIndex: 0, endIndex: 2 }]);
@@ -325,10 +332,7 @@ describe('buildChangeGroupPatch', () => {
   });
 
   it('builds a patch for a change group without preceding context', () => {
-    const lines = [
-      makeLine('add', 'new line', null, 1),
-      makeLine('context', 'existing', 1, 2),
-    ];
+    const lines = [makeLine('add', 'new line', null, 1), makeLine('context', 'existing', 1, 2)];
     const hunk = makeHunk(lines, 1, 1);
     const file = makeDiffFile([hunk]);
     const patch = buildChangeGroupPatch(file, hunk, 0, 0);
@@ -336,8 +340,8 @@ describe('buildChangeGroupPatch', () => {
     expect(patch).toContain('+new line');
     expect(patch).toContain(' existing');
     const patchLines = patch.split('\n');
-    const diffLines = patchLines.filter(l => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('@@'));
-    expect(diffLines.some(l => l.startsWith('-'))).toBe(false);
+    const diffLines = patchLines.filter((l) => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('@@'));
+    expect(diffLines.some((l) => l.startsWith('-'))).toBe(false);
   });
 
   it('includes up to 3 context lines before and after', () => {
@@ -404,14 +408,12 @@ describe('buildChangeGroupPatch', () => {
     expect(patch).toContain('-removed-b');
     expect(patch).toContain(' keep-after');
     const patchLines = patch.split('\n');
-    const diffLines = patchLines.filter(l => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('@@'));
-    expect(diffLines.some(l => l.startsWith('+'))).toBe(false);
+    const diffLines = patchLines.filter((l) => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('@@'));
+    expect(diffLines.some((l) => l.startsWith('+'))).toBe(false);
   });
 
   it('builds a correct patch for delete-only with no surrounding context', () => {
-    const lines = [
-      makeLine('delete', 'only-line', 1, null),
-    ];
+    const lines = [makeLine('delete', 'only-line', 1, null)];
     const hunk = makeHunk(lines, 1, 1);
     const file = makeDiffFile([hunk]);
     const patch = buildChangeGroupPatch(file, hunk, 0, 0);
@@ -421,9 +423,7 @@ describe('buildChangeGroupPatch', () => {
   });
 
   it('handles added file paths', () => {
-    const lines = [
-      makeLine('add', 'new content', null, 1),
-    ];
+    const lines = [makeLine('add', 'new content', null, 1)];
     const hunk = makeHunk(lines, 0, 1);
     const file = makeDiffFile([hunk], 'added');
     file.oldPath = '/dev/null';
@@ -448,7 +448,12 @@ describe('deferReason', () => {
     expect(deferReason(long)).toBe('Minified file');
 
     const big = makeFile('src/big.ts');
-    big.hunks[0].lines = Array.from({ length: 1200 }, (_, i) => ({ type: 'add' as const, content: 'x', oldLineNumber: null, newLineNumber: i + 1 }));
+    big.hunks[0].lines = Array.from({ length: 1200 }, (_, i) => ({
+      type: 'add' as const,
+      content: 'x',
+      oldLineNumber: null,
+      newLineNumber: i + 1,
+    }));
     expect(deferReason(big)).toBe('Large diff');
 
     const omitted = { ...makeFile('src/huge.ts'), hunks: [], patchOmitted: true, additions: 10 };
@@ -468,7 +473,14 @@ describe('sliceHunk', () => {
       lines.push({ type: 'delete', content: 'd', oldLineNumber: oldLine++, newLineNumber: null });
       lines.push({ type: 'add', content: 'a', oldLineNumber: null, newLineNumber: newLine++ });
     }
-    const hunk: DiffHunk = { header: '@@ -1,600 +1,600 @@', oldStart: 1, oldCount: 600, newStart: 1, newCount: 600, lines };
+    const hunk: DiffHunk = {
+      header: '@@ -1,600 +1,600 @@',
+      oldStart: 1,
+      oldCount: 600,
+      newStart: 1,
+      newCount: 600,
+      lines,
+    };
     expect(sliceHunk({ ...hunk, lines: lines.slice(0, 30) }, 120)).toHaveLength(1);
     const slices = sliceHunk(hunk, 120);
     expect(slices.length).toBeGreaterThan(5);

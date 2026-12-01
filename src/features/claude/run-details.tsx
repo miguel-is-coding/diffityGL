@@ -144,7 +144,11 @@ function PathSubject(props: { subject: string }) {
     <span className="flex items-baseline gap-1.5 min-w-0 overflow-hidden" title={subject}>
       <span className="shrink-0 max-w-full truncate font-mono text-[11.5px] text-text">{name}</span>
       {extra && <span className="shrink-0 whitespace-nowrap text-[11px] text-text-muted">{extra}</span>}
-      {folder && <span className="min-w-0 shrink-[100] truncate font-mono text-[11px] text-text-muted" dir="rtl">{folder}</span>}
+      {folder && (
+        <span className="min-w-0 shrink-[100] truncate font-mono text-[11px] text-text-muted" dir="rtl">
+          {folder}
+        </span>
+      )}
     </span>
   );
 }
@@ -156,7 +160,9 @@ function CommandBlock(props: { command: string }) {
     <div className="ml-6 mt-0.5 mb-1.5 px-2.5 py-2 rounded-md border border-border-muted bg-bg-secondary font-mono text-[11px] leading-[17px] text-text">
       {steps.map((step, index) => (
         <div key={index} className="flex gap-2 min-w-0">
-          <span className="shrink-0 w-2 select-none text-text-muted">{index === 0 || steps[index - 1].joiner !== '|' ? '$' : ''}</span>
+          <span className="shrink-0 w-2 select-none text-text-muted">
+            {index === 0 || steps[index - 1].joiner !== '|' ? '$' : ''}
+          </span>
           <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
             {step.text}
             {step.joiner && <span className="text-claude"> {step.joiner}</span>}
@@ -182,22 +188,42 @@ export function ToolRow(props: { tool: ToolItem; startedAt: number; repoPath: st
         <ToolGlyph tool={tool} label={label} />
       </span>
       <span className="flex-1 flex items-baseline gap-2 min-w-0 leading-[18px]">
-        <span className={cn('shrink-0', isRunning(tool) ? 'text-text font-medium' : 'text-text-secondary')}>{label.verb}</span>
+        <span className={cn('shrink-0', isRunning(tool) ? 'text-text font-medium' : 'text-text-secondary')}>
+          {label.verb}
+        </span>
         {subject && label.subjectKind === 'path' && <PathSubject subject={subject} />}
         {subject && label.subjectKind === 'code' && (
           <code className="min-w-0 truncate font-mono text-[11.5px] text-text">{subject.split('\n')[0]}</code>
         )}
         {subject && label.subjectKind === 'text' && <span className="min-w-0 truncate text-text-muted">{subject}</span>}
-        {!!label.more && <span className="shrink-0 px-1.5 rounded bg-fill text-[10.5px] leading-4 text-text-muted">+{label.more} more</span>}
-        {label.source && <span className="shrink-0 px-1.5 rounded bg-fill text-[10.5px] leading-4 text-text-muted">{label.source}</span>}
-        {failed && <span className="shrink-0 px-1.5 rounded bg-deleted/12 text-[10.5px] leading-4 text-deleted">failed</span>}
+        {!!label.more && (
+          <span className="shrink-0 px-1.5 rounded bg-fill text-[10.5px] leading-4 text-text-muted">
+            +{label.more} more
+          </span>
+        )}
+        {label.source && (
+          <span className="shrink-0 px-1.5 rounded bg-fill text-[10.5px] leading-4 text-text-muted">
+            {label.source}
+          </span>
+        )}
+        {failed && (
+          <span className="shrink-0 px-1.5 rounded bg-deleted/12 text-[10.5px] leading-4 text-deleted">failed</span>
+        )}
       </span>
-      {tool.at && startedAt > 0 && <span className="shrink-0 leading-[18px] text-[11px] text-text-muted tabular-nums">{formatElapsed(tool.at - startedAt)}</span>}
+      {tool.at && startedAt > 0 && (
+        <span className="shrink-0 leading-[18px] text-[11px] text-text-muted tabular-nums">
+          {formatElapsed(tool.at - startedAt)}
+        </span>
+      )}
     </>
   );
 
   if (!expandable) {
-    return <div className={cn('flex items-start gap-2 px-1.5 py-1 -mx-1.5 rounded-md', fresh && 'animate-fade-in')}>{head}</div>;
+    return (
+      <div className={cn('flex items-start gap-2 px-1.5 py-1 -mx-1.5 rounded-md', fresh && 'animate-fade-in')}>
+        {head}
+      </div>
+    );
   }
   return (
     <div className={cn('flex flex-col', fresh && 'animate-fade-in')}>
@@ -216,12 +242,26 @@ export function ToolRow(props: { tool: ToolItem; startedAt: number; repoPath: st
 }
 
 /** Three or more calls in a row fold into one line that says what they did. */
-function ToolGroup(props: { tools: ToolItem[]; live: boolean; startedAt: number; repoPath: string; isFresh: (id: string) => boolean }) {
+function ToolGroup(props: {
+  tools: ToolItem[];
+  live: boolean;
+  startedAt: number;
+  repoPath: string;
+  isFresh: (id: string) => boolean;
+}) {
   const { tools, live, startedAt, repoPath, isFresh } = props;
   const [open, setOpen] = useState<boolean | null>(null);
   const expanded = open ?? live;
   const groupFresh = isFresh(tools[0].id);
-  const rows = tools.map((tool) => <ToolRow key={tool.id} tool={tool} startedAt={startedAt} repoPath={repoPath} fresh={!groupFresh && isFresh(tool.id)} />);
+  const rows = tools.map((tool) => (
+    <ToolRow
+      key={tool.id}
+      tool={tool}
+      startedAt={startedAt}
+      repoPath={repoPath}
+      fresh={!groupFresh && isFresh(tool.id)}
+    />
+  ));
 
   if (tools.length < 3) {
     return <div className={cn('flex flex-col', groupFresh && 'animate-fade-in')}>{rows}</div>;
@@ -238,10 +278,20 @@ function ToolGroup(props: { tools: ToolItem[]; live: boolean; startedAt: number;
         className="flex items-center gap-2 px-1.5 py-1 -mx-1.5 rounded-md text-left text-text-secondary hover:bg-hover hover:text-text cursor-pointer"
       >
         <span className="flex items-center justify-center w-4 h-[18px] shrink-0">
-          {running ? <Spinner className="text-claude" /> : <ChevronRightIcon size="xs" className={cn('transition-transform', expanded && 'rotate-90')} />}
+          {running ? (
+            <Spinner className="text-claude" />
+          ) : (
+            <ChevronRightIcon size="xs" className={cn('transition-transform', expanded && 'rotate-90')} />
+          )}
         </span>
-        <span className="flex-1 truncate leading-[18px]">{summarizeTools(tools.map((tool) => describeTool(tool, repoPath)))}</span>
-        {failed > 0 && <span className="shrink-0 px-1.5 rounded bg-deleted/12 text-[10.5px] leading-4 text-deleted">{failed} failed</span>}
+        <span className="flex-1 truncate leading-[18px]">
+          {summarizeTools(tools.map((tool) => describeTool(tool, repoPath)))}
+        </span>
+        {failed > 0 && (
+          <span className="shrink-0 px-1.5 rounded bg-deleted/12 text-[10.5px] leading-4 text-deleted">
+            {failed} failed
+          </span>
+        )}
       </button>
       {expanded && <div className="flex flex-col ml-[7px] pl-[13px] border-l border-border-muted">{rows}</div>}
     </div>
@@ -273,7 +323,9 @@ function ThoughtRow(props: { item: Extract<ActivityItem, { kind: 'thought' }>; l
       <div className="flex flex-col gap-1 px-3 py-2.5 rounded-lg bg-claude/6 border border-claude/25">
         <div className="flex items-center gap-1.5 text-claude">
           <span className="font-medium">Thinking…</span>
-          <span className="ml-auto text-text-muted tabular-nums">{item.startedAt ? formatElapsed(now - item.startedAt) : null}</span>
+          <span className="ml-auto text-text-muted tabular-nums">
+            {item.startedAt ? formatElapsed(now - item.startedAt) : null}
+          </span>
         </div>
         <div ref={textRef} className="max-h-48 overflow-y-auto italic leading-[18px] text-text-secondary">
           <MarkdownContent content={item.text.trim()} />
@@ -282,15 +334,23 @@ function ThoughtRow(props: { item: Extract<ActivityItem, { kind: 'thought' }>; l
     );
   }
 
-  const seconds = item.startedAt && item.endedAt ? Math.max(1, Math.round((item.endedAt - item.startedAt) / 1000)) : null;
+  const seconds =
+    item.startedAt && item.endedAt ? Math.max(1, Math.round((item.endedAt - item.startedAt) / 1000)) : null;
   return (
     <div className="flex flex-col gap-1">
-      <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-1.5 text-text-muted hover:text-text cursor-pointer text-left" aria-expanded={open}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-1.5 text-text-muted hover:text-text cursor-pointer text-left"
+        aria-expanded={open}
+      >
         <ChevronRightIcon size="xs" className={cn('transition-transform', open && 'rotate-90')} />
         <span className="font-medium">{seconds ? `Thought for ${seconds}s` : 'Thought'}</span>
       </button>
       {open ? (
-        <div className="pl-4 italic leading-[18px] text-text-secondary"><MarkdownContent content={item.text.trim()} /></div>
+        <div className="pl-4 italic leading-[18px] text-text-secondary">
+          <MarkdownContent content={item.text.trim()} />
+        </div>
       ) : (
         <InlineMarkdown text={firstLine(item.text)} className="pl-4 truncate italic text-text-muted" />
       )}
@@ -341,7 +401,14 @@ function toBlocks(items: ActivityItem[]): Block[] {
   return blocks;
 }
 
-export function Timeline(props: { items: ActivityItem[]; running: boolean; startedAt: number; now: number; repoPath: string; runRef: string | null }) {
+export function Timeline(props: {
+  items: ActivityItem[];
+  running: boolean;
+  startedAt: number;
+  now: number;
+  repoPath: string;
+  runRef: string | null;
+}) {
   const { items, running, startedAt, now, repoPath, runRef } = props;
   const blocks = useMemo(() => toBlocks(items), [items]);
   const [initial] = useState(() => new Set(items.map((item) => item.id)));
@@ -352,7 +419,16 @@ export function Timeline(props: { items: ActivityItem[]; running: boolean; start
       {blocks.map((block, index) => {
         const live = running && index === blocks.length - 1;
         if (block.kind === 'tools') {
-          return <ToolGroup key={`tools-${block.id}`} tools={block.tools} live={live} startedAt={startedAt} repoPath={repoPath} isFresh={isFresh} />;
+          return (
+            <ToolGroup
+              key={`tools-${block.id}`}
+              tools={block.tools}
+              live={live}
+              startedAt={startedAt}
+              repoPath={repoPath}
+              isFresh={isFresh}
+            />
+          );
         }
         const { item } = block;
         return (
@@ -379,16 +455,28 @@ function PlanCard(props: { plan: ActivityLog['plan'] }) {
     <div className="flex flex-col gap-1.5 px-3 py-2.5 rounded-lg border border-border bg-bg-secondary">
       <div className="flex items-center justify-between font-medium text-text-secondary">
         Plan
-        <span className="font-normal text-text-muted">{done} of {plan.length}</span>
+        <span className="font-normal text-text-muted">
+          {done} of {plan.length}
+        </span>
       </div>
       {plan.map((entry, index) => (
         <div key={index} className="flex items-start gap-2">
           <span className="flex items-center h-4 shrink-0">
             {entry.status === 'completed' && <CheckIcon size="sm" className="text-added" />}
             {entry.status === 'in_progress' && <Spinner className="text-claude" />}
-            {entry.status !== 'completed' && entry.status !== 'in_progress' && <span className="w-3 h-3 rounded-full border-[1.5px] border-control-border" />}
+            {entry.status !== 'completed' && entry.status !== 'in_progress' && (
+              <span className="w-3 h-3 rounded-full border-[1.5px] border-control-border" />
+            )}
           </span>
-          <span className={cn('leading-4', entry.status === 'completed' && 'text-text-muted line-through', entry.status === 'in_progress' && 'font-medium')}>{entry.content}</span>
+          <span
+            className={cn(
+              'leading-4',
+              entry.status === 'completed' && 'text-text-muted line-through',
+              entry.status === 'in_progress' && 'font-medium',
+            )}
+          >
+            {entry.content}
+          </span>
         </div>
       ))}
     </div>
@@ -398,7 +486,10 @@ function PlanCard(props: { plan: ActivityLog['plan'] }) {
 interface ShownRun {
   key: string;
   title: string | null;
-  activity: Pick<RunActivity, 'items' | 'plan' | 'agentId' | 'model' | 'actionKind' | 'startedAt' | 'endedAt' | 'outcome' | 'ref'> & { waiting?: boolean; preparing?: boolean };
+  activity: Pick<
+    RunActivity,
+    'items' | 'plan' | 'agentId' | 'model' | 'actionKind' | 'startedAt' | 'endedAt' | 'outcome' | 'ref'
+  > & { waiting?: boolean; preparing?: boolean };
   /** Comments are only tracked for runs this window watched. */
   live: RunActivity | null;
 }
@@ -436,7 +527,13 @@ function toMarkdown(activity: ShownRun['activity'], repoPath: string) {
   const lines: string[] = [];
   for (const item of activity.items) {
     if (item.kind === 'thought') {
-      lines.push(item.text.trim().split('\n').map((line) => `> ${line}`).join('\n'));
+      lines.push(
+        item.text
+          .trim()
+          .split('\n')
+          .map((line) => `> ${line}`)
+          .join('\n'),
+      );
     } else if (item.kind === 'text') {
       lines.push(item.text.trim());
     } else if (item.kind === 'tool') {
@@ -466,7 +563,9 @@ export function useRepoChats(repoPath: string) {
 
 function useShownRun(repoPath: string, selected: string | null): ShownRun | null | 'loading' {
   const live = useRunActivity((state) =>
-    selected ? Object.values(state.byRun).find((activity) => activity.chatId === selected) ?? null : latestActivity(state.byRun, repoPath),
+    selected
+      ? (Object.values(state.byRun).find((activity) => activity.chatId === selected) ?? null)
+      : latestActivity(state.byRun, repoPath),
   );
   const viewRef = useCurrentViewRef();
   const ref = live?.ref ?? viewRef;
@@ -489,13 +588,18 @@ function useShownRun(repoPath: string, selected: string | null): ShownRun | null
 
   const key = selected ?? live?.chatId ?? refChats[0]?.id ?? null;
   const fromLive = !!live && (key === null || key === live.chatId);
-  const chat = fromLive ? null : allChats.find((item) => item.id === key) ?? refChats.find((item) => item.id === key) ?? null;
+  const chat = fromLive
+    ? null
+    : (allChats.find((item) => item.id === key) ?? refChats.find((item) => item.id === key) ?? null);
   const { data: messages } = useQuery({
     queryKey: ['chat-messages', chat?.id],
     queryFn: () => tauri.getChatMessages(chat!.id),
     enabled: !!chat,
   });
-  const saved = useMemo(() => (messages ? { ...logFromMessages(messages), model: modelFromMessages(messages) } : null), [messages]);
+  const saved = useMemo(
+    () => (messages ? { ...logFromMessages(messages), model: modelFromMessages(messages) } : null),
+    [messages],
+  );
 
   if (fromLive && live) {
     const liveChat = allChats.find((item) => item.id === live.chatId);
@@ -560,7 +664,11 @@ export function RunView(props: { repoPath: string; selected: string | null }) {
   return (
     <>
       <RunModelLine agentId={shown.activity.agentId} model={shown.activity.model} />
-      {running ? <LiveRun key={shown.key} shown={shown} repoPath={repoPath} /> : <FinishedRun key={shown.key} shown={shown} repoPath={repoPath} />}
+      {running ? (
+        <LiveRun key={shown.key} shown={shown} repoPath={repoPath} />
+      ) : (
+        <FinishedRun key={shown.key} shown={shown} repoPath={repoPath} />
+      )}
     </>
   );
 }
@@ -593,16 +701,33 @@ function LiveRun(props: { shown: ShownRun; repoPath: string }) {
         {activity.items.length === 0 && (
           <div className="flex items-center gap-2 text-text-muted">
             <Spinner className="text-claude" />
-            {activity.preparing ? 'Getting the pull request’s code ready…' : activity.waiting ? 'Waiting for the run in another window on this project to finish…' : 'Starting…'}
+            {activity.preparing
+              ? 'Getting the pull request’s code ready…'
+              : activity.waiting
+                ? 'Waiting for the run in another window on this project to finish…'
+                : 'Starting…'}
           </div>
         )}
-        <Timeline items={activity.items} running startedAt={activity.startedAt} now={now} repoPath={repoPath} runRef={activity.ref} />
+        <Timeline
+          items={activity.items}
+          running
+          startedAt={activity.startedAt}
+          now={now}
+          repoPath={repoPath}
+          runRef={activity.ref}
+        />
       </div>
       {waiting > 0 && (
         <div className="flex items-center gap-2 h-10 shrink-0 px-3.5 border-t border-border bg-claude/8">
           <span className="w-1.5 h-1.5 rounded-full bg-claude" />
-          <span className="flex-1 min-w-0 truncate text-text">{agentMeta(activity.agentId).short} is waiting for your approval</span>
-          <button type="button" onClick={() => showApprovals(repoPath)} className={cn(buttonOutline, 'h-6 px-2 text-xs')}>
+          <span className="flex-1 min-w-0 truncate text-text">
+            {agentMeta(activity.agentId).short} is waiting for your approval
+          </span>
+          <button
+            type="button"
+            onClick={() => showApprovals(repoPath)}
+            className={cn(buttonOutline, 'h-6 px-2 text-xs')}
+          >
             Review
           </button>
         </div>
@@ -619,7 +744,8 @@ function LiveRun(props: { shown: ShownRun; repoPath: string }) {
           </button>
         )}
         <span className="ml-auto text-text-muted tabular-nums">
-          {formatElapsed(now - activity.startedAt)} · {plural(toolCount(activity), 'step')} · {plural(activity.items.filter((item) => item.kind === 'comment').length, 'comment')}
+          {formatElapsed(now - activity.startedAt)} · {plural(toolCount(activity), 'step')} ·{' '}
+          {plural(activity.items.filter((item) => item.kind === 'comment').length, 'comment')}
         </span>
       </div>
     </>
@@ -678,7 +804,10 @@ function FinishedRun(props: { shown: ShownRun; repoPath: string }) {
   const [copied, setCopied] = useState(false);
   const tools = toolCount(activity);
   const files = filesRead(activity, repoPath).length;
-  const again = !!live && (activity.outcome === 'failed' || activity.outcome === 'stopped') && canRunAgain(live.runId) ? live.runId : null;
+  const again =
+    !!live && (activity.outcome === 'failed' || activity.outcome === 'stopped') && canRunAgain(live.runId)
+      ? live.runId
+      : null;
 
   const facts = [
     activity.endedAt ? `Took ${formatDuration(activity.endedAt - activity.startedAt)}` : null,
@@ -688,10 +817,13 @@ function FinishedRun(props: { shown: ShownRun; repoPath: string }) {
   ].filter(Boolean);
 
   const copy = () => {
-    void navigator.clipboard.writeText(toMarkdown(activity, repoPath)).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => undefined);
+    void navigator.clipboard
+      .writeText(toMarkdown(activity, repoPath))
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => undefined);
   };
 
   return (
@@ -701,15 +833,30 @@ function FinishedRun(props: { shown: ShownRun; repoPath: string }) {
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
           <div className="text-[13px] font-semibold leading-5">{outcomeTitle(activity, name)}</div>
           <div className="text-text-muted leading-4">{facts.join(' · ')}</div>
-          {shown.title && <div className="truncate text-text-muted leading-4" title={shown.title}>{shown.title} · {ago(activity.endedAt ?? activity.startedAt)}</div>}
+          {shown.title && (
+            <div className="truncate text-text-muted leading-4" title={shown.title}>
+              {shown.title} · {ago(activity.endedAt ?? activity.startedAt)}
+            </div>
+          )}
         </div>
         {again && (
-          <button type="button" onClick={() => void runAgain(again)} className={cn(buttonOutline, 'h-6 px-2 text-xs')} title="Same request, comments and model">
+          <button
+            type="button"
+            onClick={() => void runAgain(again)}
+            className={cn(buttonOutline, 'h-6 px-2 text-xs')}
+            title="Same request, comments and model"
+          >
             <RefreshIcon size="xs" />
             Run again
           </button>
         )}
-        <button type="button" onClick={copy} className={buttonIcon} aria-label="Copy as Markdown" title={copied ? 'Copied' : 'Copy as Markdown'}>
+        <button
+          type="button"
+          onClick={copy}
+          className={buttonIcon}
+          aria-label="Copy as Markdown"
+          title={copied ? 'Copied' : 'Copy as Markdown'}
+        >
           {copied ? <CheckIcon size="sm" className="text-added" /> : <CopyIcon size="sm" />}
         </button>
       </div>
@@ -735,7 +882,17 @@ function FinishedRun(props: { shown: ShownRun; repoPath: string }) {
               <InlineMarkdown text={firstLine(comment.body)} className="min-w-0 truncate text-text-secondary" />
             </button>
           ))}
-          <button type="button" className={cn(buttonClaudeSolid, 'self-start mt-1')} onClick={() => openRunResult(repoPath, activity.ref, comments.map((item) => item.id))}>
+          <button
+            type="button"
+            className={cn(buttonClaudeSolid, 'self-start mt-1')}
+            onClick={() =>
+              openRunResult(
+                repoPath,
+                activity.ref,
+                comments.map((item) => item.id),
+              )
+            }
+          >
             Show {comments.length === 1 ? 'the comment' : `all ${comments.length} comments`}
           </button>
         </div>
@@ -751,11 +908,20 @@ function FinishedRun(props: { shown: ShownRun; repoPath: string }) {
           >
             <ChevronRightIcon size="xs" className={cn('transition-transform', showSteps && 'rotate-90')} />
             {showSteps ? 'Steps' : `Show how ${name} got there`}
-            <span className="ml-auto font-normal text-text-muted">{tools} step{tools === 1 ? '' : 's'}</span>
+            <span className="ml-auto font-normal text-text-muted">
+              {tools} step{tools === 1 ? '' : 's'}
+            </span>
           </button>
           {showSteps && (
             <div className="flex flex-col gap-3 px-3.5 pb-4">
-              <Timeline items={steps} running={false} startedAt={activity.startedAt} now={Date.now()} repoPath={repoPath} runRef={activity.ref} />
+              <Timeline
+                items={steps}
+                running={false}
+                startedAt={activity.startedAt}
+                now={Date.now()}
+                repoPath={repoPath}
+                runRef={activity.ref}
+              />
             </div>
           )}
         </div>
@@ -783,7 +949,11 @@ export function HistoryList(props: { repoPath: string; currentKey: string | null
   );
 
   if (isLoading) {
-    return <div className="flex-1 flex items-center justify-center"><Spinner className="text-text-muted" /></div>;
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <Spinner className="text-text-muted" />
+      </div>
+    );
   }
   if (!chats || chats.length === 0) {
     return (
@@ -841,7 +1011,7 @@ function dayLabel(at: number) {
 
 function HistoryRow(props: { chat: Chat; title: string; view: string | null; current: boolean; running: boolean }) {
   const { chat, title, view, current, running } = props;
-  const Icon = chat.kind === 'conversation' ? CommentIcon : MODE_ICONS[chat.mode] ?? SparkleIcon;
+  const Icon = chat.kind === 'conversation' ? CommentIcon : (MODE_ICONS[chat.mode] ?? SparkleIcon);
   const startedAt = Date.parse(chat.createdAt);
   const took = Date.parse(chat.updatedAt) - startedAt;
   const time = new Date(startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -850,7 +1020,10 @@ function HistoryRow(props: { chat: Chat; title: string; view: string | null; cur
     <button
       type="button"
       onClick={() => showRunDetails(chat.id)}
-      className={cn('flex items-start gap-2.5 w-full px-2 py-2 rounded-md text-left cursor-pointer', current ? 'bg-selected' : 'hover:bg-hover')}
+      className={cn(
+        'flex items-start gap-2.5 w-full px-2 py-2 rounded-md text-left cursor-pointer',
+        current ? 'bg-selected' : 'hover:bg-hover',
+      )}
     >
       <span className="flex items-center justify-center w-4 h-[18px] shrink-0 text-text-muted">
         {running ? <Spinner className="text-claude" /> : <Icon size="sm" />}
@@ -858,7 +1031,9 @@ function HistoryRow(props: { chat: Chat; title: string; view: string | null; cur
       <span className="flex-1 min-w-0 flex flex-col gap-0.5">
         <span className="truncate leading-[18px] text-text">{title}</span>
         <span className="truncate text-text-muted">
-          {agentMeta(chat.agentId).short}{view && !title.includes(view) ? ` · ${view}` : ''} · {time}{running ? ' · running' : took >= 1000 ? ` · ${formatDuration(took)}` : ''}
+          {agentMeta(chat.agentId).short}
+          {view && !title.includes(view) ? ` · ${view}` : ''} · {time}
+          {running ? ' · running' : took >= 1000 ? ` · ${formatDuration(took)}` : ''}
         </span>
       </span>
     </button>
@@ -886,17 +1061,35 @@ export function ActivityPeek(props: { runId: string; onOpen: () => void }) {
     <div className="flex flex-col text-xs">
       <div className="flex flex-col gap-2 px-3.5 pt-3 pb-3">
         <div className="flex items-center gap-2">
-          <span className="font-semibold">{activity.model ? runModelLabel(catalog, activity.model) : agentMeta(activity.agentId).short}</span>
-          <span className="ml-auto text-text-secondary">{comments.length} comment{comments.length === 1 ? '' : 's'}</span>
+          <span className="font-semibold">
+            {activity.model ? runModelLabel(catalog, activity.model) : agentMeta(activity.agentId).short}
+          </span>
+          <span className="ml-auto text-text-secondary">
+            {comments.length} comment{comments.length === 1 ? '' : 's'}
+          </span>
         </div>
         {activity.plan.length > 0 && (
           <>
             <div className="text-text-secondary truncate">
-              Step {Math.min(done + 1, activity.plan.length)} of {activity.plan.length}{step ? `: ${step.content}` : ''}
+              Step {Math.min(done + 1, activity.plan.length)} of {activity.plan.length}
+              {step ? `: ${step.content}` : ''}
             </div>
-            <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${activity.plan.length}, minmax(0, 1fr))` }}>
+            <div
+              className="grid gap-1"
+              style={{ gridTemplateColumns: `repeat(${activity.plan.length}, minmax(0, 1fr))` }}
+            >
               {activity.plan.map((entry, index) => (
-                <span key={index} className={cn('h-1 rounded-full', entry.status === 'completed' ? 'bg-added' : entry.status === 'in_progress' ? 'bg-claude' : 'bg-fill')} />
+                <span
+                  key={index}
+                  className={cn(
+                    'h-1 rounded-full',
+                    entry.status === 'completed'
+                      ? 'bg-added'
+                      : entry.status === 'in_progress'
+                        ? 'bg-claude'
+                        : 'bg-fill',
+                  )}
+                />
               ))}
             </div>
           </>
@@ -905,7 +1098,11 @@ export function ActivityPeek(props: { runId: string; onOpen: () => void }) {
       {(thought || lastTool) && (
         <div className="flex flex-col gap-1.5 px-3.5 py-3 border-t border-border-muted bg-bg-secondary">
           <div className="text-[11px] font-medium text-text-muted">Now</div>
-          {thought && <div className="line-clamp-3 italic leading-[18px] text-text-secondary">{thought.length > 220 ? `…${thought.slice(-220)}` : thought}</div>}
+          {thought && (
+            <div className="line-clamp-3 italic leading-[18px] text-text-secondary">
+              {thought.length > 220 ? `…${thought.slice(-220)}` : thought}
+            </div>
+          )}
           {lastTool && lastLabel && (
             <div className="flex items-center gap-2 min-w-0">
               <ToolGlyph tool={lastTool} label={lastLabel} />
@@ -921,7 +1118,11 @@ export function ActivityPeek(props: { runId: string; onOpen: () => void }) {
           {comments.slice(-4).map((comment) => (
             <div key={comment.id} className="flex items-center gap-2 min-w-0">
               {activity.ref && (
-                <button type="button" onClick={() => goToThread(repoPath, { ref: activity.ref!, threadId: comment.id })} className="shrink-0 font-mono text-[11px] text-accent hover:underline cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => goToThread(repoPath, { ref: activity.ref!, threadId: comment.id })}
+                  className="shrink-0 font-mono text-[11px] text-accent hover:underline cursor-pointer"
+                >
                   {commentLabel(comment)}
                 </button>
               )}
@@ -948,14 +1149,23 @@ export function ActivityPeek(props: { runId: string; onOpen: () => void }) {
 export function AgentReadingDot(props: { path: string }) {
   const { path } = props;
   const repoPath = useRepoPath();
-  const reader = useRunActivity((state) =>
-    projectActivities(state.byRun, repoPath).find((activity) => activity.outcome === 'running' && currentFile(activity, repoPath) === path)?.agentId ?? null,
+  const reader = useRunActivity(
+    (state) =>
+      projectActivities(state.byRun, repoPath).find(
+        (activity) => activity.outcome === 'running' && currentFile(activity, repoPath) === path,
+      )?.agentId ?? null,
   );
   if (!reader) {
     return null;
   }
   const name = agentMeta(reader).short;
-  return <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-claude animate-pulse" title={`${name} is reading this file`} aria-label={`${name} is reading this file`} />;
+  return (
+    <span
+      className="shrink-0 w-1.5 h-1.5 rounded-full bg-claude animate-pulse"
+      title={`${name} is reading this file`}
+      aria-label={`${name} is reading this file`}
+    />
+  );
 }
 
 /** Hover card on the status pill when several runs go in the project: each, where it is, and a way there. */
@@ -975,7 +1185,9 @@ export function RunningList(props: { repoPath: string; onPick: () => void }) {
               <span className="font-medium">{runLabel(run.action, name, !!run.context.conversation)}</span>
               {run.ref && <span className="text-text-secondary"> · {runViewLabel(repoPath, run.ref)}</span>}
             </span>
-            {run.startedAt && <span className="shrink-0 text-text-muted tabular-nums">{formatElapsed(now - run.startedAt)}</span>}
+            {run.startedAt && (
+              <span className="shrink-0 text-text-muted tabular-nums">{formatElapsed(now - run.startedAt)}</span>
+            )}
             {run.ref && (
               <button
                 type="button"

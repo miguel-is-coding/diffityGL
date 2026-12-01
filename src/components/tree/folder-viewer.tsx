@@ -56,7 +56,11 @@ export function FolderViewer(props: FolderViewerProps) {
                 onClick={() => onNavigate(entry.path, entry.type === 'tree' ? 'dir' : 'file')}
                 title={entry.path}
               >
-                {entry.type === 'tree' ? <FolderIcon open={false} /> : <FileIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" />}
+                {entry.type === 'tree' ? (
+                  <FolderIcon open={false} />
+                ) : (
+                  <FileIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" />
+                )}
                 <span className="min-w-0 truncate">{entry.name}</span>
                 {status && <StatusLetter status={status} />}
               </button>

@@ -40,7 +40,13 @@ describe('releasesFrom', () => {
     expect(
       releasesFrom([
         { tag_name: 'v0.0.9', body: '- Draft', published_at: null, draft: true },
-        { tag_name: 'v0.0.8', body: '- Links in notes\n- Fixed a bug', published_at: '2026-10-02T11:00:00Z', draft: false, prerelease: false },
+        {
+          tag_name: 'v0.0.8',
+          body: '- Links in notes\n- Fixed a bug',
+          published_at: '2026-10-02T11:00:00Z',
+          draft: false,
+          prerelease: false,
+        },
         { tag_name: 'v0.0.8-beta', published_at: '2026-10-01T00:00:00Z', prerelease: true },
         { tag_name: 'v0.0.7', body: null, published_at: '2026-10-01T17:01:45Z' },
       ]),

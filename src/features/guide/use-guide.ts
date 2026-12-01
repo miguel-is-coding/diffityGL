@@ -23,8 +23,17 @@ export interface GuidePullRequest {
   body: string;
 }
 
-export function startGuide(repoPath: string, ref: string, sessionId: string | null, pick: RunPick, pr?: GuidePullRequest | null) {
-  enqueueClaude({ kind: 'guide', ref, title: pr?.title, description: pr?.body || undefined }, { repoPath, sessionId, pick });
+export function startGuide(
+  repoPath: string,
+  ref: string,
+  sessionId: string | null,
+  pick: RunPick,
+  pr?: GuidePullRequest | null,
+) {
+  enqueueClaude(
+    { kind: 'guide', ref, title: pr?.title, description: pr?.body || undefined },
+    { repoPath, sessionId, pick },
+  );
 }
 
 export async function deleteGuide(sessionId: string) {
@@ -34,5 +43,10 @@ export async function deleteGuide(sessionId: string) {
 
 /** The run writing (or queued to write) a guide for this view. */
 export function useGuideRun(repoPath: string, ref: string): ClaudeRun | null {
-  return useClaude((state) => state.runs.find((run) => run.action.kind === 'guide' && run.action.ref === ref && run.context.repoPath === repoPath) ?? null);
+  return useClaude(
+    (state) =>
+      state.runs.find(
+        (run) => run.action.kind === 'guide' && run.action.ref === ref && run.context.repoPath === repoPath,
+      ) ?? null,
+  );
 }

@@ -39,7 +39,10 @@ export function setRailProjects(rail: string[]) {
 }
 
 export function rememberFolder(path: string) {
-  const folders = [path, ...useProjectDirectory.getState().folders.filter((item) => item !== path)].slice(0, MAX_FOLDERS);
+  const folders = [path, ...useProjectDirectory.getState().folders.filter((item) => item !== path)].slice(
+    0,
+    MAX_FOLDERS,
+  );
   useProjectDirectory.setState({ folders });
   try {
     localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
@@ -117,7 +120,12 @@ export function mentionedProjects(body: string, projects: KnownProject[]): Known
 }
 
 /** What an agent working in `repoPath` may read: the other projects of its group, then the projects mentioned in `texts`. */
-export function linkedProjects(repoPath: string, texts: string[], projects: KnownProject[] = knownProjects(), groups: ProjectGroup[] = getGroups()): LinkedProject[] {
+export function linkedProjects(
+  repoPath: string,
+  texts: string[],
+  projects: KnownProject[] = knownProjects(),
+  groups: ProjectGroup[] = getGroups(),
+): LinkedProject[] {
   const result: LinkedProject[] = [];
   const add = (path: string, reason: LinkedProject['reason']) => {
     if (path === repoPath || result.some((project) => project.path === path)) {

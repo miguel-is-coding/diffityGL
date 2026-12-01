@@ -91,7 +91,10 @@ function summarizeFailure(lines: string[]) {
 
 /** Condenses fetch/pull/push output into a line short enough for a toast. */
 export function summarizeGitOp(op: GitOp, ok: boolean, output: string): string | undefined {
-  const lines = output.split('\n').map((line) => line.trimEnd()).filter((line) => line.trim());
+  const lines = output
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim());
   if (ok) {
     return summarizeSuccess(op, lines);
   }

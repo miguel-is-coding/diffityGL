@@ -54,7 +54,9 @@ function CommitHeader(props: { sha: string }) {
   }
   return (
     <div className="min-w-0">
-      <h2 className="text-[15px] font-semibold leading-6 text-text break-words">{commit?.message ?? `Commit ${sha.slice(0, 7)}`}</h2>
+      <h2 className="text-[15px] font-semibold leading-6 text-text break-words">
+        {commit?.message ?? `Commit ${sha.slice(0, 7)}`}
+      </h2>
       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
         {commit && (
           <>
@@ -149,9 +151,8 @@ export function useUncommittedPathsReady(enabled: boolean) {
   if (!enabled || ready) {
     return;
   }
-  const pending = signature === null
-    ? client.fetchQuery(gitStatusOptions())
-    : client.fetchQuery(uncommittedFilesOptions(signature));
+  const pending =
+    signature === null ? client.fetchQuery(gitStatusOptions()) : client.fetchQuery(uncommittedFilesOptions(signature));
   throw pending.catch(() => undefined);
 }
 
@@ -204,10 +205,18 @@ function PrBehindNotice(props: { pr: PullRequest }) {
   return (
     <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-bg-secondary text-[13px] text-text-secondary">
       <span className="w-1.5 h-1.5 rounded-full bg-deleted shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1 truncate" title="Reviews and comments use your local copy, and GitHub only takes comments on the PR's latest commit">
-        Your copy is at <code className="font-mono text-xs text-text">{local.slice(0, 7)}</code>, but #{pr.number} is at <code className="font-mono text-xs text-text">{pr.headSha.slice(0, 7)}</code>. This diff may be out of date.
+      <span
+        className="min-w-0 flex-1 truncate"
+        title="Reviews and comments use your local copy, and GitHub only takes comments on the PR's latest commit"
+      >
+        Your copy is at <code className="font-mono text-xs text-text">{local.slice(0, 7)}</code>, but #{pr.number} is at{' '}
+        <code className="font-mono text-xs text-text">{pr.headSha.slice(0, 7)}</code>. This diff may be out of date.
       </span>
-      <button onClick={() => void update(false)} disabled={busy} className={cn(buttonGhost, 'h-6 px-2 text-xs text-text')}>
+      <button
+        onClick={() => void update(false)}
+        disabled={busy}
+        className={cn(buttonGhost, 'h-6 px-2 text-xs text-text')}
+      >
         {busy && <Spinner />}
         Update
       </button>
@@ -256,12 +265,20 @@ function PrViewNotice(props: { pr: PullRequest; diffRef: string }) {
   return (
     <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-bg-secondary text-[13px] text-text-secondary">
       <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', behind ? 'bg-deleted' : 'bg-accent')} aria-hidden />
-      <span className="min-w-0 flex-1 truncate" title="Diffity fetched this pull request's commits without switching your branch. Your uncommitted changes and running agents are untouched.">
-        {behind
-          ? <>#{pr.number} has new commits since you opened it. This diff shows <code className="font-mono text-xs text-text">{shown?.slice(0, 7)}</code>.</>
-          : checkedOut
-            ? <>Also checked out here, on {branchPr?.headRef ?? 'its branch'}.</>
-            : <>Read-only. Your branch stays as it is.</>}
+      <span
+        className="min-w-0 flex-1 truncate"
+        title="Diffity fetched this pull request's commits without switching your branch. Your uncommitted changes and running agents are untouched."
+      >
+        {behind ? (
+          <>
+            #{pr.number} has new commits since you opened it. This diff shows{' '}
+            <code className="font-mono text-xs text-text">{shown?.slice(0, 7)}</code>.
+          </>
+        ) : checkedOut ? (
+          <>Also checked out here, on {branchPr?.headRef ?? 'its branch'}.</>
+        ) : (
+          <>Read-only. Your branch stays as it is.</>
+        )}
       </span>
       {behind && (
         <button onClick={() => void update()} disabled={busy} className={cn(buttonGhost, 'h-6 px-2 text-xs text-text')}>
@@ -270,11 +287,18 @@ function PrViewNotice(props: { pr: PullRequest; diffRef: string }) {
         </button>
       )}
       {!checkedOut && (
-        <CheckoutMenu repoPath={nav.repoPath} number={pr.number} stayOn={diffRef} title="Run the code, edit it or let an agent fix comments" />
+        <CheckoutMenu
+          repoPath={nav.repoPath}
+          number={pr.number}
+          stayOn={diffRef}
+          title="Run the code, edit it or let an agent fix comments"
+        />
       )}
       {!checkedOut && (
         <button
-          onClick={() => void closeReview(nav.repoPath, pr.number, () => nav.navigate(`${repoBase(nav.repoPath)}/overview`))}
+          onClick={() =>
+            void closeReview(nav.repoPath, pr.number, () => nav.navigate(`${repoBase(nav.repoPath)}/overview`))
+          }
           className={cn(buttonGhost, 'h-6 w-6 p-0 justify-center')}
           title="Close this review. Your comments are kept; open it again any time."
           aria-label={`Close review of #${pr.number}`}
@@ -401,14 +425,22 @@ export function DiffContextHeader(props: { diffRef: string }) {
   }
   const parts = isAllChangesRef(diffRef) ? { base: shortBase(diffRef), head: 'HEAD' } : rangeParts(diffRef);
   const base = parts.base;
-  const head = parts.head === 'HEAD' ? status?.branch ?? 'HEAD' : parts.head;
+  const head = parts.head === 'HEAD' ? (status?.branch ?? 'HEAD') : parts.head;
   return (
     <div className="flex items-center gap-x-2 gap-y-1 flex-wrap min-w-0 min-h-7 text-xs text-text-secondary">
       <GitCompareIcon size="sm" className="text-text-muted" />
       <span className="truncate">
-        {diffRef.includes('..') && !diffRef.includes('...')
-          ? <>Every change after <code className="font-mono text-text">{base}</code>, up to <code className="font-mono text-text">{head}</code></>
-          : <>Changes on <code className="font-mono text-text">{head}</code> since it split from <BasePicker diffRef={diffRef} base={base} /></>}
+        {diffRef.includes('..') && !diffRef.includes('...') ? (
+          <>
+            Every change after <code className="font-mono text-text">{base}</code>, up to{' '}
+            <code className="font-mono text-text">{head}</code>
+          </>
+        ) : (
+          <>
+            Changes on <code className="font-mono text-text">{head}</code> since it split from{' '}
+            <BasePicker diffRef={diffRef} base={base} />
+          </>
+        )}
       </span>
     </div>
   );

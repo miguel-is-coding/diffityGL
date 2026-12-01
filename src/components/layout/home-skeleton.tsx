@@ -9,7 +9,10 @@ import { NewTaskButton } from '../../features/tasks/task-list';
 /** The Up next bar while its decision is pending: same box and line heights as `Hero`, no text that could change. */
 function HeroSkeleton() {
   return (
-    <section aria-busy className="mt-6 flex items-center gap-4 rounded-xl border border-border bg-bg-secondary px-4 py-3.5">
+    <section
+      aria-busy
+      className="mt-6 flex items-center gap-4 rounded-xl border border-border bg-bg-secondary px-4 py-3.5"
+    >
       <Skeleton className="size-8 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center h-5">
@@ -44,7 +47,9 @@ function ListSkeleton(props: { rows: number }) {
         <Skeleton className="w-20 h-3" />
       </div>
       <ul className="-mx-3 mt-1">
-        {Array.from({ length: rows }, (_, index) => <ListRowSkeleton key={index} index={index} />)}
+        {Array.from({ length: rows }, (_, index) => (
+          <ListRowSkeleton key={index} index={index} />
+        ))}
       </ul>
     </section>
   );

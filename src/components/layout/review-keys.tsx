@@ -21,7 +21,13 @@ interface ReviewKeysProps {
 
 function isTyping(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
-  return !!element && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT' || element.isContentEditable);
+  return (
+    !!element &&
+    (element.tagName === 'INPUT' ||
+      element.tagName === 'TEXTAREA' ||
+      element.tagName === 'SELECT' ||
+      element.isContentEditable)
+  );
 }
 
 function threadElement(threadId: string): Element | null {
@@ -108,10 +114,19 @@ export function ReviewKeys(props: ReviewKeysProps) {
       }
       const busy = useClaude.getState().runs.some((run) => run.threadIds.includes(thread.id));
       if (resolved || thread.pending || busy) {
-        toast.info(busy ? 'An agent is already on this comment' : resolved ? 'This comment is resolved' : 'Submit the draft first');
+        toast.info(
+          busy
+            ? 'An agent is already on this comment'
+            : resolved
+              ? 'This comment is resolved'
+              : 'Submit the draft first',
+        );
         return;
       }
-      enqueueClaude({ kind: 'thread', threadId: thread.id }, { repoPath: state.repoPath, sessionId: thread.sessionId ?? null });
+      enqueueClaude(
+        { kind: 'thread', threadId: thread.id },
+        { repoPath: state.repoPath, sessionId: thread.sessionId ?? null },
+      );
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);

@@ -11,7 +11,11 @@ const patch = (line: string) => `diff --git a/a.ts b/a.ts
 `;
 
 describe('computeViewedState', () => {
-  const hashes = new Map([['a.ts', 'h2'], ['b.ts', 'h3'], ['c.ts', 'h4']]);
+  const hashes = new Map([
+    ['a.ts', 'h2'],
+    ['b.ts', 'h3'],
+    ['c.ts', 'h4'],
+  ]);
 
   it('keeps files whose diff is unchanged viewed', () => {
     const state = computeViewedState([{ filePath: 'b.ts', contentHash: 'h3', blobId: 'x' }], hashes);
@@ -20,11 +24,14 @@ describe('computeViewedState', () => {
   });
 
   it('flags files that changed after being viewed, unticked', () => {
-    const state = computeViewedState([
-      { filePath: 'a.ts', contentHash: 'h1', blobId: 'abc' },
-      { filePath: 'c.ts', contentHash: 'old', blobId: null },
-      { filePath: 'd.ts', contentHash: 'h9', blobId: 'def' },
-    ], hashes);
+    const state = computeViewedState(
+      [
+        { filePath: 'a.ts', contentHash: 'h1', blobId: 'abc' },
+        { filePath: 'c.ts', contentHash: 'old', blobId: null },
+        { filePath: 'd.ts', contentHash: 'h9', blobId: 'def' },
+      ],
+      hashes,
+    );
     expect(state.reviewed.size).toBe(0);
     expect(state.changed.get('a.ts')).toEqual({ canDiff: true });
     expect(state.changed.get('c.ts')).toEqual({ canDiff: false });
@@ -48,7 +55,8 @@ describe('fileHash', () => {
   });
 
   it('ignores hunk positions, so a rebase that shifts lines keeps the mark', () => {
-    const at = (start: number) => parseDiff(`diff --git a/a.ts b/a.ts
+    const at = (start: number) =>
+      parseDiff(`diff --git a/a.ts b/a.ts
 --- a/a.ts
 +++ b/a.ts
 @@ -${start},3 +${start},3 @@ function a() {
@@ -97,7 +105,11 @@ describe('legacy marks', () => {
     const file = parseDiff(patch('new')).files[0];
     const hashes = new Map([['a.ts', fileHash(file)]]);
     const legacy = new Map([['a.ts', legacyFileHash(file)]]);
-    const state = computeViewedState([{ filePath: 'a.ts', contentHash: legacyFileHash(file), blobId: 'x' }], hashes, legacy);
+    const state = computeViewedState(
+      [{ filePath: 'a.ts', contentHash: legacyFileHash(file), blobId: 'x' }],
+      hashes,
+      legacy,
+    );
     expect(state.reviewed.has('a.ts')).toBe(true);
     expect(state.upgrade).toEqual(['a.ts']);
   });

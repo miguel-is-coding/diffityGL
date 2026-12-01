@@ -1,4 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
 import { CheckIcon } from './icon';
@@ -126,7 +136,10 @@ export function Popover(props: PopoverProps) {
     <div
       ref={panelRef}
       role="menu"
-      className={cn('fixed z-[60] p-1 overflow-y-auto bg-overlay rounded-lg border border-overlay-border font-sans text-[13px] text-text', className)}
+      className={cn(
+        'fixed z-[60] p-1 overflow-y-auto bg-overlay rounded-lg border border-overlay-border font-sans text-[13px] text-text',
+        className,
+      )}
       style={{
         top: position ? position.top : -9999,
         bottom: position?.bottom,
@@ -192,14 +205,29 @@ export function MenuSeparator() {
   return <div className="my-1 -mx-1 border-t border-overlay-border" />;
 }
 
-export function ContextMenu(props: { position: { x: number; y: number } | null; onClose: () => void; width?: number; className?: string; children: ReactNode }) {
+export function ContextMenu(props: {
+  position: { x: number; y: number } | null;
+  onClose: () => void;
+  width?: number;
+  className?: string;
+  children: ReactNode;
+}) {
   const { position, onClose, width = 220, className, children } = props;
   const anchorRef = useRef<HTMLSpanElement>(null);
 
   return (
     <>
       {/* On the page itself: inside a transformed or contained parent, `fixed` would be relative to that parent. */}
-      {position && createPortal(<span ref={anchorRef} aria-hidden className="fixed w-0 h-0 pointer-events-none" style={{ left: position.x, top: position.y }} />, document.body)}
+      {position &&
+        createPortal(
+          <span
+            ref={anchorRef}
+            aria-hidden
+            className="fixed w-0 h-0 pointer-events-none"
+            style={{ left: position.x, top: position.y }}
+          />,
+          document.body,
+        )}
       <Popover open={position !== null} onClose={onClose} anchorRef={anchorRef} width={width} className={className}>
         {children}
       </Popover>

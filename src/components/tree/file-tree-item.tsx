@@ -68,7 +68,13 @@ export function CommentCount(props: { count: number }) {
 }
 
 export function ChangedSinceViewedDot() {
-  return <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-modified" title="Changed since you viewed it" aria-label="Changed since you viewed it" />;
+  return (
+    <span
+      className="shrink-0 w-1.5 h-1.5 rounded-full bg-modified"
+      title="Changed since you viewed it"
+      aria-label="Changed since you viewed it"
+    />
+  );
 }
 
 export function StatusLetter(props: { status: string }) {
@@ -76,7 +82,10 @@ export function StatusLetter(props: { status: string }) {
   const info = statusLetter(status);
 
   return (
-    <span className={cn('shrink-0 w-3 text-center font-mono text-[11px] font-semibold', info.className)} title={info.label}>
+    <span
+      className={cn('shrink-0 w-3 text-center font-mono text-[11px] font-semibold', info.className)}
+      title={info.label}
+    >
       {info.letter}
     </span>
   );
@@ -115,7 +124,7 @@ export function TreeItemMenu(props: TreeItemMenuProps) {
   const { path, position, onClose, onFocusFolder, isFile = false, binary = false } = props;
   const editor = useEditorName();
   const [params] = useSearchParams();
-  const viewRef = useLocation().pathname.endsWith('/diff') ? params.get('ref') ?? 'work' : 'work';
+  const viewRef = useLocation().pathname.endsWith('/diff') ? (params.get('ref') ?? 'work') : 'work';
 
   const run = (action: () => void) => () => {
     onClose();
@@ -128,11 +137,18 @@ export function TreeItemMenu(props: TreeItemMenuProps) {
         icon={<EditorIcon size="sm" />}
         label={`Open in ${editor}`}
         onSelect={run(() => {
-          openInEditor(path).catch((error) => toast.error('Could not open the editor', { description: errorMessage(error) }));
+          openInEditor(path).catch((error) =>
+            toast.error('Could not open the editor', { description: errorMessage(error) }),
+          );
         })}
       />
       <MenuSeparator />
-      <MenuItem icon={<CopyIcon size="sm" />} label="Copy relative path" hint={chord('C', { alt: true })} onSelect={run(() => copyRelativePath(path))} />
+      <MenuItem
+        icon={<CopyIcon size="sm" />}
+        label="Copy relative path"
+        hint={chord('C', { alt: true })}
+        onSelect={run(() => copyRelativePath(path))}
+      />
       <MenuItem icon={<CopyIcon size="sm" />} label="Copy absolute path" onSelect={run(() => copyAbsolutePath(path))} />
       {isFile && (
         <MenuItem
@@ -176,7 +192,22 @@ interface FileTreeRowProps {
 
 /** One row of the tree (a folder or a file), without its children; the context menu mounts only while open. */
 export function FileTreeRow(props: FileTreeRowProps) {
-  const { node, depth, active, reviewed, changedSinceViewed = false, diffIgnored = false, diffIgnoredHint = true, threadCount, status, expanded, onToggleDir, onCollapseDir, onExpandOnly, onFileClick } = props;
+  const {
+    node,
+    depth,
+    active,
+    reviewed,
+    changedSinceViewed = false,
+    diffIgnored = false,
+    diffIgnoredHint = true,
+    threadCount,
+    status,
+    expanded,
+    onToggleDir,
+    onCollapseDir,
+    onExpandOnly,
+    onFileClick,
+  } = props;
   const fileStatus = (node.type === 'file' ? node.file?.status : undefined) ?? status;
   const paddingLeft = BASE_PADDING + depth * INDENT;
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -205,14 +236,19 @@ export function FileTreeRow(props: FileTreeRowProps) {
           title={diffIgnored ? `${node.path} (ignored in diffs by .diffityignore)` : node.path}
         >
           <IndentGuides depth={depth} />
-          <span onClick={handleChevronClick} className="flex items-center justify-center w-4 h-4 shrink-0 rounded hover:bg-hover">
+          <span
+            onClick={handleChevronClick}
+            className="flex items-center justify-center w-4 h-4 shrink-0 rounded hover:bg-hover"
+          >
             <ChevronIcon expanded={expanded} />
           </span>
           <span className={cn('contents', diffIgnored && '[&>*]:opacity-50')}>
             <FolderIcon open={expanded} />
             <span className="truncate text-text">{node.name}</span>
           </span>
-          {diffIgnored && diffIgnoredHint && <span className="ml-auto shrink-0 text-[11px] text-text-muted">ignored in diffs</span>}
+          {diffIgnored && diffIgnoredHint && (
+            <span className="ml-auto shrink-0 text-[11px] text-text-muted">ignored in diffs</span>
+          )}
         </button>
         {menu && (
           <TreeItemMenu
@@ -236,15 +272,34 @@ export function FileTreeRow(props: FileTreeRowProps) {
         onContextMenu={openMenu}
       >
         <IndentGuides depth={depth} />
-        <FileIcon className={cn('w-3.5 h-3.5 shrink-0', active ? 'text-text-secondary' : 'text-text-muted', diffIgnored && 'opacity-50')} />
-        <span className={cn('flex-1 min-w-0 truncate', active ? 'text-text font-medium' : 'text-text', reviewed && 'text-text-muted line-through decoration-text-muted/60', diffIgnored && 'opacity-50')}>
+        <FileIcon
+          className={cn(
+            'w-3.5 h-3.5 shrink-0',
+            active ? 'text-text-secondary' : 'text-text-muted',
+            diffIgnored && 'opacity-50',
+          )}
+        />
+        <span
+          className={cn(
+            'flex-1 min-w-0 truncate',
+            active ? 'text-text font-medium' : 'text-text',
+            reviewed && 'text-text-muted line-through decoration-text-muted/60',
+            diffIgnored && 'opacity-50',
+          )}
+        >
           {node.name}
         </span>
-        {diffIgnored && diffIgnoredHint && <span className="shrink-0 text-[11px] text-text-muted">ignored in diffs</span>}
+        {diffIgnored && diffIgnoredHint && (
+          <span className="shrink-0 text-[11px] text-text-muted">ignored in diffs</span>
+        )}
         <AgentReadingDot path={node.path} />
         <CommentCount count={threadCount} />
         {changedSinceViewed && <ChangedSinceViewedDot />}
-        {reviewed && <span className="text-added text-[11px] shrink-0" title="Viewed">&#10003;</span>}
+        {reviewed && (
+          <span className="text-added text-[11px] shrink-0" title="Viewed">
+            &#10003;
+          </span>
+        )}
         {fileStatus && <StatusLetter status={fileStatus} />}
       </button>
       {menu && (
@@ -254,10 +309,14 @@ export function FileTreeRow(props: FileTreeRowProps) {
           binary={!!node.file?.isBinary}
           position={menu}
           onClose={() => setMenu(null)}
-          onFocusFolder={onExpandOnly ? () => {
-            const parts = node.path.split('/');
-            onExpandOnly(parts.length > 1 ? parts.slice(0, -1).join('/') : '');
-          } : undefined}
+          onFocusFolder={
+            onExpandOnly
+              ? () => {
+                  const parts = node.path.split('/');
+                  onExpandOnly(parts.length > 1 ? parts.slice(0, -1).join('/') : '');
+                }
+              : undefined
+          }
         />
       )}
     </>
@@ -300,24 +359,25 @@ export function FileTreeItem(props: FileTreeItemProps) {
         onExpandOnly={onExpandOnly}
         onFileClick={onFileClick}
       />
-      {expanded && node.children.map((child) => (
-        <FileTreeItem
-          key={child.path}
-          node={child}
-          depth={depth + 1}
-          activeFile={activeFile}
-          reviewedFiles={reviewedFiles}
-          dimmedFiles={dimmedFiles}
-          parentIgnored={ignored}
-          commentCountsByFile={commentCountsByFile}
-          statuses={statuses}
-          expandedDirs={expandedDirs}
-          onToggleDir={onToggleDir}
-          onCollapseDir={onCollapseDir}
-          onExpandOnly={onExpandOnly}
-          onFileClick={onFileClick}
-        />
-      ))}
+      {expanded &&
+        node.children.map((child) => (
+          <FileTreeItem
+            key={child.path}
+            node={child}
+            depth={depth + 1}
+            activeFile={activeFile}
+            reviewedFiles={reviewedFiles}
+            dimmedFiles={dimmedFiles}
+            parentIgnored={ignored}
+            commentCountsByFile={commentCountsByFile}
+            statuses={statuses}
+            expandedDirs={expandedDirs}
+            onToggleDir={onToggleDir}
+            onCollapseDir={onCollapseDir}
+            onExpandOnly={onExpandOnly}
+            onFileClick={onFileClick}
+          />
+        ))}
     </>
   );
 }

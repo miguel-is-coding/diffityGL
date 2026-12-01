@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { closeSettings, setSettingsSection, useUi, type SettingsSection } from '../../lib/ui-store';
 import { cn } from '../../lib/cn';
 import { GeneralPane } from './general-pane';
@@ -10,7 +17,19 @@ import { AboutPane } from './about-pane';
 import { DataPane } from './data-pane';
 import { TerminalPane } from './terminal-pane';
 import { TasksPane } from './tasks-pane';
-import { CodeIcon, GitBranchIcon, GitHubIcon, InfoIcon, KeyboardIcon, SearchIcon, SettingsIcon, SparkleIcon, TerminalIcon, TrashIcon, XIcon } from '../../components/ui/icon';
+import {
+  CodeIcon,
+  GitBranchIcon,
+  GitHubIcon,
+  InfoIcon,
+  KeyboardIcon,
+  SearchIcon,
+  SettingsIcon,
+  SparkleIcon,
+  TerminalIcon,
+  TrashIcon,
+  XIcon,
+} from '../../components/ui/icon';
 
 const LABELS: Record<SettingsSection, string> = {
   general: 'General',
@@ -62,13 +81,29 @@ const INDEX: { label: string; section: SettingsSection; keywords?: string }[] = 
   { label: 'GitHub account', section: 'github', keywords: 'sign in sign out login' },
   { label: 'Import from GitHub CLI', section: 'github', keywords: 'gh token' },
   { label: 'Personal access token', section: 'github', keywords: 'pat token keychain' },
-  { label: 'When I work on a pull request', section: 'github', keywords: 'view open check out checkout branch pr worktree read-only' },
-  { label: 'Worktree for agent edits', section: 'github', keywords: 'always automatic agent edit read-only pr worktree' },
+  {
+    label: 'When I work on a pull request',
+    section: 'github',
+    keywords: 'view open check out checkout branch pr worktree read-only',
+  },
+  {
+    label: 'Worktree for agent edits',
+    section: 'github',
+    keywords: 'always automatic agent edit read-only pr worktree',
+  },
   { label: 'Agents at once', section: 'tasks', keywords: 'parallel limit queue concurrent tasks worktrees' },
   { label: 'Task notifications', section: 'tasks', keywords: 'notify alert dock badge ready approval' },
   { label: 'Task folders', section: 'tasks', keywords: 'worktrees storage disk space clean up merged archive' },
-  { label: 'Agent models', section: 'agents', keywords: 'claude codex opencode pi model opus sonnet gpt effort thinking provider' },
-  { label: 'Terminal agents', section: 'terminal', keywords: 'claude code codex opencode pi cursor mcp cli terminal connect outside' },
+  {
+    label: 'Agent models',
+    section: 'agents',
+    keywords: 'claude codex opencode pi model opus sonnet gpt effort thinking provider',
+  },
+  {
+    label: 'Terminal agents',
+    section: 'terminal',
+    keywords: 'claude code codex opencode pi cursor mcp cli terminal connect outside',
+  },
   { label: 'Allow terminal agents', section: 'terminal', keywords: 'mcp access outside agents' },
   { label: 'diffity command', section: 'terminal', keywords: 'install cli shell path command line' },
   { label: 'Clear a project', section: 'data', keywords: 'delete comments chats purge remove storage' },
@@ -81,7 +116,9 @@ const INDEX: { label: string; section: SettingsSection; keywords?: string }[] = 
 
 function matches(query: string) {
   const needle = query.trim().toLowerCase();
-  return INDEX.filter((item) => `${item.label} ${item.keywords ?? ''} ${LABELS[item.section]}`.toLowerCase().includes(needle));
+  return INDEX.filter((item) =>
+    `${item.label} ${item.keywords ?? ''} ${LABELS[item.section]}`.toLowerCase().includes(needle),
+  );
 }
 
 function Pane(props: { section: SettingsSection }) {
@@ -114,7 +151,12 @@ function Pane(props: { section: SettingsSection }) {
   return <GeneralPane />;
 }
 
-function RailTab(props: { section: SettingsSection; active: boolean; onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => void; register: (node: HTMLButtonElement | null) => void }) {
+function RailTab(props: {
+  section: SettingsSection;
+  active: boolean;
+  onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => void;
+  register: (node: HTMLButtonElement | null) => void;
+}) {
   const { section, active, onKeyDown, register } = props;
   const Icon = ICONS[section];
 
@@ -182,7 +224,10 @@ function SettingsDialogBody() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 font-sans" onMouseDown={closeSettings}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 font-sans"
+      onMouseDown={closeSettings}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -226,7 +271,12 @@ function SettingsDialogBody() {
               {results.length === 0 && <p className="px-2 py-1 text-xs text-text-muted">Nothing matches.</p>}
             </div>
           ) : (
-            <div role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="flex flex-1 flex-col">
+            <div
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label="Settings sections"
+              className="flex flex-1 flex-col"
+            >
               {GROUPS.map((group) => (
                 <div key={group.label} className="mb-3 last:mb-0">
                   <p className="mb-1 px-2 text-[11px] font-semibold text-text-muted">{group.label}</p>
@@ -252,7 +302,11 @@ function SettingsDialogBody() {
             </div>
           )}
         </nav>
-        <div role="tabpanel" aria-label={LABELS[section]} className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 pb-6 pt-4">
+        <div
+          role="tabpanel"
+          aria-label={LABELS[section]}
+          className="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 pb-6 pt-4"
+        >
           <div className="mb-4 flex h-7 shrink-0 items-center justify-between">
             <h2 className="text-[15px] font-semibold text-text">{LABELS[section]}</h2>
             <button

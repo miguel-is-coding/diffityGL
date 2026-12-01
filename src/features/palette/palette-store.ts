@@ -45,13 +45,16 @@ export function usePageActions(owner: string, actions: PaletteAction[]) {
   useEffect(() => {
     usePalette.setState((state) => ({ pageActions: { ...state.pageActions, [owner]: actions } }));
   }, [owner, actions]);
-  useEffect(() => () => {
-    usePalette.setState((state) => {
-      const next = { ...state.pageActions };
-      delete next[owner];
-      return { pageActions: next };
-    });
-  }, [owner]);
+  useEffect(
+    () => () => {
+      usePalette.setState((state) => {
+        const next = { ...state.pageActions };
+        delete next[owner];
+        return { pageActions: next };
+      });
+    },
+    [owner],
+  );
 }
 
 export function useViewFiles(files: PaletteFile[] | null, reveal: (path: string) => void) {

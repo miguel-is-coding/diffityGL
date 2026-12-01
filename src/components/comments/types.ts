@@ -77,7 +77,15 @@ export interface LineRenderProps {
   threads?: CommentThread[];
   pendingSelection?: LineSelection | null;
   currentAuthor?: CommentAuthor;
-  onAddThread?: (filePath: string, side: CommentSide, startLine: number, endLine: number, body: string, author: CommentAuthor, options?: SubmitOptions) => void;
+  onAddThread?: (
+    filePath: string,
+    side: CommentSide,
+    startLine: number,
+    endLine: number,
+    body: string,
+    author: CommentAuthor,
+    options?: SubmitOptions,
+  ) => void;
   onCancelPending?: () => void;
   filePath?: string;
   onReply?: (threadId: string, body: string, author: CommentAuthor, options?: SubmitOptions) => void;

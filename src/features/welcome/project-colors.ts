@@ -65,7 +65,10 @@ function byId(id: string | undefined): ProjectColor | null {
   return PROJECT_COLORS.find((color) => color.id === id) ?? null;
 }
 
-export function projectColor(path: string, byPath: Record<string, string> = useProjectColors.getState().byPath): ProjectColor {
+export function projectColor(
+  path: string,
+  byPath: Record<string, string> = useProjectColors.getState().byPath,
+): ProjectColor {
   return byId(byPath[path]) ?? AUTO[hash(path) % AUTO.length];
 }
 
@@ -93,7 +96,8 @@ export function pickColors(paths: string[], byPath: Record<string, string>): Rec
     }
     const fewest = Math.min(...used.values());
     const start = hash(path) % AUTO.length;
-    const choice = [...AUTO.slice(start), ...AUTO.slice(0, start)].find((color) => used.get(color.id) === fewest) ?? AUTO[start];
+    const choice =
+      [...AUTO.slice(start), ...AUTO.slice(0, start)].find((color) => used.get(color.id) === fewest) ?? AUTO[start];
     next[path] = choice.id;
   }
   return next;

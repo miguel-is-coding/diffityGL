@@ -76,7 +76,8 @@ export function discardChangeCopy(view: WorkingView, path: string, status: FileS
       confirmLabel: 'Discard',
     };
   }
-  const detail = view === 'unstaged' ? 'Your staged edits to this file stay.' : 'This restores these lines from the last commit.';
+  const detail =
+    view === 'unstaged' ? 'Your staged edits to this file stay.' : 'This restores these lines from the last commit.';
   return {
     title: 'Discard change',
     message: `Discard this change in ${name}? ${detail} This can't be undone.`,

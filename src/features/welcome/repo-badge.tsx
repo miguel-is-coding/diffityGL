@@ -19,7 +19,8 @@ export function repoInitials(name: string) {
 export function projectInitials(name: string, others: string[]) {
   const parts = name.split(SEPARATORS).filter(Boolean);
   const first = parts[0]?.toLowerCase();
-  const shared = parts.length >= 2 && others.some((other) => other !== name && other.split(SEPARATORS)[0]?.toLowerCase() === first);
+  const shared =
+    parts.length >= 2 && others.some((other) => other !== name && other.split(SEPARATORS)[0]?.toLowerCase() === first);
   if (!shared) {
     return repoInitials(name);
   }
@@ -28,7 +29,12 @@ export function projectInitials(name: string, others: string[]) {
 }
 
 export function useProjectInitials(name: string) {
-  return useProjectDirectory((state) => projectInitials(name, state.rail.map((path) => path.split('/').filter(Boolean).pop() ?? '')));
+  return useProjectDirectory((state) =>
+    projectInitials(
+      name,
+      state.rail.map((path) => path.split('/').filter(Boolean).pop() ?? ''),
+    ),
+  );
 }
 
 /** A project's emoji or logo, or its initials on its colour; `solid` fills it, for the project that's open. */
@@ -44,7 +50,16 @@ export function RepoBadge(props: { name: string; path?: string; solid?: boolean;
   }
 
   if (logo && shown && !emoji) {
-    return <img aria-hidden alt="" src={logo} decoding="sync" draggable={false} className={cn('shrink-0', fill ? 'object-cover' : 'object-contain', className)} />;
+    return (
+      <img
+        aria-hidden
+        alt=""
+        src={logo}
+        decoding="sync"
+        draggable={false}
+        className={cn('shrink-0', fill ? 'object-cover' : 'object-contain', className)}
+      />
+    );
   }
 
   return (

@@ -81,7 +81,10 @@ function searchPattern(lines: FindLine[], query: string, options: FindOptions, l
   const source = options.regex ? query : escapeRegExp(query);
   let pattern: RegExp;
   try {
-    pattern = new RegExp(options.wholeWord ? `(?<!\\w)(?:${source})(?!\\w)` : source, options.caseSensitive ? 'g' : 'gi');
+    pattern = new RegExp(
+      options.wholeWord ? `(?<!\\w)(?:${source})(?!\\w)` : source,
+      options.caseSensitive ? 'g' : 'gi',
+    );
   } catch (error) {
     return { matches, truncated: false, error: patternError(error) };
   }
@@ -92,7 +95,13 @@ function searchPattern(lines: FindLine[], query: string, options: FindOptions, l
       if (found[0].length === 0) {
         continue;
       }
-      matches.push({ line: index, scope: line.scope, key: line.key, start: found.index, end: found.index + found[0].length });
+      matches.push({
+        line: index,
+        scope: line.scope,
+        key: line.key,
+        start: found.index,
+        end: found.index + found[0].length,
+      });
       if (matches.length >= limit) {
         return { matches, truncated: true };
       }
@@ -102,7 +111,12 @@ function searchPattern(lines: FindLine[], query: string, options: FindOptions, l
 }
 
 /** Searches `lines` for the query (plain text unless `regex`), case-insensitive unless asked, stopping at `limit` matches. */
-export function searchLines(lines: FindLine[], query: string, options: FindOptions, limit = FIND_MATCH_LIMIT): FindResult {
+export function searchLines(
+  lines: FindLine[],
+  query: string,
+  options: FindOptions,
+  limit = FIND_MATCH_LIMIT,
+): FindResult {
   const matches: FindMatch[] = [];
   if (!query) {
     return { matches, truncated: false };
@@ -171,7 +185,9 @@ export function carryCurrent(previous: FindMatch | null, matches: FindMatch[]): 
   if (!previous) {
     return -1;
   }
-  return matches.findIndex((match) => match.scope === previous.scope && match.key === previous.key && match.start === previous.start);
+  return matches.findIndex(
+    (match) => match.scope === previous.scope && match.key === previous.key && match.start === previous.start,
+  );
 }
 
 /** Text offsets of the rendered text of `element` (buttons such as "Show all" excluded), for building ranges. */

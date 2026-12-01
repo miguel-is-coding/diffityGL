@@ -32,7 +32,12 @@ interface FileTreeProps {
 
 const ROW_HEIGHT = 28;
 
-function visibleRows(nodes: TreeNode[], expanded: Set<string>, depth = 0, out: { node: TreeNode; depth: number }[] = []) {
+function visibleRows(
+  nodes: TreeNode[],
+  expanded: Set<string>,
+  depth = 0,
+  out: { node: TreeNode; depth: number }[] = [],
+) {
   for (const node of nodes) {
     out.push({ node, depth });
     if (node.type === 'dir' && expanded.has(node.path)) {
@@ -68,12 +73,12 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
 
   const allDirPaths = useMemo(() => collectAllDirPaths(tree), [tree]);
   const [collapsedDirs, setCollapsedDirs] = useViewState<Set<string>>(`${stateKey}:collapsedDirs`, () => new Set());
-  const expandedDirs = useMemo(() => new Set(allDirPaths.filter((path) => !collapsedDirs.has(path))), [allDirPaths, collapsedDirs]);
-
-  const commentedPaths = useMemo(
-    () => new Set(commentCountsByFile.keys()),
-    [commentCountsByFile],
+  const expandedDirs = useMemo(
+    () => new Set(allDirPaths.filter((path) => !collapsedDirs.has(path))),
+    [allDirPaths, collapsedDirs],
   );
+
+  const commentedPaths = useMemo(() => new Set(commentCountsByFile.keys()), [commentCountsByFile]);
 
   const baseTree = useMemo(() => {
     if (!commentedFilesOnly) {
@@ -96,10 +101,14 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
     return expandedDirs;
   }, [search, commentedFilesOnly, displayTree, expandedDirs]);
 
-  useImperativeHandle(ref, () => ({
-    expandAll: () => setCollapsedDirs(new Set()),
-    collapseAll: () => setCollapsedDirs(new Set(allDirPaths)),
-  }), [allDirPaths, setCollapsedDirs]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      expandAll: () => setCollapsedDirs(new Set()),
+      collapseAll: () => setCollapsedDirs(new Set(allDirPaths)),
+    }),
+    [allDirPaths, setCollapsedDirs],
+  );
 
   useEffect(() => {
     if (!onExpandedStateChange || allDirPaths.length === 0) {
@@ -108,19 +117,24 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
     onExpandedStateChange(expandedDirs.size >= allDirPaths.length);
   }, [expandedDirs, allDirPaths, onExpandedStateChange]);
 
-  const handleToggleDir = useCallback((path: string) => {
-    setCollapsedDirs(prev => {
-      const next = new Set(prev);
-      if (next.has(path)) {
-        next.delete(path);
-      } else {
-        next.add(path);
-      }
-      return next;
-    });
-  }, [setCollapsedDirs]);
+  const handleToggleDir = useCallback(
+    (path: string) => {
+      setCollapsedDirs((prev) => {
+        const next = new Set(prev);
+        if (next.has(path)) {
+          next.delete(path);
+        } else {
+          next.add(path);
+        }
+        return next;
+      });
+    },
+    [setCollapsedDirs],
+  );
 
-  const [flatMenu, setFlatMenu] = useState<{ path: string; binary: boolean; at: { x: number; y: number } } | null>(null);
+  const [flatMenu, setFlatMenu] = useState<{ path: string; binary: boolean; at: { x: number; y: number } } | null>(
+    null,
+  );
 
   const flatFiles = useMemo(() => {
     if (!flat) {
@@ -137,11 +151,7 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
 
   const renderEmpty = () => (
     <div className="px-4 py-6 text-center text-xs text-text-muted">
-      {search
-        ? 'No matching files'
-        : commentedFilesOnly
-          ? 'No files with open comments'
-          : 'No changed files'}
+      {search ? 'No matching files' : commentedFilesOnly ? 'No files with open comments' : 'No changed files'}
     </div>
   );
 
@@ -201,13 +211,29 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
         title={entry.path}
       >
         <span className={cn('min-w-0 flex-1 flex items-baseline gap-1.5 overflow-hidden', isReviewed && 'opacity-55')}>
-          <span className={cn('shrink-0 max-w-full truncate text-text', isActive && 'font-medium', isReviewed && 'line-through decoration-text-muted/60')}>{name}</span>
-          {dir && <span className="min-w-0 truncate text-xs text-text-muted" dir="rtl"><bdi>{dir}</bdi></span>}
+          <span
+            className={cn(
+              'shrink-0 max-w-full truncate text-text',
+              isActive && 'font-medium',
+              isReviewed && 'line-through decoration-text-muted/60',
+            )}
+          >
+            {name}
+          </span>
+          {dir && (
+            <span className="min-w-0 truncate text-xs text-text-muted" dir="rtl">
+              <bdi>{dir}</bdi>
+            </span>
+          )}
         </span>
         <AgentReadingDot path={entry.path} />
         <CommentCount count={commentCountsByFile.get(entry.path) ?? 0} />
         {changedSinceViewed?.has(entry.path) && <ChangedSinceViewedDot />}
-        {isReviewed && <span className="text-added text-[11px] shrink-0" title="Viewed">&#10003;</span>}
+        {isReviewed && (
+          <span className="text-added text-[11px] shrink-0" title="Viewed">
+            &#10003;
+          </span>
+        )}
         <StatusLetter status={entry.file.status} />
       </button>
     );
@@ -232,8 +258,18 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(function FileT
 
   return (
     <div ref={scrollRef} className="flex-1 overflow-y-auto px-2 pb-3 select-none">
-      {flatMenu && <TreeItemMenu path={flatMenu.path} isFile binary={flatMenu.binary} position={flatMenu.at} onClose={() => setFlatMenu(null)} />}
-      {isEmpty ? renderEmpty() : (
+      {flatMenu && (
+        <TreeItemMenu
+          path={flatMenu.path}
+          isFile
+          binary={flatMenu.binary}
+          position={flatMenu.at}
+          onClose={() => setFlatMenu(null)}
+        />
+      )}
+      {isEmpty ? (
+        renderEmpty()
+      ) : (
         <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
           {virtualizer.getVirtualItems().map((item) => (
             <div

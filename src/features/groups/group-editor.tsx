@@ -11,7 +11,18 @@ import { ColorSwatches } from '../welcome/color-swatches';
 import { colorStyle } from '../welcome/project-colors';
 import { EmojiGrid } from '../welcome/emoji-grid';
 import { groupColor, groupEmoji, styleGroup } from './group-look';
-import { getGroups, groupOf, joinGroup, leaveGroup, projectName, renameGroup, setGroups, ungroup, useGroups, type ProjectGroup } from './groups';
+import {
+  getGroups,
+  groupOf,
+  joinGroup,
+  leaveGroup,
+  projectName,
+  renameGroup,
+  setGroups,
+  ungroup,
+  useGroups,
+  type ProjectGroup,
+} from './groups';
 import { useProjectDirectory } from './project-directory';
 
 interface EditorState {
@@ -29,9 +40,17 @@ export function openGroupEditor(groupId: string, at: { x: number; y: number }, c
 }
 
 /** Opens the editor next to an element: beside it on the rail, under (or over) it elsewhere. */
-export function openGroupEditorAt(groupId: string, element: HTMLElement, currentPath: string | null, side: 'right' | 'below' = 'below') {
+export function openGroupEditorAt(
+  groupId: string,
+  element: HTMLElement,
+  currentPath: string | null,
+  side: 'right' | 'below' = 'below',
+) {
   const rect = element.getBoundingClientRect();
-  const at = side === 'right' ? { x: rect.right + 8, y: rect.top - 6 } : { x: rect.left, y: rect.bottom > window.innerHeight / 2 ? rect.top - 6 : rect.bottom };
+  const at =
+    side === 'right'
+      ? { x: rect.right + 8, y: rect.top - 6 }
+      : { x: rect.left, y: rect.bottom > window.innerHeight / 2 ? rect.top - 6 : rect.bottom };
   openGroupEditor(groupId, at, currentPath);
 }
 
@@ -68,7 +87,14 @@ export function GroupEditorHost() {
 
   return (
     <>
-      {at && <span ref={anchorRef} aria-hidden className="fixed w-0 h-0 pointer-events-none" style={{ left: at.x, top: at.y }} />}
+      {at && (
+        <span
+          ref={anchorRef}
+          aria-hidden
+          className="fixed w-0 h-0 pointer-events-none"
+          style={{ left: at.x, top: at.y }}
+        />
+      )}
       <Popover open={!!group && !!at} onClose={closeGroupEditor} anchorRef={anchorRef} width={320} className="p-0">
         {group && <GroupEditor key={group.id} group={group} />}
       </Popover>
@@ -110,7 +136,9 @@ function GroupEditor(props: { group: ProjectGroup }) {
     changeGroups(
       joinGroup(getGroups(), path, group.id),
       `Added ${projectName(path)} to ${group.name}`,
-      from ? `It left ${from.name}.` : `An agent working in one of the ${group.paths.length + 1} projects can now work across all of them.`,
+      from
+        ? `It left ${from.name}.`
+        : `An agent working in one of the ${group.paths.length + 1} projects can now work across all of them.`,
     );
     setAdding(false);
   };
@@ -138,8 +166,17 @@ function GroupEditor(props: { group: ProjectGroup }) {
       <div className="flex flex-col">
         <span className="text-xs font-medium text-text-secondary mb-1">Projects</span>
         {group.paths.map((path) => (
-          <div key={path} className="group/row flex items-center gap-2.5 h-8 px-1 -mx-1 rounded-md hover:bg-hover" title={path}>
-            <RepoBadge name={projectName(path)} path={path} solid={path === currentPath} className="w-6 h-6 rounded-md text-[10px]" />
+          <div
+            key={path}
+            className="group/row flex items-center gap-2.5 h-8 px-1 -mx-1 rounded-md hover:bg-hover"
+            title={path}
+          >
+            <RepoBadge
+              name={projectName(path)}
+              path={path}
+              solid={path === currentPath}
+              className="w-6 h-6 rounded-md text-[10px]"
+            />
             <span className="flex-1 min-w-0 truncate text-[13px] text-text">{projectName(path)}</span>
             {path === currentPath && <span className="text-[11px] text-text-muted">open now</span>}
             <button
@@ -160,7 +197,9 @@ function GroupEditor(props: { group: ProjectGroup }) {
             aria-expanded={adding}
             className="flex items-center gap-2.5 h-8 px-1 -mx-1 rounded-md text-left text-[13px] text-text-secondary hover:bg-hover hover:text-text cursor-pointer"
           >
-            <span className="w-6 h-6 rounded-md border border-dashed border-control-border flex items-center justify-center"><PlusIcon size="xs" /></span>
+            <span className="w-6 h-6 rounded-md border border-dashed border-control-border flex items-center justify-center">
+              <PlusIcon size="xs" />
+            </span>
             Add a project…
           </button>
         )}
@@ -185,7 +224,8 @@ function GroupEditor(props: { group: ProjectGroup }) {
         )}
       </div>
       <p className="m-0 text-xs leading-4 text-text-muted">
-        When an agent works in one of these projects, it can read the others and change them when the fix belongs there. Reviews only read.
+        When an agent works in one of these projects, it can read the others and change them when the fix belongs there.
+        Reviews only read.
       </p>
       <div className="flex items-center gap-2 pt-2 border-t border-border">
         <button
@@ -230,16 +270,35 @@ function GroupLook(props: { group: ProjectGroup }) {
           aria-label="Choose an emoji"
           title="Choose an emoji"
           style={colorStyle(color)}
-          className={cn('w-9 h-9 shrink-0 rounded-[10px] flex items-center justify-center project-tint hover:project-tint-strong cursor-pointer', picking && 'ring-2 ring-focus')}
+          className={cn(
+            'w-9 h-9 shrink-0 rounded-[10px] flex items-center justify-center project-tint hover:project-tint-strong cursor-pointer',
+            picking && 'ring-2 ring-focus',
+          )}
         >
-          {emoji ? <span className="text-[18px] leading-none">{emoji}</span> : <span className="text-[12px] font-semibold">{repoInitials(group.name)}</span>}
+          {emoji ? (
+            <span className="text-[18px] leading-none">{emoji}</span>
+          ) : (
+            <span className="text-[12px] font-semibold">{repoInitials(group.name)}</span>
+          )}
         </button>
-        <ColorSwatches value={color.id} onPick={(id) => setGroups(styleGroup(getGroups(), group.id, { color: id }))} className="flex-1" />
+        <ColorSwatches
+          value={color.id}
+          onPick={(id) => setGroups(styleGroup(getGroups(), group.id, { color: id }))}
+          className="flex-1"
+        />
       </div>
       {picking && (
         <EmojiGrid
           value={emoji}
-          choices={[{ key: 'initials', label: repoInitials(group.name), title: 'No emoji: show initials', selected: !emoji, onPick: () => pickEmoji('') }]}
+          choices={[
+            {
+              key: 'initials',
+              label: repoInitials(group.name),
+              title: 'No emoji: show initials',
+              selected: !emoji,
+              onPick: () => pickEmoji(''),
+            },
+          ]}
           onPick={pickEmoji}
           className="mt-1 p-1 rounded-lg bg-hover"
         />

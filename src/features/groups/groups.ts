@@ -24,7 +24,12 @@ function isGroup(value: unknown): value is ProjectGroup {
     return false;
   }
   const group = value as ProjectGroup;
-  return typeof group.id === 'string' && typeof group.name === 'string' && Array.isArray(group.paths) && group.paths.every((path) => typeof path === 'string');
+  return (
+    typeof group.id === 'string' &&
+    typeof group.name === 'string' &&
+    Array.isArray(group.paths) &&
+    group.paths.every((path) => typeof path === 'string')
+  );
 }
 
 /** Drops paths already in an earlier group and groups left with fewer than two projects. */
@@ -93,7 +98,11 @@ export function defaultGroupName(paths: string[]): string {
   let prefix = first;
   for (const name of names.slice(1)) {
     let length = 0;
-    while (length < prefix.length && length < name.length && prefix[length].toLowerCase() === name[length].toLowerCase()) {
+    while (
+      length < prefix.length &&
+      length < name.length &&
+      prefix[length].toLowerCase() === name[length].toLowerCase()
+    ) {
       length += 1;
     }
     prefix = prefix.slice(0, length);
@@ -121,7 +130,9 @@ export function groupWith(groups: ProjectGroup[], path: string, other: string): 
 }
 
 export function joinGroup(groups: ProjectGroup[], path: string, groupId: string): ProjectGroup[] {
-  return withoutPath(groups, path).map((group) => (group.id === groupId ? { ...group, paths: [...group.paths, path] } : group));
+  return withoutPath(groups, path).map((group) =>
+    group.id === groupId ? { ...group, paths: [...group.paths, path] } : group,
+  );
 }
 
 export function leaveGroup(groups: ProjectGroup[], path: string): ProjectGroup[] {
@@ -245,7 +256,14 @@ function dropSlots(projects: string[], groups: ProjectGroup[], geometry: RailGeo
     const low = beforeBox?.box.bottom ?? above?.bottom;
     const high = afterBox?.box.top ?? below?.top;
     const own = geometry.tiles[from];
-    const y = low === undefined && high === undefined ? (own.top + own.bottom) / 2 : low === undefined ? high! - 12 : high === undefined ? low + 12 : (low + high) / 2;
+    const y =
+      low === undefined && high === undefined
+        ? (own.top + own.bottom) / 2
+        : low === undefined
+          ? high! - 12
+          : high === undefined
+            ? low + 12
+            : (low + high) / 2;
     slots.push({ target, home: null, y });
     if (stack) {
       continue;
@@ -262,7 +280,13 @@ function dropSlots(projects: string[], groups: ProjectGroup[], geometry: RailGeo
 
 /** What letting go of the tile dragged from `from`, with its centre at height `y`, does. Over another tile's centre it
  * groups with it; otherwise it lands in the nearest gap, joining or leaving a group by which side of a box it's on. */
-export function planDrop(projects: string[], groups: ProjectGroup[], geometry: RailGeometry, from: number, y: number): DropPlan {
+export function planDrop(
+  projects: string[],
+  groups: ProjectGroup[],
+  geometry: RailGeometry,
+  from: number,
+  y: number,
+): DropPlan {
   const path = projects[from];
   const own = groupOf(groups, path);
   const stack = !!own?.collapsed;
@@ -294,7 +318,12 @@ export function planDrop(projects: string[], groups: ProjectGroup[], geometry: R
 
 /** The rail as it will look once the drop lands, to show while dragging. Dropping onto a tile changes nothing until
  * it lands. */
-export function previewDrop(projects: string[], groups: ProjectGroup[], from: number, plan: DropPlan): { projects: string[]; groups: ProjectGroup[] } {
+export function previewDrop(
+  projects: string[],
+  groups: ProjectGroup[],
+  from: number,
+  plan: DropPlan,
+): { projects: string[]; groups: ProjectGroup[] } {
   if (plan.onto) {
     return { projects, groups };
   }

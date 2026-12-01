@@ -34,7 +34,9 @@ export function stepNav(chapters: ReadingChapter[], step: GuideStep, onStep: (st
 export function Eyebrow(props: { children: ReactNode }) {
   const { children } = props;
 
-  return <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted tabular-nums">{children}</div>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted tabular-nums">{children}</div>
+  );
 }
 
 export function CriticalTag(props: { chapter: ReadingChapter }) {
@@ -45,7 +47,10 @@ export function CriticalTag(props: { chapter: ReadingChapter }) {
     return null;
   }
   return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-modified/15 text-modified" title="Spots the guide marks for extra care">
+    <span
+      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-modified/15 text-modified"
+      title="Spots the guide marks for extra care"
+    >
       <AlertCircleIcon size={10} />
       {count === 1 ? '1 spot needs care' : `${count} spots need care`}
     </span>
@@ -60,8 +65,13 @@ export function AttentionTag(props: { attention: ReadingChapter['attention'] }) 
   }
   return (
     <span
-      className={cn('px-1.5 py-0.5 rounded-full text-[10px] font-medium', attention === 'high' ? 'bg-claude/12 text-claude' : 'bg-fill text-text-secondary')}
-      title={attention === 'high' ? 'The core of the change: read every line' : 'Tests, config or generated files: skim'}
+      className={cn(
+        'px-1.5 py-0.5 rounded-full text-[10px] font-medium',
+        attention === 'high' ? 'bg-claude/12 text-claude' : 'bg-fill text-text-secondary',
+      )}
+      title={
+        attention === 'high' ? 'The core of the change: read every line' : 'Tests, config or generated files: skim'
+      }
     >
       {attention === 'high' ? 'Core' : 'Skim'}
     </span>
@@ -113,13 +123,23 @@ export function ChapterStory(props: ChapterStoryProps) {
   return (
     <div>
       <Eyebrow>
-        <span className="font-mono">{chapter.extra ? 'Not in the guide' : `${String(index + 1).padStart(2, '0')} / ${String(numbered).padStart(2, '0')}`}</span>
+        <span className="font-mono">
+          {chapter.extra
+            ? 'Not in the guide'
+            : `${String(index + 1).padStart(2, '0')} / ${String(numbered).padStart(2, '0')}`}
+        </span>
         {chapter.phase && <span className="text-text-secondary">{chapter.phase}</span>}
         <AttentionTag attention={chapter.attention} />
         <CriticalTag chapter={chapter} />
       </Eyebrow>
-      <h1 className={cn('mt-1.5 font-semibold text-text', compact ? 'text-[15px] leading-[22px]' : 'text-xl leading-7')}>{chapter.title}</h1>
-      {chapter.summary && <Prose content={chapter.summary} className={compact ? 'mt-2 text-[13px] leading-[21px]' : 'mt-3'} />}
+      <h1
+        className={cn('mt-1.5 font-semibold text-text', compact ? 'text-[15px] leading-[22px]' : 'text-xl leading-7')}
+      >
+        {chapter.title}
+      </h1>
+      {chapter.summary && (
+        <Prose content={chapter.summary} className={compact ? 'mt-2 text-[13px] leading-[21px]' : 'mt-3'} />
+      )}
       {chapter.points.length > 0 && <Bullets items={chapter.points} className="mt-3" />}
       <CareCallout notes={chapter.notes} />
       {chapter.focus.length > 0 && (
@@ -129,7 +149,12 @@ export function ChapterStory(props: ChapterStoryProps) {
         </div>
       )}
       <ImpactList items={chapter.impact} />
-      <ChapterFiles key={`files:${chapter.key}`} chapter={chapter} reviewedFiles={reviewedFiles} onFileClick={onFileClick} />
+      <ChapterFiles
+        key={`files:${chapter.key}`}
+        chapter={chapter}
+        reviewedFiles={reviewedFiles}
+        onFileClick={onFileClick}
+      />
       <div className="mt-4">
         <ChapterNav
           index={index}
@@ -154,7 +179,9 @@ function Bullets(props: { items: string[]; className?: string }) {
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2 text-[13px] leading-5 text-text">
           <span className="mt-[7px] w-1 h-1 rounded-full bg-text-muted shrink-0" />
-          <span className="select-text [&_p]:m-0"><MarkdownContent content={linkRefs(item)} /></span>
+          <span className="select-text [&_p]:m-0">
+            <MarkdownContent content={linkRefs(item)} />
+          </span>
         </li>
       ))}
     </ul>
@@ -165,7 +192,11 @@ function Bullets(props: { items: string[]; className?: string }) {
 const FOLD_FILES_OVER = 6;
 
 /** The chapter's files with their viewed state; a click scrolls to the file and opens it. */
-function ChapterFiles(props: { chapter: ReadingChapter; reviewedFiles: Set<string>; onFileClick: (path: string) => void }) {
+function ChapterFiles(props: {
+  chapter: ReadingChapter;
+  reviewedFiles: Set<string>;
+  onFileClick: (path: string) => void;
+}) {
   const { chapter, reviewedFiles, onFileClick } = props;
   const foldable = chapter.files.length > FOLD_FILES_OVER;
   const [open, setOpen] = useState(!foldable);
@@ -199,11 +230,26 @@ function ChapterFiles(props: { chapter: ReadingChapter; reviewedFiles: Set<strin
                   title={path}
                   className="flex items-center gap-2 w-full h-7 px-2 -mx-2 rounded-md text-left text-xs hover:bg-hover transition-colors cursor-pointer"
                 >
-                  <span className={cn('truncate shrink-0 max-w-[60%]', viewed ? 'text-text-muted' : 'text-text')}>{name}</span>
-                  {critical && <span className="w-1.5 h-1.5 rounded-full bg-modified shrink-0" title="A spot here needs extra care" />}
+                  <span className={cn('truncate shrink-0 max-w-[60%]', viewed ? 'text-text-muted' : 'text-text')}>
+                    {name}
+                  </span>
+                  {critical && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-modified shrink-0"
+                      title="A spot here needs extra care"
+                    />
+                  )}
                   <span className="truncate text-text-muted min-w-0 flex-1">{dir.replace(/\/$/, '')}</span>
-                  {moved ? <span className="text-[11px] text-text-muted">moved</span> : <DiffStats additions={file.additions} deletions={file.deletions} className="text-[11px]" />}
-                  {viewed ? <CheckIcon size={11} className="text-added shrink-0" /> : <span className="w-[11px] shrink-0" />}
+                  {moved ? (
+                    <span className="text-[11px] text-text-muted">moved</span>
+                  ) : (
+                    <DiffStats additions={file.additions} deletions={file.deletions} className="text-[11px]" />
+                  )}
+                  {viewed ? (
+                    <CheckIcon size={11} className="text-added shrink-0" />
+                  ) : (
+                    <span className="w-[11px] shrink-0" />
+                  )}
                 </button>
               </li>
             );
@@ -229,7 +275,11 @@ interface ChapterNavProps {
 export function ChapterNav(props: ChapterNavProps) {
   const { index, complete, next, onPrev, onNext, onDone, onMarkViewed, stacked = false } = props;
   const forward = next ? (
-    <button onClick={onNext} className={cn(complete ? buttonPrimary : buttonOutline, stacked && 'w-full justify-center')} title={`Next: ${next.title} (])`}>
+    <button
+      onClick={onNext}
+      className={cn(complete ? buttonPrimary : buttonOutline, stacked && 'w-full justify-center')}
+      title={`Next: ${next.title} (])`}
+    >
       Next: <span className="max-w-[220px] truncate">{next.title}</span>
       <ChevronRightIcon size="xs" />
     </button>
@@ -240,7 +290,11 @@ export function ChapterNav(props: ChapterNavProps) {
     </button>
   ) : null;
   const mark = !complete ? (
-    <button onClick={onMarkViewed} className={cn(next ? buttonOutline : buttonPrimary, stacked && 'w-full justify-center')} title="Mark every file in this chapter as viewed">
+    <button
+      onClick={onMarkViewed}
+      className={cn(next ? buttonOutline : buttonPrimary, stacked && 'w-full justify-center')}
+      title="Mark every file in this chapter as viewed"
+    >
       <CheckIcon size="xs" />
       {next ? 'Mark viewed and continue' : 'Mark viewed'}
     </button>

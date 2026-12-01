@@ -161,11 +161,16 @@ function SplitCell(props: {
       />
       <td
         data-code-cell
-        className={cn('px-3 code-cell border-r border-border-muted align-top', isSelected ? 'bg-diff-comment-bg' : contentBgClass)}
+        className={cn(
+          'px-3 code-cell border-r border-border-muted align-top',
+          isSelected ? 'bg-diff-comment-bg' : contentBgClass,
+        )}
         onMouseEnter={() => setContentHovered(true)}
         onMouseLeave={() => setContentHovered(false)}
       >
-        <span className="inline" data-find-line={syntaxKey}>{renderContent(line, tokens)}</span>
+        <span className="inline" data-find-line={syntaxKey}>
+          {renderContent(line, tokens)}
+        </span>
       </td>
     </>
   );
@@ -198,7 +203,9 @@ export function renderSplitRows(
           isSelected={leftNum !== null ? props.isLineSelected?.(leftNum, 'old') : false}
           onMouseDown={leftNum !== null ? () => props.onLineMouseDown?.(leftNum, 'old') : undefined}
           onMouseEnter={leftNum !== null ? () => props.onLineMouseEnter?.(leftNum, 'old') : undefined}
-          onCommentClick={leftNum !== null && props.onCommentClick ? () => props.onCommentClick!(leftNum, 'old') : undefined}
+          onCommentClick={
+            leftNum !== null && props.onCommentClick ? () => props.onCommentClick!(leftNum, 'old') : undefined
+          }
         />
         <SplitCell
           line={rightLine}
@@ -208,22 +215,42 @@ export function renderSplitRows(
           isSelected={rightNum !== null ? props.isLineSelected?.(rightNum, 'new') : false}
           onMouseDown={rightNum !== null ? () => props.onLineMouseDown?.(rightNum, 'new') : undefined}
           onMouseEnter={rightNum !== null ? () => props.onLineMouseEnter?.(rightNum, 'new') : undefined}
-          onCommentClick={rightNum !== null && props.onCommentClick ? () => props.onCommentClick!(rightNum, 'new') : undefined}
+          onCommentClick={
+            rightNum !== null && props.onCommentClick ? () => props.onCommentClick!(rightNum, 'new') : undefined
+          }
         />
-      </tr>
+      </tr>,
     );
 
     const threadRows: React.ReactNode[] = [];
 
     if (leftNum !== null) {
-      threadRows.push(<GuideLineNotes key={`notes-old-${leftNum}`} filePath={props.filePath} side="old" line={leftNum} colSpan={2} splitSide="old" />);
+      threadRows.push(
+        <GuideLineNotes
+          key={`notes-old-${leftNum}`}
+          filePath={props.filePath}
+          side="old"
+          line={leftNum}
+          colSpan={2}
+          splitSide="old"
+        />,
+      );
     }
     if (rightNum !== null) {
-      threadRows.push(<GuideLineNotes key={`notes-new-${rightNum}`} filePath={props.filePath} side="new" line={rightNum} colSpan={2} splitSide="new" />);
+      threadRows.push(
+        <GuideLineNotes
+          key={`notes-new-${rightNum}`}
+          filePath={props.filePath}
+          side="new"
+          line={rightNum}
+          colSpan={2}
+          splitSide="new"
+        />,
+      );
     }
 
     if (leftNum !== null && props.threads) {
-      const leftThreads = props.threads.filter(t => t.endLine === leftNum && t.side === 'old');
+      const leftThreads = props.threads.filter((t) => t.endLine === leftNum && t.side === 'old');
       for (const thread of leftThreads) {
         threadRows.push(
           <CommentThread
@@ -240,13 +267,13 @@ export function renderSplitRows(
             viewMode="split"
             side="old"
             currentCode={props.getOriginalCode?.(thread.side, thread.startLine, thread.endLine)}
-          />
+          />,
         );
       }
     }
 
     if (rightNum !== null && props.threads) {
-      const rightThreads = props.threads.filter(t => t.endLine === rightNum && t.side === 'new');
+      const rightThreads = props.threads.filter((t) => t.endLine === rightNum && t.side === 'new');
       for (const thread of rightThreads) {
         threadRows.push(
           <CommentThread
@@ -263,14 +290,16 @@ export function renderSplitRows(
             viewMode="split"
             side="new"
             currentCode={props.getOriginalCode?.(thread.side, thread.startLine, thread.endLine)}
-          />
+          />,
         );
       }
     }
 
     if (props.pendingSelection && props.filePath && props.currentAuthor && props.onAddThread && props.onCancelPending) {
-      const showForLeft = leftNum !== null && props.pendingSelection.endLine === leftNum && props.pendingSelection.side === 'old';
-      const showForRight = rightNum !== null && props.pendingSelection.endLine === rightNum && props.pendingSelection.side === 'new';
+      const showForLeft =
+        leftNum !== null && props.pendingSelection.endLine === leftNum && props.pendingSelection.side === 'old';
+      const showForRight =
+        rightNum !== null && props.pendingSelection.endLine === rightNum && props.pendingSelection.side === 'new';
       if (showForLeft || showForRight) {
         threadRows.push(
           <CommentFormRow
@@ -283,9 +312,13 @@ export function renderSplitRows(
             currentAuthor={props.currentAuthor}
             onSubmit={props.onAddThread}
             onCancel={props.onCancelPending}
-            suggestionCode={props.getOriginalCode?.(props.pendingSelection.side, props.pendingSelection.startLine, props.pendingSelection.endLine)}
+            suggestionCode={props.getOriginalCode?.(
+              props.pendingSelection.side,
+              props.pendingSelection.startLine,
+              props.pendingSelection.endLine,
+            )}
             viewMode="split"
-          />
+          />,
         );
       }
     }
@@ -300,7 +333,13 @@ export function renderSplitRows(
 
 export function HunkBlockSplit(props: HunkBlockSplitProps) {
   const {
-    hunk, syntaxMap, expandControls, topExpansionLines, bottomExpansionLines, expansionSyntaxMap, changeActions,
+    hunk,
+    syntaxMap,
+    expandControls,
+    topExpansionLines,
+    bottomExpansionLines,
+    expansionSyntaxMap,
+    changeActions,
   } = props;
 
   const commentProps: LineRenderProps = props;
@@ -362,16 +401,17 @@ export function HunkBlockSplit(props: HunkBlockSplitProps) {
       const group = changeGroups[groupIdx];
       sections.push(
         <tbody key={`change-${groupIdx}`} className="group/undo">
-          <ChangeActionsRow config={changeActions} hunk={hunk} startIndex={group.startIndex} endIndex={group.endIndex} />
+          <ChangeActionsRow
+            config={changeActions}
+            hunk={hunk}
+            startIndex={group.startIndex}
+            endIndex={group.endIndex}
+          />
           {currentRows}
-        </tbody>
+        </tbody>,
       );
     } else {
-      sections.push(
-        <tbody key={`context-${sections.length}`}>
-          {currentRows}
-        </tbody>
-      );
+      sections.push(<tbody key={`context-${sections.length}`}>{currentRows}</tbody>);
     }
     currentRows = [];
   };
@@ -416,7 +456,6 @@ export function HunkBlockSplit(props: HunkBlockSplitProps) {
   } else {
     flushRows(false, -1);
   }
-
 
   return (
     <>

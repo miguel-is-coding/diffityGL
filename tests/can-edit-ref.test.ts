@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const heads: Record<string, string | null> = { work: 'head', 'head~1..head': 'head', 'old~1..old': 'old', 'main...feature': 'feature', 'origin/main...HEAD': 'head' };
+const heads: Record<string, string | null> = {
+  work: 'head',
+  'head~1..head': 'head',
+  'old~1..old': 'old',
+  'main...feature': 'feature',
+  'origin/main...HEAD': 'head',
+};
 
 vi.mock('../src/lib/tauri', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/lib/tauri')>()),

@@ -4,7 +4,16 @@ import { diffOptions } from '../../queries/diff';
 import { useRepoNav } from '../../hooks/use-repo';
 import { useGitStatus, useRecentCommits, useRepoMeta } from '../../hooks/use-repo-state';
 import { commitRef, parseCommitRef } from '../../lib/api';
-import { CheckCircleIcon, ChevronRightIcon, EyeIcon, FilesIcon, GitBranchIcon, GitCommitIcon, HomeIcon, PencilIcon } from '../ui/icon';
+import {
+  CheckCircleIcon,
+  ChevronRightIcon,
+  EyeIcon,
+  FilesIcon,
+  GitBranchIcon,
+  GitCommitIcon,
+  HomeIcon,
+  PencilIcon,
+} from '../ui/icon';
 import { buttonOutline } from '../ui/button-styles';
 import { cn } from '../../lib/cn';
 import { Skeleton } from '../ui/skeleton';
@@ -76,7 +85,9 @@ function Shell(props: { title: string; message: ReactNode; actions: Action[]; ic
       </div>
       {actions.length > 0 && (
         <div className="mt-6 w-full max-w-md rounded-lg border border-border p-1">
-          {actions.map((action) => <ActionRow key={action.label} action={action} />)}
+          {actions.map((action) => (
+            <ActionRow key={action.label} action={action} />
+          ))}
         </div>
       )}
     </div>
@@ -91,8 +102,16 @@ export function DiffEmptyState(props: DiffEmptyStateProps) {
   const { data: recent, isLoading: recentLoading } = useRecentCommits(1);
   const last = recent?.commits[0] ?? null;
   const unfiltered = useQuery({ ...diffOptions(false, diffRef), enabled: hideWhitespace });
-  const browseFiles = { label: 'Browse files', icon: <FilesIcon className="w-3.5 h-3.5" />, onClick: () => nav.toTree() };
-  const browseCommits = { label: 'Pick a commit or compare branches', icon: <GitBranchIcon className="w-3.5 h-3.5" />, onClick: nav.toOverview };
+  const browseFiles = {
+    label: 'Browse files',
+    icon: <FilesIcon className="w-3.5 h-3.5" />,
+    onClick: () => nav.toTree(),
+  };
+  const browseCommits = {
+    label: 'Pick a commit or compare branches',
+    icon: <GitBranchIcon className="w-3.5 h-3.5" />,
+    onClick: nav.toOverview,
+  };
 
   if (hideWhitespace && unfiltered.isLoading) {
     return null;
@@ -120,12 +139,22 @@ export function DiffEmptyState(props: DiffEmptyStateProps) {
 
   if (diffRef === 'staged') {
     const other = status ? status.unstaged + status.untracked : 0;
-    const message = other > 0 ? `You have ${other} unstaged or new file${other === 1 ? '' : 's'}. Stage with git add, or review everything that is uncommitted.` : 'Stage files with git add and they show up here.';
+    const message =
+      other > 0
+        ? `You have ${other} unstaged or new file${other === 1 ? '' : 's'}. Stage with git add, or review everything that is uncommitted.`
+        : 'Stage files with git add and they show up here.';
     return (
       <Shell
         title="Nothing is staged"
         message={status ? message : <MessageSkeleton lines={2} />}
-        actions={[{ label: 'View all uncommitted changes', icon: <PencilIcon className="w-3.5 h-3.5" />, onClick: () => nav.toDiff('work') }, browseCommits]}
+        actions={[
+          {
+            label: 'View all uncommitted changes',
+            icon: <PencilIcon className="w-3.5 h-3.5" />,
+            onClick: () => nav.toDiff('work'),
+          },
+          browseCommits,
+        ]}
       />
     );
   }
@@ -134,8 +163,23 @@ export function DiffEmptyState(props: DiffEmptyStateProps) {
     return (
       <Shell
         title="No unstaged changes"
-        message={!status ? <MessageSkeleton lines={1} /> : status.staged > 0 ? 'Everything you changed is already staged.' : 'Your working tree matches the index.'}
-        actions={[{ label: 'View all uncommitted changes', icon: <PencilIcon className="w-3.5 h-3.5" />, onClick: () => nav.toDiff('work') }, browseCommits]}
+        message={
+          !status ? (
+            <MessageSkeleton lines={1} />
+          ) : status.staged > 0 ? (
+            'Everything you changed is already staged.'
+          ) : (
+            'Your working tree matches the index.'
+          )
+        }
+        actions={[
+          {
+            label: 'View all uncommitted changes',
+            icon: <PencilIcon className="w-3.5 h-3.5" />,
+            onClick: () => nav.toDiff('work'),
+          },
+          browseCommits,
+        ]}
       />
     );
   }
@@ -145,7 +189,14 @@ export function DiffEmptyState(props: DiffEmptyStateProps) {
       <div className="w-full max-w-[760px] mx-auto px-6 pt-10 font-sans">
         <h2 className="text-[15px] font-semibold text-text">No uncommitted changes</h2>
         <p className="mt-0.5 text-[13px] text-text-secondary">
-          {branch ? <>Everything on <span className="font-mono text-xs text-text">{branch}</span> is committed. New edits show up here as you make them.</> : 'Everything is committed. New edits show up here as you make them.'}
+          {branch ? (
+            <>
+              Everything on <span className="font-mono text-xs text-text">{branch}</span> is committed. New edits show
+              up here as you make them.
+            </>
+          ) : (
+            'Everything is committed. New edits show up here as you make them.'
+          )}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button onClick={nav.toOverview} className={buttonOutline}>
@@ -169,14 +220,27 @@ export function DiffEmptyState(props: DiffEmptyStateProps) {
   }
 
   if (parseCommitRef(diffRef)) {
-    return <Shell title="This commit changes no files" message="It may be an empty or merge commit." actions={[browseCommits]} />;
+    return (
+      <Shell
+        title="This commit changes no files"
+        message="It may be an empty or merge commit."
+        actions={[browseCommits]}
+      />
+    );
   }
 
   return (
     <Shell
       title="No differences"
       message={`Nothing differs for ${diffRef}.`}
-      actions={[{ label: 'View uncommitted changes', icon: <PencilIcon className="w-3.5 h-3.5" />, onClick: () => nav.toDiff('work') }, browseCommits]}
+      actions={[
+        {
+          label: 'View uncommitted changes',
+          icon: <PencilIcon className="w-3.5 h-3.5" />,
+          onClick: () => nav.toDiff('work'),
+        },
+        browseCommits,
+      ]}
     />
   );
 }

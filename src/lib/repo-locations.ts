@@ -65,7 +65,10 @@ export function lastVisitFor(repoPath: string): number | null {
 /** The project and view shown last in any window, which launch reopens. */
 export function lastProjectLocation(): { repoPath: string; location: string } | null {
   try {
-    const parsed = JSON.parse(localStorage.getItem(LAST_LOCATION_KEY) ?? 'null') as { repoPath?: unknown; location?: unknown } | null;
+    const parsed = JSON.parse(localStorage.getItem(LAST_LOCATION_KEY) ?? 'null') as {
+      repoPath?: unknown;
+      location?: unknown;
+    } | null;
     if (typeof parsed?.repoPath !== 'string' || typeof parsed.location !== 'string') {
       return null;
     }
@@ -95,7 +98,9 @@ export type RememberedView = 'diff' | 'tree';
 function readViewLocations(): Record<string, Partial<Record<RememberedView, string>>> {
   try {
     const parsed = JSON.parse(localStorage.getItem(VIEW_LOCATIONS_KEY) ?? '{}');
-    return typeof parsed === 'object' && parsed ? (parsed as Record<string, Partial<Record<RememberedView, string>>>) : {};
+    return typeof parsed === 'object' && parsed
+      ? (parsed as Record<string, Partial<Record<RememberedView, string>>>)
+      : {};
   } catch {
     return {};
   }
@@ -134,7 +139,22 @@ export function lastViewLocationFor(repoPath: string, view: RememberedView): str
 let cacheOwner: string | null = null;
 
 /** Queries that are not about one repository; they survive switching (the rail and palettes read them). */
-const GLOBAL_KEYS = new Set(['recent-repos', 'tasks', 'archived-tasks', 'task-storage', 'task-config', 'task-base', 'setting', 'github-auth', 'agents', 'quick-open-roots', 'dir-suggestions', 'pr-inbox', 'recent-remotes', 'project-logo']);
+const GLOBAL_KEYS = new Set([
+  'recent-repos',
+  'tasks',
+  'archived-tasks',
+  'task-storage',
+  'task-config',
+  'task-base',
+  'setting',
+  'github-auth',
+  'agents',
+  'quick-open-roots',
+  'dir-suggestions',
+  'pr-inbox',
+  'recent-remotes',
+  'project-logo',
+]);
 
 /**
  * Query keys are not repository-scoped, so the cache belongs to one repository at a time. Switching parks the
@@ -147,7 +167,13 @@ export function activateRepoCache(client: QueryClient, repoPath: string) {
     return;
   }
   if (cacheOwner) {
-    caches.set(cacheOwner, dehydrate(client, { shouldDehydrateQuery: (query) => query.state.status === 'success' && !GLOBAL_KEYS.has(String(query.queryKey[0])) }));
+    caches.set(
+      cacheOwner,
+      dehydrate(client, {
+        shouldDehydrateQuery: (query) =>
+          query.state.status === 'success' && !GLOBAL_KEYS.has(String(query.queryKey[0])),
+      }),
+    );
   }
   const cache = client.getQueryCache();
   for (const query of cache.getAll()) {

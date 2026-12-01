@@ -26,7 +26,7 @@ export function PromoteForm(props: PromoteFormProps) {
   const [prefix, setPrefix] = useState(false);
   const [saving, setSaving] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const severity = thread.severity ? SEVERITY_LABELS[thread.severity] ?? thread.severity : null;
+  const severity = thread.severity ? (SEVERITY_LABELS[thread.severity] ?? thread.severity) : null;
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -66,7 +66,9 @@ export function PromoteForm(props: PromoteFormProps) {
         viewRef: thread.viewRef,
         promotedFrom: thread.id,
       });
-      toast.success(`Added to your review on PR #${prNumber}`, { description: `Posted when you submit the review. ${agentName}'s comment is resolved then.` });
+      toast.success(`Added to your review on PR #${prNumber}`, {
+        description: `Posted when you submit the review. ${agentName}'s comment is resolved then.`,
+      });
       onClose();
     } catch (error) {
       toast.error('Could not add it to your review', { description: api.errorMessage(error) });
@@ -101,10 +103,18 @@ export function PromoteForm(props: PromoteFormProps) {
           aria-label="Your review comment"
         />
         <div className="flex items-center gap-2 px-3 pb-2">
-          <div className="min-w-0 flex-1 flex items-center gap-3 text-xs text-text-muted" title={`${modKey}Enter adds it`}>
+          <div
+            className="min-w-0 flex-1 flex items-center gap-3 text-xs text-text-muted"
+            title={`${modKey}Enter adds it`}
+          >
             {severity && (
               <label className="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-                <input type="checkbox" checked={prefix} onChange={(event) => setPrefix(event.target.checked)} className="cursor-pointer" />
+                <input
+                  type="checkbox"
+                  checked={prefix}
+                  onChange={(event) => setPrefix(event.target.checked)}
+                  className="cursor-pointer"
+                />
                 Start with “{severity}:”
               </label>
             )}

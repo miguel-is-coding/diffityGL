@@ -8,18 +8,25 @@ interface CommentFormRowProps {
   startLine: number;
   endLine: number;
   currentAuthor: CommentAuthor;
-  onSubmit: (filePath: string, side: CommentSide, startLine: number, endLine: number, body: string, author: CommentAuthor, options?: SubmitOptions) => void;
+  onSubmit: (
+    filePath: string,
+    side: CommentSide,
+    startLine: number,
+    endLine: number,
+    body: string,
+    author: CommentAuthor,
+    options?: SubmitOptions,
+  ) => void;
   onCancel: () => void;
   viewMode?: 'unified' | 'split';
   suggestionCode?: string;
 }
 
 export function CommentFormRow(props: CommentFormRowProps) {
-  const { colSpan, filePath, side, startLine, endLine, currentAuthor, onSubmit, onCancel, viewMode, suggestionCode } = props;
+  const { colSpan, filePath, side, startLine, endLine, currentAuthor, onSubmit, onCancel, viewMode, suggestionCode } =
+    props;
 
-  const lineLabel = startLine === endLine
-    ? `${startLine}`
-    : `${startLine} to ${endLine}`;
+  const lineLabel = startLine === endLine ? `${startLine}` : `${startLine} to ${endLine}`;
 
   const formContent = (
     <div className="max-w-[700px]">
@@ -39,13 +46,17 @@ export function CommentFormRow(props: CommentFormRowProps) {
       <tr>
         {side === 'old' ? (
           <>
-            <td colSpan={colSpan} className="px-3 py-2 font-sans bg-bg-secondary">{formContent}</td>
+            <td colSpan={colSpan} className="px-3 py-2 font-sans bg-bg-secondary">
+              {formContent}
+            </td>
             <td colSpan={colSpan} className="bg-bg-secondary"></td>
           </>
         ) : (
           <>
             <td colSpan={colSpan} className="bg-bg-secondary"></td>
-            <td colSpan={colSpan} className="px-3 py-2 font-sans bg-bg-secondary">{formContent}</td>
+            <td colSpan={colSpan} className="px-3 py-2 font-sans bg-bg-secondary">
+              {formContent}
+            </td>
           </>
         )}
       </tr>

@@ -36,43 +36,52 @@ export function useRepoNav() {
   const repoPath = useRepoPath();
   const base = repoBase(repoPath);
 
-  const toDiff = useCallback((ref: string) => {
-    navigate(`${base}/diff?ref=${encodeURIComponent(ref)}`);
-  }, [navigate, base]);
+  const toDiff = useCallback(
+    (ref: string) => {
+      navigate(`${base}/diff?ref=${encodeURIComponent(ref)}`);
+    },
+    [navigate, base],
+  );
 
   /** Changes as you left it: the same ref (commit, PR, compare), falling back to uncommitted changes. `view` opens its diff or its guide. */
-  const toLastDiff = useCallback((view?: 'files' | 'guide') => {
-    const location = lastViewLocationFor(repoPath, 'diff') ?? `${base}/diff?ref=work`;
-    navigate(view ? `${location}${location.includes('?') ? '&' : '?'}view=${view}` : location);
-  }, [navigate, repoPath, base]);
+  const toLastDiff = useCallback(
+    (view?: 'files' | 'guide') => {
+      const location = lastViewLocationFor(repoPath, 'diff') ?? `${base}/diff?ref=work`;
+      navigate(view ? `${location}${location.includes('?') ? '&' : '?'}view=${view}` : location);
+    },
+    [navigate, repoPath, base],
+  );
 
   /** Without a path, Files opens where you left it, with the sidebar showing; `line` scrolls a file to that line and marks it. */
-  const toTree = useCallback((path?: string, type?: 'file' | 'dir', line?: number) => {
-    const pr = viewedPrOnScreen();
-    if (path === undefined) {
-      setSidebarCollapsed(false);
-      const last = lastViewLocationFor(repoPath, 'tree');
-      if (last && prOfQuery(last.split('?')[1] ?? '') === pr) {
-        navigate(last);
-        return;
+  const toTree = useCallback(
+    (path?: string, type?: 'file' | 'dir', line?: number) => {
+      const pr = viewedPrOnScreen();
+      if (path === undefined) {
+        setSidebarCollapsed(false);
+        const last = lastViewLocationFor(repoPath, 'tree');
+        if (last && prOfQuery(last.split('?')[1] ?? '') === pr) {
+          navigate(last);
+          return;
+        }
       }
-    }
-    const params = new URLSearchParams();
-    if (pr !== null) {
-      params.set('pr', String(pr));
-    }
-    if (path) {
-      params.set('path', path);
-    }
-    if (type === 'file') {
-      params.set('type', 'file');
-    }
-    if (type === 'file' && line) {
-      params.set('line', String(line));
-    }
-    const query = params.toString();
-    navigate(`${base}/tree${query ? `?${query}` : ''}`);
-  }, [navigate, repoPath, base]);
+      const params = new URLSearchParams();
+      if (pr !== null) {
+        params.set('pr', String(pr));
+      }
+      if (path) {
+        params.set('path', path);
+      }
+      if (type === 'file') {
+        params.set('type', 'file');
+      }
+      if (type === 'file' && line) {
+        params.set('line', String(line));
+      }
+      const query = params.toString();
+      navigate(`${base}/tree${query ? `?${query}` : ''}`);
+    },
+    [navigate, repoPath, base],
+  );
 
   const toOverview = useCallback(() => {
     navigate(`${base}/overview`);

@@ -16,7 +16,8 @@ function lastDiffRef(repoPath: string): string | null {
   return new URLSearchParams(location.split('?')[1] ?? '').get('ref');
 }
 
-const barClass = 'mb-3 flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-bg-secondary text-[13px] text-text-secondary';
+const barClass =
+  'mb-3 flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-bg-secondary text-[13px] text-text-secondary';
 const actionClass = cn(buttonGhost, 'px-2 text-xs text-text');
 
 export function ViewedPrFilesNotice(props: { pr: number | null; onShowPr: (number: number | null) => void }) {
@@ -33,7 +34,10 @@ export function ViewedPrFilesNotice(props: { pr: number | null; onShowPr: (numbe
     return (
       <div className={barClass}>
         <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-accent" aria-hidden />
-        <span className="min-w-0 flex-1 truncate" title="Read from the pull request’s commits, not from disk. Comments go on its diff.">
+        <span
+          className="min-w-0 flex-1 truncate"
+          title="Read from the pull request’s commits, not from disk. Comments go on its diff."
+        >
           Files of pull request #{pr}, read-only.
         </span>
         {prRef && (
@@ -44,7 +48,12 @@ export function ViewedPrFilesNotice(props: { pr: number | null; onShowPr: (numbe
         <button onClick={() => onShowPr(null)} className={actionClass} title="Browse the files on disk">
           Show {branch}
         </button>
-        <CheckoutMenu repoPath={nav.repoPath} number={pr} stayOn={prRef ?? undefined} title="Edit, run or comment on its files" />
+        <CheckoutMenu
+          repoPath={nav.repoPath}
+          number={pr}
+          stayOn={prRef ?? undefined}
+          title="Edit, run or comment on its files"
+        />
       </div>
     );
   }
@@ -56,16 +65,18 @@ export function ViewedPrFilesNotice(props: { pr: number | null; onShowPr: (numbe
   return (
     <div className={barClass}>
       <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-accent" aria-hidden />
-      <span className="min-w-0 flex-1 truncate">
-        Showing {branch}, your checked-out branch.
-      </span>
+      <span className="min-w-0 flex-1 truncate">Showing {branch}, your checked-out branch.</span>
       <button onClick={() => onShowPr(notOnDisk)} className={actionClass}>
         Show #{notOnDisk}’s files
       </button>
       <button onClick={() => nav.toDiff(ref)} className={actionClass}>
         Back to #{notOnDisk}
       </button>
-      <button onClick={() => setHidden(true)} className={cn(buttonGhost, 'w-7 p-0 justify-center')} aria-label="Dismiss">
+      <button
+        onClick={() => setHidden(true)}
+        className={cn(buttonGhost, 'w-7 p-0 justify-center')}
+        aria-label="Dismiss"
+      >
         <XIcon size="xs" />
       </button>
     </div>

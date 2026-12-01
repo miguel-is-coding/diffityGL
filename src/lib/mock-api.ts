@@ -45,8 +45,12 @@ const settings = new Map<string, string>([['theme', 'system']]);
 
 /** `main` and `main...HEAD` share one review, like the backend's `shared_session_ref`. */
 function sharedRef(ref: string): string {
-  const allChanges = !ref.includes('..') && !ref.startsWith('__') && !['work', '.', 'staged', 'unstaged'].includes(ref)
-    && !/^[0-9a-f]{7,40}$/i.test(ref) && !/\bHEAD\b/.test(ref);
+  const allChanges =
+    !ref.includes('..') &&
+    !ref.startsWith('__') &&
+    !['work', '.', 'staged', 'unstaged'].includes(ref) &&
+    !/^[0-9a-f]{7,40}$/i.test(ref) &&
+    !/\bHEAD\b/.test(ref);
   return allChanges ? `${ref}...HEAD` : ref;
 }
 
@@ -178,7 +182,9 @@ function seedThreads() {
     body: 'This changes the return shape of `pluralize` — callers that concatenated the count will now print it twice.',
     severity: 'suggestion',
   });
-  reply.comments.push(makeComment(reply.id, 'Good catch, I checked and there is only one caller. Updating it.', 'github', 'octocat'));
+  reply.comments.push(
+    makeComment(reply.id, 'Good catch, I checked and there is only one caller. Updating it.', 'github', 'octocat'),
+  );
   insertThread({
     sessionId,
     filePath: 'src/server.ts',
@@ -250,7 +256,13 @@ const LARGE_FIXTURES: Record<string, () => string> = {
   'pnpm-lock.yaml': () => {
     const lines = ["lockfileVersion: '9.0'", '', 'packages:'];
     for (let i = 0; lines.length < 43393; i++) {
-      lines.push('', `  /pkg-${i}@1.${i % 20}.${i % 7}:`, `    resolution: {integrity: sha512-${'x'.repeat(40)}${i}}`, '    engines: {node: \'>=18\'}', '    dev: true');
+      lines.push(
+        '',
+        `  /pkg-${i}@1.${i % 20}.${i % 7}:`,
+        `    resolution: {integrity: sha512-${'x'.repeat(40)}${i}}`,
+        "    engines: {node: '>=18'}",
+        '    dev: true',
+      );
     }
     return lines.join('\n');
   },
@@ -264,7 +276,10 @@ function fileContents(path: string): string {
   if (FIXTURE_CONTENTS[path] !== undefined) {
     return FIXTURE_CONTENTS[path];
   }
-  return `export function ${path.split('/').pop()?.replace(/[^a-z0-9]/gi, '_')}() {\n  return '${path}';\n}\n`;
+  return `export function ${path
+    .split('/')
+    .pop()
+    ?.replace(/[^a-z0-9]/gi, '_')}() {\n  return '${path}';\n}\n`;
 }
 
 /** Like `core/search.rs`: JS regex instead of Rust's, same caps and shapes. */
@@ -285,7 +300,9 @@ function mockSearch(options: SearchOptions): SearchResult {
     throw { code: 'invalid', message: message.charAt(0).toUpperCase() + message.slice(1) };
   }
   const only = options.paths ? new Set(options.paths) : null;
-  const paths = buildTree().filter((entry) => entry.kind === 'file' && !entry.path.endsWith('.png') && (!only || only.has(entry.path))).map((entry) => entry.path);
+  const paths = buildTree()
+    .filter((entry) => entry.kind === 'file' && !entry.path.endsWith('.png') && (!only || only.has(entry.path)))
+    .map((entry) => entry.path);
   const result: SearchResult = { files: [], total: 0, truncated: false, cancelled: false, tooLarge: 0 };
   for (const path of paths) {
     const text = fileContents(path);
@@ -336,7 +353,14 @@ function diffFor(ref: string): DiffResult {
   return {
     resolved: {
       ref,
-      label: ref === 'work' ? 'Uncommitted changes' : ref === 'staged' ? 'Staged changes' : ref === 'unstaged' ? 'Unstaged changes' : ref,
+      label:
+        ref === 'work'
+          ? 'Uncommitted changes'
+          : ref === 'staged'
+            ? 'Staged changes'
+            : ref === 'unstaged'
+              ? 'Unstaged changes'
+              : ref,
       canRevert: ref === 'work' || ref === 'unstaged' || ref === 'staged',
       canEdit: ref === 'work' || ref === 'unstaged',
       baseSha: 'a1b2c3d',
@@ -358,7 +382,9 @@ interface LargeFixture {
 /** Dev only: `?mockDiff=<url>` serves a recorded `get_diff` result (e.g. a 2,000-file diff) to measure rendering. */
 const largeFixtureUrl = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('mockDiff');
 const largeFixture: Promise<LargeFixture> | null = largeFixtureUrl
-  ? fetch(largeFixtureUrl).then((response) => response.json()).then((json) => ('diff' in json ? json : { diff: json }))
+  ? fetch(largeFixtureUrl)
+      .then((response) => response.json())
+      .then((json) => ('diff' in json ? json : { diff: json }))
   : null;
 
 const commits: Commit[] = Array.from({ length: 40 }, (_, i) => ({
@@ -375,11 +401,9 @@ const commits: Commit[] = Array.from({ length: 40 }, (_, i) => ({
   authorEmail: i % 3 === 0 ? 'kamranahmed.se@gmail.com' : 'jane@example.com',
   date: new Date(Date.now() - i * 3600_000 * 7).toISOString(),
   filesChanged: (i % 4) + 1,
-  additions: (i * 13) % 90 + 2,
+  additions: ((i * 13) % 90) + 2,
   deletions: (i * 7) % 40,
 }));
-
-
 
 const branches: Branch[] = [
   { name: 'feat/cache', isRemote: false, isCurrent: true, upstream: 'origin/feat/cache', ahead: 2, behind: 0 },
@@ -429,7 +453,12 @@ function mockRefLabel(ref: string): string {
 const terminalMock: TerminalStatus = {
   allowed: false,
   serverName: 'diffity',
-  command: ['/Applications/Diffity.app/Contents/MacOS/diffity-mcp', '--terminal', '--socket', '/Users/demo/Library/Application Support/com.diffity.app/mcp.sock'],
+  command: [
+    '/Applications/Diffity.app/Contents/MacOS/diffity-mcp',
+    '--terminal',
+    '--socket',
+    '/Users/demo/Library/Application Support/com.diffity.app/mcp.sock',
+  ],
   agents: [
     { agent: 'claude', found: true, connected: false },
     { agent: 'codex', found: false, connected: false },
@@ -452,7 +481,11 @@ const handlers: Record<string, (args: Args) => unknown> = {
   recent_repos: () => [
     { path: REPO_PATH, name: 'tiny-serve', lastOpenedAt: now() },
     { path: '/Users/demo/code/diffity', name: 'diffity', lastOpenedAt: new Date(Date.now() - 86400_000).toISOString() },
-    { path: '/Users/demo/work/api-gateway', name: 'api-gateway', lastOpenedAt: new Date(Date.now() - 5 * 86400_000).toISOString() },
+    {
+      path: '/Users/demo/work/api-gateway',
+      name: 'api-gateway',
+      lastOpenedAt: new Date(Date.now() - 5 * 86400_000).toISOString(),
+    },
   ],
   watch_repo: () => null,
   unwatch_repo: () => null,
@@ -460,15 +493,25 @@ const handlers: Record<string, (args: Args) => unknown> = {
   ref_in_checkout: () => true,
   diff_is_empty: () => false,
   get_diff: (args) => (largeFixture ? largeFixture.then((fixture) => fixture.diff) : diffFor(String(args.ref))),
-  get_file_patch: (args) => (largeFixture ? largeFixture.then((fixture) => fixture.patches?.[String(args.path)] ?? '') : ''),
-  diff_fingerprint: (args) => (largeFixture ? largeFixture.then((fixture) => fixture.diff.fingerprint) : diffFor(String(args.ref)).fingerprint),
+  get_file_patch: (args) =>
+    largeFixture ? largeFixture.then((fixture) => fixture.patches?.[String(args.path)] ?? '') : '',
+  diff_fingerprint: (args) =>
+    largeFixture ? largeFixture.then((fixture) => fixture.diff.fingerprint) : diffFor(String(args.ref)).fingerprint,
   get_binary_versions: (args) => ({ old: null, new: { size: 98, base64: args.withData ? PNG_1PX : null } }),
   get_file_versions: (args) => FIXTURE_VERSIONS[String(args.path)] ?? { oldContents: null, newContents: null },
   list_commits: (args) => {
     const search = typeof args.search === 'string' ? args.search.toLowerCase() : '';
     const skip = Number(args.skip ?? 0);
     const count = Number(args.count ?? 20);
-    return commits.filter((c) => !search || c.subject.toLowerCase().includes(search) || c.sha.startsWith(search) || c.author.toLowerCase().includes(search)).slice(skip, skip + count);
+    return commits
+      .filter(
+        (c) =>
+          !search ||
+          c.subject.toLowerCase().includes(search) ||
+          c.sha.startsWith(search) ||
+          c.author.toLowerCase().includes(search),
+      )
+      .slice(skip, skip + count);
   },
   list_branch_commits: (args) => {
     const skip = Number(args.skip ?? 0);
@@ -479,7 +522,14 @@ const handlers: Record<string, (args: Args) => unknown> = {
   parent_branch: () => null,
   git_status: () => {
     const counts = staging.counts();
-    return { branch: 'feat/cache', upstream: 'origin/feat/cache', ahead: 2, behind: 0, ...counts, dirty: counts.staged + counts.unstaged + counts.untracked > 0 };
+    return {
+      branch: 'feat/cache',
+      upstream: 'origin/feat/cache',
+      ahead: 2,
+      behind: 0,
+      ...counts,
+      dirty: counts.staged + counts.unstaged + counts.untracked > 0,
+    };
   },
   repo_overview: () => [
     { path: 'src/cache.ts', status: 'staged' },
@@ -489,18 +539,26 @@ const handlers: Record<string, (args: Args) => unknown> = {
   ],
   ...staging.handlers,
   open_in_editor: () => null,
-  terminal_status: () => ({ ...terminalMock, agents: terminalMock.agents.map((agent) => ({ ...agent })), cli: { ...terminalMock.cli } }),
+  terminal_status: () => ({
+    ...terminalMock,
+    agents: terminalMock.agents.map((agent) => ({ ...agent })),
+    cli: { ...terminalMock.cli },
+  }),
   terminal_set_allowed: (args: Args) => {
     terminalMock.allowed = !!args.allowed;
     return null;
   },
   terminal_connect: (args: Args) => {
-    terminalMock.agents = terminalMock.agents.map((agent) => (agent.agent === args.agent ? { ...agent, connected: true } : agent));
+    terminalMock.agents = terminalMock.agents.map((agent) =>
+      agent.agent === args.agent ? { ...agent, connected: true } : agent,
+    );
     terminalMock.allowed = true;
     return null;
   },
   terminal_disconnect: (args: Args) => {
-    terminalMock.agents = terminalMock.agents.map((agent) => (agent.agent === args.agent ? { ...agent, connected: false } : agent));
+    terminalMock.agents = terminalMock.agents.map((agent) =>
+      agent.agent === args.agent ? { ...agent, connected: false } : agent,
+    );
     return null;
   },
   terminal_install_cli: () => {
@@ -568,7 +626,9 @@ const handlers: Record<string, (args: Args) => unknown> = {
     const authorType = (args.authorType as Comment['authorType']) ?? 'user';
     const pending = authorType === 'user' && (args.pending === true || thread.pending);
     const reviewId = pending ? ensurePendingReview(thread.sessionId).id : null;
-    thread.comments.push(makeComment(thread.id, String(args.body), authorType, (args.authorName as string) ?? 'You', reviewId));
+    thread.comments.push(
+      makeComment(thread.id, String(args.body), authorType, (args.authorName as string) ?? 'You', reviewId),
+    );
     if (!pending && authorType === 'user' && thread.status !== 'open') {
       thread.status = 'open';
     }
@@ -645,8 +705,7 @@ const handlers: Record<string, (args: Args) => unknown> = {
     }
     return fillReview(review);
   },
-  list_reviews: (args) =>
-    [...reviews.values()].filter((r) => r.sessionId === args.sessionId).map((r) => fillReview(r)),
+  list_reviews: (args) => [...reviews.values()].filter((r) => r.sessionId === args.sessionId).map((r) => fillReview(r)),
   submit_review: (args) => {
     const sessionId = String(args.sessionId);
     const body = typeof args.body === 'string' ? args.body.trim() : '';
@@ -698,7 +757,10 @@ const handlers: Record<string, (args: Args) => unknown> = {
     return null;
   },
   list_viewed: (args) =>
-    [...(viewed.get(String(args.sessionId)) ?? new Map()).entries()].map(([filePath, contentHash]) => ({ filePath, contentHash })),
+    [...(viewed.get(String(args.sessionId)) ?? new Map()).entries()].map(([filePath, contentHash]) => ({
+      filePath,
+      contentHash,
+    })),
   set_viewed: (args) => {
     const sessionId = String(args.sessionId);
     const map = viewed.get(sessionId) ?? new Map<string, string>();
@@ -722,15 +784,44 @@ const handlers: Record<string, (args: Args) => unknown> = {
     return null;
   },
   list_agents: () => [
-    { id: 'claude', name: 'Claude Code', installed: true, binaryPath: '/usr/local/bin/claude', authenticated: true, note: null },
-    { id: 'codex', name: 'Codex', installed: false, binaryPath: null, authenticated: null, note: '`codex` not found on PATH' },
-    { id: 'opencode', name: 'OpenCode', installed: false, binaryPath: null, authenticated: null, note: '`opencode` not found on PATH' },
+    {
+      id: 'claude',
+      name: 'Claude Code',
+      installed: true,
+      binaryPath: '/usr/local/bin/claude',
+      authenticated: true,
+      note: null,
+    },
+    {
+      id: 'codex',
+      name: 'Codex',
+      installed: false,
+      binaryPath: null,
+      authenticated: null,
+      note: '`codex` not found on PATH',
+    },
+    {
+      id: 'opencode',
+      name: 'OpenCode',
+      installed: false,
+      binaryPath: null,
+      authenticated: null,
+      note: '`opencode` not found on PATH',
+    },
     { id: 'pi', name: 'Pi', installed: false, binaryPath: null, authenticated: null, note: '`pi` not found on PATH' },
   ],
   list_chats: () => [],
   start_chat: (args) => {
     const input = args.input as { repoPath: string; agentId: string; mode: string; title?: string };
-    return { id: newId(), repoPath: input.repoPath, agentId: input.agentId, mode: input.mode, title: input.title ?? 'New chat', createdAt: now(), updatedAt: now() };
+    return {
+      id: newId(),
+      repoPath: input.repoPath,
+      agentId: input.agentId,
+      mode: input.mode,
+      title: input.title ?? 'New chat',
+      createdAt: now(),
+      updatedAt: now(),
+    };
   },
   get_chat_messages: () => [],
   send_prompt: (args) => simulateAgent(args),
@@ -756,17 +847,20 @@ const handlers: Record<string, (args: Args) => unknown> = {
 };
 
 export function installMockApi() {
-  Object.assign(handlers, createAgentMockHandlers({
-    repoPath: REPO_PATH,
-    now,
-    newId,
-    sessionFor,
-    insertThread,
-    touch,
-    threads,
-    guides,
-    fingerprintFor: (ref) => diffFor(ref).fingerprint,
-  }));
+  Object.assign(
+    handlers,
+    createAgentMockHandlers({
+      repoPath: REPO_PATH,
+      now,
+      newId,
+      sessionFor,
+      insertThread,
+      touch,
+      threads,
+      guides,
+      fingerprintFor: (ref) => diffFor(ref).fingerprint,
+    }),
+  );
   Object.assign(handlers, createTaskMockHandlers(REPO_PATH, now, newId));
   mockWindows('main');
   mockIPC(

@@ -16,7 +16,10 @@ import type { ReviewCandidate, Thread } from '../src/lib/types';
 
 const PR_REF = 'origin/main...HEAD';
 
-function candidate(id: string, overrides: Partial<Thread> & { draft?: boolean; ref?: string; blocked?: string | null } = {}): ReviewCandidate {
+function candidate(
+  id: string,
+  overrides: Partial<Thread> & { draft?: boolean; ref?: string; blocked?: string | null } = {},
+): ReviewCandidate {
   const { draft = false, ref = PR_REF, blocked = null, ...thread } = overrides;
   return {
     thread: {
@@ -30,7 +33,19 @@ function candidate(id: string, overrides: Partial<Thread> & { draft?: boolean; r
       severity: null,
       anchorContent: null,
       githubThreadId: null,
-      comments: [{ id: `${id}-c`, threadId: id, authorType: 'user', authorName: 'You', body: `body ${id}`, createdAt: '', githubCommentId: null, pending: draft, reviewId: null }],
+      comments: [
+        {
+          id: `${id}-c`,
+          threadId: id,
+          authorType: 'user',
+          authorName: 'You',
+          body: `body ${id}`,
+          createdAt: '',
+          githubCommentId: null,
+          pending: draft,
+          reviewId: null,
+        },
+      ],
       createdAt: '',
       updatedAt: '',
       pending: draft,
@@ -99,7 +114,10 @@ describe('candidate items', () => {
   });
 
   it('submits drafts of other views first', () => {
-    const drafts = toCandidateItems([candidate('d1', { draft: true, ref: 'work' }), candidate('d2', { draft: true })], PR_REF);
+    const drafts = toCandidateItems(
+      [candidate('d1', { draft: true, ref: 'work' }), candidate('d2', { draft: true })],
+      PR_REF,
+    );
     expect(otherDraftSessions(drafts, 'pr')).toEqual(['work']);
   });
 
@@ -122,12 +140,18 @@ describe('post button', () => {
     expect(disabledReason({ ...base, postableCount: 2 })).toMatch(/^Select at least one comment/);
     expect(disabledReason({ ...base, blockedCount: 2 })).toMatch(/^None of your comments can be posted/);
     expect(disabledReason({ ...base, loading: true })).toBe('Checking which comments can be posted…');
-    expect(disabledReason({ ...base, selectedCount: 1, blocker: 'Your local branch is at abc' })).toBe('Your local branch is at abc');
-    expect(disabledReason({ ...base, selectedCount: 1, needsPendingChoice: true })).toBe('Choose what to do with your pending review on GitHub.');
+    expect(disabledReason({ ...base, selectedCount: 1, blocker: 'Your local branch is at abc' })).toBe(
+      'Your local branch is at abc',
+    );
+    expect(disabledReason({ ...base, selectedCount: 1, needsPendingChoice: true })).toBe(
+      'Choose what to do with your pending review on GitHub.',
+    );
   });
 
   it('local-only submit keeps the old rules', () => {
-    expect(disabledReason({ ...base, postToGitHub: false })).toBe('Choose where the review goes: GitHub, an agent, or both.');
+    expect(disabledReason({ ...base, postToGitHub: false })).toBe(
+      'Choose where the review goes: GitHub, an agent, or both.',
+    );
     expect(disabledReason({ ...base, postToGitHub: false, draftCount: 2 })).toBeNull();
   });
 
@@ -147,14 +171,27 @@ describe('posted toast', () => {
   });
 
   it('marks dry runs and lists skipped comments', () => {
-    const toast = postedToast(145, 'comment', { pushed: 6, skipped: 1, failed: 0, errors: ['a.ts:9 — outside'], dryRun: true });
+    const toast = postedToast(145, 'comment', {
+      pushed: 6,
+      skipped: 1,
+      failed: 0,
+      errors: ['a.ts:9 — outside'],
+      dryRun: true,
+    });
     expect(toast.title).toBe('Dry run: 6 comments for #145 not sent');
     expect(toast.description).toContain('a.ts:9 — outside');
   });
 });
 
 describe('submitButtonLabel', () => {
-  const base = { prNumber: 415, verdict: 'comment' as const, postCount: 1, postToGitHub: true, fixer: null, mentions: 0 };
+  const base = {
+    prNumber: 415,
+    verdict: 'comment' as const,
+    postCount: 1,
+    postToGitHub: true,
+    fixer: null,
+    mentions: 0,
+  };
 
   it('names what posts, and keeps it short when an agent gets the comments too', () => {
     expect(submitButtonLabel(base)).toBe('Post 1 comment to #415');

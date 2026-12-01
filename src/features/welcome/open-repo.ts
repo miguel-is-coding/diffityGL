@@ -26,7 +26,9 @@ export function remoteMatches(remoteUrl: string | null, owner: string, repo: str
     return false;
   }
   const normalized = remoteUrl.toLowerCase().replace(/\.git$/, '');
-  return normalized.endsWith(`/${owner}/${repo}`.toLowerCase()) || normalized.endsWith(`:${owner}/${repo}`.toLowerCase());
+  return (
+    normalized.endsWith(`/${owner}/${repo}`.toLowerCase()) || normalized.endsWith(`:${owner}/${repo}`.toLowerCase())
+  );
 }
 
 export async function isCloneOf(path: string, pr: { owner: string; repo: string }): Promise<boolean> {

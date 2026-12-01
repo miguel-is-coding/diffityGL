@@ -24,7 +24,16 @@ import { openSettings } from '../lib/ui-store';
 import { cn } from '../lib/cn';
 import { buttonIcon, buttonPrimary, inputField } from '../components/ui/button-styles';
 import { ConfirmDialog } from '../components/ui/confirm-dialog';
-import { CloneIcon, FolderOpenIcon, GitHubIcon, GitPullRequestIcon, MoonIcon, SettingsIcon, SunIcon, XIcon } from '../components/ui/icon';
+import {
+  CloneIcon,
+  FolderOpenIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon,
+  XIcon,
+} from '../components/ui/icon';
 import { Spinner } from '../components/icons/spinner';
 import { Skeleton } from '../components/ui/skeleton';
 
@@ -84,10 +93,8 @@ export function WelcomePage() {
     hideStaticSplash();
   }, [deciding]);
 
-  const openRepo = (path: string, newWindow = false, extra?: Record<string, string>) => openRepoAt(path, navigate, { newWindow, extra });
-
-
-
+  const openRepo = (path: string, newWindow = false, extra?: Record<string, string>) =>
+    openRepoAt(path, navigate, { newWindow, extra });
 
   useFolderDrop((path) => void openRepo(path), setDragging);
 
@@ -97,7 +104,10 @@ export function WelcomePage() {
 
   return (
     <div className="relative flex flex-col h-screen bg-bg text-text font-sans select-none">
-      <div data-tauri-drag-region className={cn('flex items-center justify-end gap-0.5 h-11 shrink-0 px-2', hasOverlayTitleBar && 'pl-[84px]')}>
+      <div
+        data-tauri-drag-region
+        className={cn('flex items-center justify-end gap-0.5 h-11 shrink-0 px-2', hasOverlayTitleBar && 'pl-[84px]')}
+      >
         <button onClick={openSettings} className={buttonIcon} title={`Settings (${modKey},)`}>
           <SettingsIcon className="w-4 h-4" />
         </button>
@@ -111,7 +121,9 @@ export function WelcomePage() {
             <BrandLogo className="w-9 h-9 shrink-0" />
             <div className="min-w-0">
               <h1 className="text-[17px] font-semibold text-text leading-6">diffity</h1>
-              <p className="text-[13px] text-text-secondary truncate">Review code and hand comments to your coding agent</p>
+              <p className="text-[13px] text-text-secondary truncate">
+                Review code and hand comments to your coding agent
+              </p>
             </div>
           </div>
 
@@ -285,12 +297,21 @@ function RecentList(props: RecentListProps) {
   );
 }
 
-function RecentRow(props: { repo: RecentRepo; onOpen: (path: string, newWindow?: boolean) => void; onRemove: (path: string) => void }) {
+function RecentRow(props: {
+  repo: RecentRepo;
+  onOpen: (path: string, newWindow?: boolean) => void;
+  onRemove: (path: string) => void;
+}) {
   const { repo, onOpen, onRemove } = props;
   const opening = useOpening((state) => state.target?.path === repo.path);
 
   return (
-    <li className={cn('group relative flex items-center rounded-md hover:bg-hover transition-colors', opening && 'bg-selected')}>
+    <li
+      className={cn(
+        'group relative flex items-center rounded-md hover:bg-hover transition-colors',
+        opening && 'bg-selected',
+      )}
+    >
       <button
         onClick={(event) => onOpen(repo.path, event.metaKey || event.ctrlKey)}
         className="flex flex-1 min-w-0 items-center gap-3 h-11 px-2 text-left cursor-pointer"
@@ -307,7 +328,9 @@ function RecentRow(props: { repo: RecentRepo; onOpen: (path: string, newWindow?:
             Opening…
           </span>
         ) : (
-          <span className="text-xs text-text-muted shrink-0 group-hover:invisible">{dayjs(repo.lastOpenedAt).fromNow()}</span>
+          <span className="text-xs text-text-muted shrink-0 group-hover:invisible">
+            {dayjs(repo.lastOpenedAt).fromNow()}
+          </span>
         )}
       </button>
       {!opening && (
@@ -391,14 +414,22 @@ function CloneForm(props: { onCloned: (path: string) => void }) {
           className={cn(inputField, 'pl-8 select-text')}
         />
       </div>
-      <button type="submit" disabled={busy || !url.trim()} className={buttonPrimary} title="Choose where to put it, then clone">
+      <button
+        type="submit"
+        disabled={busy || !url.trim()}
+        className={buttonPrimary}
+        title="Choose where to put it, then clone"
+      >
         {busy ? 'Cloning…' : 'Clone to…'}
       </button>
     </form>
   );
 }
 
-function PrUrlForm(props: { recent: RecentRepo[]; onOpen: (path: string, newWindow?: boolean, extra?: Record<string, string>) => Promise<void> }) {
+function PrUrlForm(props: {
+  recent: RecentRepo[];
+  onOpen: (path: string, newWindow?: boolean, extra?: Record<string, string>) => Promise<void>;
+}) {
   const { recent, onOpen } = props;
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -412,7 +443,10 @@ function PrUrlForm(props: { recent: RecentRepo[]; onOpen: (path: string, newWind
     }
     setBusy(true);
     try {
-      const local = await findLocalClone(recent.map((repo) => repo.path), pr);
+      const local = await findLocalClone(
+        recent.map((repo) => repo.path),
+        pr,
+      );
       if (local) {
         await onOpen(local, false, { pr: url.trim() });
         return;
@@ -449,7 +483,9 @@ function PrUrlForm(props: { recent: RecentRepo[]; onOpen: (path: string, newWind
       return;
     }
     if (!(await isCloneOf(path, pr))) {
-      toast.error(`That folder is not a clone of ${pr.owner}/${pr.repo}`, { description: 'None of its git remotes point to that repository.' });
+      toast.error(`That folder is not a clone of ${pr.owner}/${pr.repo}`, {
+        description: 'None of its git remotes point to that repository.',
+      });
       return;
     }
     setBusy(true);

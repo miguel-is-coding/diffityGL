@@ -49,7 +49,10 @@ export function InboxRow(props: InboxRowProps) {
         }}
         tabIndex={-1}
         title={`${pr.title}\n${pr.repo}#${pr.number} · ${pr.headRef} → ${pr.baseRef}${localPath ? `\nOpens in ${localPath}` : ''}`}
-        className={cn('flex items-start gap-2.5 w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer outline-none', active || menu ? 'bg-selected' : 'hover:bg-hover')}
+        className={cn(
+          'flex items-start gap-2.5 w-full px-2.5 py-1.5 rounded-md text-left cursor-pointer outline-none',
+          active || menu ? 'bg-selected' : 'hover:bg-hover',
+        )}
       >
         <span className="flex w-4 justify-center shrink-0 pt-[3px]">
           <PrStateIcon pr={pr} className="w-3.5 h-3.5" />
@@ -57,10 +60,18 @@ export function InboxRow(props: InboxRowProps) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] leading-5 text-text">{pr.title}</span>
           <span className="flex items-center gap-2 min-w-0 text-[11px] leading-4 text-text-muted">
-            <span className="shrink-0 font-mono text-text-secondary">{pr.repo}#{pr.number}</span>
+            <span className="shrink-0 font-mono text-text-secondary">
+              {pr.repo}#{pr.number}
+            </span>
             <span className="truncate">{pr.author}</span>
-            {review && <span className={cn('shrink-0 px-1.5 rounded-full font-medium', TONES[review.tone])}>{review.label}</span>}
-            {folder && <span className="shrink-0 px-1.5 rounded-full bg-fill font-mono text-[10.5px] text-text-secondary">{folder}</span>}
+            {review && (
+              <span className={cn('shrink-0 px-1.5 rounded-full font-medium', TONES[review.tone])}>{review.label}</span>
+            )}
+            {folder && (
+              <span className="shrink-0 px-1.5 rounded-full bg-fill font-mono text-[10.5px] text-text-secondary">
+                {folder}
+              </span>
+            )}
           </span>
         </span>
         <span className="flex items-center gap-2.5 shrink-0 pt-0.5 text-[11px] text-text-muted tabular-nums">
@@ -80,14 +91,25 @@ export function InboxRow(props: InboxRowProps) {
         </span>
       </button>
       <ContextMenu position={menu} onClose={() => setMenu(null)} width={260} className="z-[90]">
-        <MenuItem icon={<GitPullRequestIcon size="sm" />} label={folder ? `Open in ${folder}` : 'Open'} onSelect={run(() => onOpen(false))} />
-        <MenuItem icon={<ExternalLinkIcon size="sm" />} label="Open in new window" hint={`${clickModKey}-click`} onSelect={run(() => onOpen(true))} />
+        <MenuItem
+          icon={<GitPullRequestIcon size="sm" />}
+          label={folder ? `Open in ${folder}` : 'Open'}
+          onSelect={run(() => onOpen(false))}
+        />
+        <MenuItem
+          icon={<ExternalLinkIcon size="sm" />}
+          label="Open in new window"
+          hint={`${clickModKey}-click`}
+          onSelect={run(() => onOpen(true))}
+        />
         <MenuSeparator />
         <MenuItem
           icon={<GitHubIcon size="sm" />}
           label="Open on GitHub"
           onSelect={run(() => {
-            openUrl(pr.url).catch((error) => toast.error('Could not open GitHub', { description: tauri.errorMessage(error) }));
+            openUrl(pr.url).catch((error) =>
+              toast.error('Could not open GitHub', { description: tauri.errorMessage(error) }),
+            );
           })}
         />
         <MenuItem

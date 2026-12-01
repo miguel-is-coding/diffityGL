@@ -32,9 +32,9 @@ function StatusBadge(props: { status: string }) {
 
   switch (status) {
     case 'resolved':
-      return <ThreadBadge variant='resolved' />;
+      return <ThreadBadge variant="resolved" />;
     case 'dismissed':
-      return <ThreadBadge variant='dismissed' />;
+      return <ThreadBadge variant="dismissed" />;
     default:
       return null;
   }
@@ -81,27 +81,45 @@ export function CommentThread(props: CommentThreadProps) {
   }, [setIsCollapsed]);
 
   const isOutdated =
-    thread.anchorContent && currentCode && thread.anchorContent !== currentCode
-    && !appliedSuggestion(thread.comments.map((comment) => comment.body), currentCode);
+    thread.anchorContent &&
+    currentCode &&
+    thread.anchorContent !== currentCode &&
+    !appliedSuggestion(
+      thread.comments.map((comment) => comment.body),
+      currentCode,
+    );
 
   if (isCollapsed) {
     const first = thread.comments[0];
     const replies = thread.comments.length - 1;
     const collapsedContent = (
       <td colSpan={colSpan} className="px-4 py-1.5 font-sans">
-        <div className={cn('thread-card flex items-center gap-2 max-w-[720px] h-9 pl-3 pr-1.5 rounded-lg border border-border bg-bg-secondary text-xs', justChanged && 'animate-fade-in')}>
-          {resolved
-            ? <CheckCircleIcon className={cn('w-3.5 h-3.5 shrink-0', thread.status === 'resolved' ? 'text-added' : 'text-text-muted')} />
-            : <CommentIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" />}
-          {thread.status === 'dismissed' && <ThreadBadge variant='dismissed' />}
-          {isOutdated && <ThreadBadge variant='outdated' />}
+        <div
+          className={cn(
+            'thread-card flex items-center gap-2 max-w-[720px] h-9 pl-3 pr-1.5 rounded-lg border border-border bg-bg-secondary text-xs',
+            justChanged && 'animate-fade-in',
+          )}
+        >
+          {resolved ? (
+            <CheckCircleIcon
+              className={cn('w-3.5 h-3.5 shrink-0', thread.status === 'resolved' ? 'text-added' : 'text-text-muted')}
+            />
+          ) : (
+            <CommentIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" />
+          )}
+          {thread.status === 'dismissed' && <ThreadBadge variant="dismissed" />}
+          {isOutdated && <ThreadBadge variant="outdated" />}
           {first && (
             <span className="shrink-0" title={first.author.name}>
               <AuthorAvatar name={first.author.name} avatarUrl={first.author.avatarUrl} type={first.author.type} />
             </span>
           )}
           <span className="min-w-0 flex-1 truncate text-text-muted">{first ? commentPreview(first.body) : ''}</span>
-          {replies > 0 && <span className="shrink-0 text-text-muted">{replies} repl{replies === 1 ? 'y' : 'ies'}</span>}
+          {replies > 0 && (
+            <span className="shrink-0 text-text-muted">
+              {replies} repl{replies === 1 ? 'y' : 'ies'}
+            </span>
+          )}
           <span className="flex items-center gap-1 shrink-0">
             {resolved && (
               <button
@@ -142,7 +160,11 @@ export function CommentThread(props: CommentThreadProps) {
       );
     }
 
-    return <tr ref={rowRef} data-thread-id={thread.id}>{collapsedContent}</tr>;
+    return (
+      <tr ref={rowRef} data-thread-id={thread.id}>
+        {collapsedContent}
+      </tr>
+    );
   }
 
   const threadContent = (
@@ -163,18 +185,20 @@ export function CommentThread(props: CommentThreadProps) {
         headerLeft={
           <>
             <StatusBadge status={thread.status} />
-            {isOutdated && <ThreadBadge variant='outdated' />}
+            {isOutdated && <ThreadBadge variant="outdated" />}
           </>
         }
-        headerRight={resolved && (
-          <button
-            onClick={() => setIsCollapsed(true)}
-            className="h-6 px-2 inline-flex items-center gap-1.5 rounded-md text-xs text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer"
-          >
-            <FoldIcon size="xs" />
-            Hide
-          </button>
-        )}
+        headerRight={
+          resolved && (
+            <button
+              onClick={() => setIsCollapsed(true)}
+              className="h-6 px-2 inline-flex items-center gap-1.5 rounded-md text-xs text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer"
+            >
+              <FoldIcon size="xs" />
+              Hide
+            </button>
+          )
+        }
         menuItems={resolved ? [] : [{ label: 'Collapse', onSelect: () => setIsCollapsed(true) }]}
         currentCode={currentCode}
       />
@@ -199,5 +223,9 @@ export function CommentThread(props: CommentThreadProps) {
     );
   }
 
-  return <tr ref={rowRef} data-thread-id={thread.id}>{threadContent}</tr>;
+  return (
+    <tr ref={rowRef} data-thread-id={thread.id}>
+      {threadContent}
+    </tr>
+  );
 }

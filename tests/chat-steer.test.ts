@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { useConversations, viewKey } from '../src/features/claude/conversation';
 import { setLastSent } from '../src/features/claude/composer-state';
 import { messageToEdit } from '../src/features/claude/chat-send';
-import { canSteer, sendQueuedNow, stopRun, takeQueuedMessage, useClaude, type ClaudeRun } from '../src/features/claude/claude-runner';
+import {
+  canSteer,
+  sendQueuedNow,
+  stopRun,
+  takeQueuedMessage,
+  useClaude,
+  type ClaudeRun,
+} from '../src/features/claude/claude-runner';
 
 function run(patch: Partial<ClaudeRun>): ClaudeRun {
   return {
@@ -30,7 +37,18 @@ describe('messageToEdit', () => {
   it('brings back the running message, then a copy of the last', () => {
     setLastSent('/r', 'work', { key: 'm1', text: 'answered', chips: [] });
     useClaude.setState({
-      runs: [run({ id: 'running', state: 'running', context: { repoPath: '/r', sessionId: 's', text: 'working on it', conversation: true } }), run({ id: 'waiting', text: undefined, context: { repoPath: '/r', sessionId: 's', text: 'next', conversation: true } } as Partial<ClaudeRun>)],
+      runs: [
+        run({
+          id: 'running',
+          state: 'running',
+          context: { repoPath: '/r', sessionId: 's', text: 'working on it', conversation: true },
+        }),
+        run({
+          id: 'waiting',
+          text: undefined,
+          context: { repoPath: '/r', sessionId: 's', text: 'next', conversation: true },
+        } as Partial<ClaudeRun>),
+      ],
       permissions: [],
     });
     expect(messageToEdit('/r', 'work')).toMatchObject({ kind: 'running', id: 'running', text: 'working on it' });
@@ -45,7 +63,15 @@ describe('messageToEdit', () => {
 
 describe('pulling back a queued message', () => {
   it('removes it from the queue and hands back its text, once', () => {
-    useClaude.setState({ runs: [run({ id: 'q', context: { repoPath: '/r', sessionId: 's', text: 'later', chips: [{ filePath: 'a.ts' }], conversation: true } })], permissions: [] });
+    useClaude.setState({
+      runs: [
+        run({
+          id: 'q',
+          context: { repoPath: '/r', sessionId: 's', text: 'later', chips: [{ filePath: 'a.ts' }], conversation: true },
+        }),
+      ],
+      permissions: [],
+    });
     expect(takeQueuedMessage('q')).toEqual({ text: 'later', chips: [{ filePath: 'a.ts' }] });
     expect(useClaude.getState().runs).toEqual([]);
     expect(takeQueuedMessage('q')).toBeNull();
@@ -57,21 +83,38 @@ describe('pulling back a queued message', () => {
 });
 
 describe('stopping the chat', () => {
-  const queuedIn = (id: string, ref: string, patch: Partial<ClaudeRun> = {}) => run({ id, ref, context: { repoPath: '/r', sessionId: 's', ref, text: id, conversation: true }, ...patch });
+  const queuedIn = (id: string, ref: string, patch: Partial<ClaudeRun> = {}) =>
+    run({ id, ref, context: { repoPath: '/r', sessionId: 's', ref, text: id, conversation: true }, ...patch });
 
   it('holds the view’s queued messages, and only those', async () => {
     useClaude.setState({
-      runs: [run({ id: 'turn', state: 'running' }), queuedIn('mine', 'work'), queuedIn('other', 'staged'), run({ id: 'rev', action: { kind: 'review', ref: 'work' }, context: { repoPath: '/r', sessionId: 's' } })],
+      runs: [
+        run({ id: 'turn', state: 'running' }),
+        queuedIn('mine', 'work'),
+        queuedIn('other', 'staged'),
+        run({ id: 'rev', action: { kind: 'review', ref: 'work' }, context: { repoPath: '/r', sessionId: 's' } }),
+      ],
       permissions: [],
     });
     await stopRun('turn');
-    const held = useClaude.getState().runs.filter((item) => item.held).map((item) => item.id);
+    const held = useClaude
+      .getState()
+      .runs.filter((item) => item.held)
+      .map((item) => item.id);
     expect(held).toEqual(['mine']);
   });
 
   it('leaves the chat queue alone when a review is stopped', async () => {
     useClaude.setState({
-      runs: [run({ id: 'rev', state: 'running', action: { kind: 'review', ref: 'work' }, context: { repoPath: '/r', sessionId: 's' } }), queuedIn('mine', 'work')],
+      runs: [
+        run({
+          id: 'rev',
+          state: 'running',
+          action: { kind: 'review', ref: 'work' },
+          context: { repoPath: '/r', sessionId: 's' },
+        }),
+        queuedIn('mine', 'work'),
+      ],
       permissions: [],
     });
     await stopRun('rev');
@@ -80,7 +123,11 @@ describe('stopping the chat', () => {
 
   it('sends a held message ahead of the others', async () => {
     useClaude.setState({
-      runs: [run({ id: 'busy', state: 'running', context: { repoPath: '/r', sessionId: 's', text: 'x' } }), queuedIn('a', 'work'), queuedIn('b', 'work', { held: true })],
+      runs: [
+        run({ id: 'busy', state: 'running', context: { repoPath: '/r', sessionId: 's', text: 'x' } }),
+        queuedIn('a', 'work'),
+        queuedIn('b', 'work', { held: true }),
+      ],
       permissions: [],
     });
     await sendQueuedNow('b', false);
@@ -92,19 +139,28 @@ describe('stopping the chat', () => {
 
 describe('canSteer', () => {
   it('steers only a running turn of the chat open in the same view', () => {
-    useConversations.setState({ byView: { [viewKey('/r', 'work')]: { chatId: 'c1', agentId: 'claude', editable: true, since: 0 } } });
+    useConversations.setState({
+      byView: { [viewKey('/r', 'work')]: { chatId: 'c1', agentId: 'claude', editable: true, since: 0 } },
+    });
     useClaude.setState({ runs: [run({ state: 'running', chatId: 'c1' })], permissions: [] });
     expect(canSteer('/r', 'work')).toBe(true);
     expect(canSteer('/r', 'abc~1..abc')).toBe(false);
     expect(canSteer('/other', 'work')).toBe(false);
 
-    useClaude.setState({ runs: [run({ state: 'running', action: { kind: 'review', ref: 'work' }, context: { repoPath: '/r', sessionId: 's' } })], permissions: [] });
+    useClaude.setState({
+      runs: [
+        run({ state: 'running', action: { kind: 'review', ref: 'work' }, context: { repoPath: '/r', sessionId: 's' } }),
+      ],
+      permissions: [],
+    });
     expect(canSteer('/r', 'work')).toBe(false);
 
     useClaude.setState({ runs: [run({ state: 'queued' })], permissions: [] });
     expect(canSteer('/r', 'work')).toBe(false);
 
-    useConversations.setState({ byView: { [viewKey('/r', 'work')]: { chatId: null, agentId: null, editable: false, since: 0 } } });
+    useConversations.setState({
+      byView: { [viewKey('/r', 'work')]: { chatId: null, agentId: null, editable: false, since: 0 } },
+    });
     useClaude.setState({ runs: [run({ state: 'running', chatId: 'c1' })], permissions: [] });
     expect(canSteer('/r', 'work')).toBe(false);
   });

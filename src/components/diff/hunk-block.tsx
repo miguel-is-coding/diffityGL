@@ -46,15 +46,17 @@ export function renderLineWithComments(
       onLineMouseDown={props.onLineMouseDown}
       onLineMouseEnter={props.onLineMouseEnter}
       onCommentClick={props.onCommentClick}
-    />
+    />,
   );
 
   if (activeLine !== null) {
-    result.push(<GuideLineNotes key={`notes-${key}`} filePath={props.filePath} side={side} line={activeLine} colSpan={4} />);
+    result.push(
+      <GuideLineNotes key={`notes-${key}`} filePath={props.filePath} side={side} line={activeLine} colSpan={4} />,
+    );
   }
 
   if (activeLine !== null && props.threads) {
-    const lineThreads = props.threads.filter(t => t.endLine === activeLine && t.side === side);
+    const lineThreads = props.threads.filter((t) => t.endLine === activeLine && t.side === side);
     for (const thread of lineThreads) {
       result.push(
         <CommentThread
@@ -69,12 +71,21 @@ export function renderLineWithComments(
           currentAuthor={props.currentAuthor!}
           colSpan={4}
           currentCode={props.getOriginalCode?.(thread.side, thread.startLine, thread.endLine)}
-        />
+        />,
       );
     }
   }
 
-  if (activeLine !== null && props.pendingSelection && props.pendingSelection.endLine === activeLine && props.pendingSelection.side === side && props.filePath && props.currentAuthor && props.onAddThread && props.onCancelPending) {
+  if (
+    activeLine !== null &&
+    props.pendingSelection &&
+    props.pendingSelection.endLine === activeLine &&
+    props.pendingSelection.side === side &&
+    props.filePath &&
+    props.currentAuthor &&
+    props.onAddThread &&
+    props.onCancelPending
+  ) {
     result.push(
       <CommentFormRow
         key="pending-comment"
@@ -86,8 +97,12 @@ export function renderLineWithComments(
         currentAuthor={props.currentAuthor}
         onSubmit={props.onAddThread}
         onCancel={props.onCancelPending}
-        suggestionCode={props.getOriginalCode?.(props.pendingSelection.side, props.pendingSelection.startLine, props.pendingSelection.endLine)}
-      />
+        suggestionCode={props.getOriginalCode?.(
+          props.pendingSelection.side,
+          props.pendingSelection.startLine,
+          props.pendingSelection.endLine,
+        )}
+      />,
     );
   }
 
@@ -96,7 +111,13 @@ export function renderLineWithComments(
 
 export function HunkBlock(props: HunkBlockProps) {
   const {
-    hunk, syntaxMap, expandControls, topExpansionLines, bottomExpansionLines, expansionSyntaxMap, changeActions,
+    hunk,
+    syntaxMap,
+    expandControls,
+    topExpansionLines,
+    bottomExpansionLines,
+    expansionSyntaxMap,
+    changeActions,
   } = props;
 
   const commentProps: LineRenderProps = props;
@@ -144,16 +165,17 @@ export function HunkBlock(props: HunkBlockProps) {
       const group = changeGroups[groupIdx];
       sections.push(
         <tbody key={`change-${groupIdx}`} className="group/undo">
-          <ChangeActionsRow config={changeActions} hunk={hunk} startIndex={group.startIndex} endIndex={group.endIndex} />
+          <ChangeActionsRow
+            config={changeActions}
+            hunk={hunk}
+            startIndex={group.startIndex}
+            endIndex={group.endIndex}
+          />
           {currentRows}
-        </tbody>
+        </tbody>,
       );
     } else {
-      sections.push(
-        <tbody key={`context-${sections.length}`}>
-          {currentRows}
-        </tbody>
-      );
+      sections.push(<tbody key={`context-${sections.length}`}>{currentRows}</tbody>);
     }
     currentRows = [];
   };
@@ -178,7 +200,6 @@ export function HunkBlock(props: HunkBlockProps) {
   } else {
     flushRows(false, -1);
   }
-
 
   return (
     <>

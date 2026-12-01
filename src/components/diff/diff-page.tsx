@@ -29,7 +29,13 @@ import { buildFirstOpenThreadByFile, buildThreadCountsByFile } from '../../lib/c
 import { focusFileElement, focusThreadElement } from '../../lib/dom-utils';
 import { setFocusThread, useUi } from '../../lib/ui-store';
 import { orderLikeSidebar } from '../../lib/file-tree';
-import { contentsLabel, copyFileContents, copyFileDiff, copyRelativePath, handleCopyShortcut } from '../../lib/file-copy';
+import {
+  contentsLabel,
+  copyFileContents,
+  copyFileDiff,
+  copyRelativePath,
+  handleCopyShortcut,
+} from '../../lib/file-copy';
 import { usePageActions, useViewFiles, type PaletteAction } from '../../features/palette/palette-store';
 import { statusLetter } from '../tree/file-tree-item';
 import { requestAskClaude } from '../../features/claude/review-form';
@@ -56,7 +62,25 @@ import type { SinceViewedInfo } from './since-viewed';
 import { useDiffPr, useOwnPr, usePrNotOnDisk } from '../../hooks/use-repo-state';
 import { prDiffRef, uncommittedTwin } from '../layout/ref-menu';
 import { openCommitDialog } from '../../features/pr/commit-dialog';
-import { BookIcon, ChangesIcon, ChevronDownIcon, ChevronUpIcon, CollapseAllIcon, CopyIcon, ExpandAllIcon, EyeOffIcon, GitCommitIcon, GitHubIcon, GitPullRequestIcon, PushIcon, RefreshIcon, SendIcon, SparkleIcon, SplitViewIcon, UnifiedViewIcon } from '../ui/icon';
+import {
+  BookIcon,
+  ChangesIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CollapseAllIcon,
+  CopyIcon,
+  ExpandAllIcon,
+  EyeOffIcon,
+  GitCommitIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  PushIcon,
+  RefreshIcon,
+  SendIcon,
+  SparkleIcon,
+  SplitViewIcon,
+  UnifiedViewIcon,
+} from '../ui/icon';
 import { shortcutHint } from '../../lib/shortcuts';
 import { FindBar } from '../../features/find/find-bar';
 import { useFind, useFindSource, type FindSource } from '../../features/find/find-store';
@@ -70,7 +94,14 @@ import { GuideRefContext, type GuideRef, type GuideRefs } from '../../features/g
 import { focusGuideLine } from '../../features/guide/guide-focus';
 import { GuideBarStatus, GuideStart } from '../../features/guide/guide-start';
 import { isGuideStale, readingChapters, stepLabel } from '../../features/guide/guide-model';
-import { deleteGuide, OVERVIEW_STEP, startGuide, useGuide, useGuideRun, type GuideStep } from '../../features/guide/use-guide';
+import {
+  deleteGuide,
+  OVERVIEW_STEP,
+  startGuide,
+  useGuide,
+  useGuideRun,
+  type GuideStep,
+} from '../../features/guide/use-guide';
 import { setGuideOnScreen } from '../../features/guide/guide-on-screen';
 import { useRunPick } from '../../features/claude/model-setting';
 import { GENERAL_THREAD_FILE_PATH } from '../comments/types';
@@ -100,17 +131,28 @@ export function DiffPage(props: DiffPageProps) {
   const [showIgnored, storeShowIgnored] = useViewState(`diff:${sessionId ?? refParam}:showIgnored`, false);
   // These refetch the diff; in a transition the current one stays up instead of the page suspending to a skeleton.
   const [optionsPending, startOptionsTransition] = useTransition();
-  const setHideWhitespace = useCallback((hide: boolean) => startOptionsTransition(() => storeHideWhitespace(hide)), [storeHideWhitespace]);
-  const setShowIgnored = useCallback((show: boolean) => startOptionsTransition(() => storeShowIgnored(show)), [storeShowIgnored]);
+  const setHideWhitespace = useCallback(
+    (hide: boolean) => startOptionsTransition(() => storeHideWhitespace(hide)),
+    [storeHideWhitespace],
+  );
+  const setShowIgnored = useCallback(
+    (show: boolean) => startOptionsTransition(() => storeShowIgnored(show)),
+    [storeShowIgnored],
+  );
   const { data: rawDiff, error } = useDiff(hideWhitespace, refParam, showIgnored);
   useLayoutEffect(() => {
     enterLargeDiffScope(`${getRepoPath()}\u0000${refParam}`);
   }, [refParam]);
   const flat = useUi((state) => state.sidebarFlat);
-  const diff = useMemo(() => (rawDiff ? { ...rawDiff, files: orderLikeSidebar(rawDiff.files, flat) } : rawDiff), [rawDiff, flat]);
+  const diff = useMemo(
+    () => (rawDiff ? { ...rawDiff, files: orderLikeSidebar(rawDiff.files, flat) } : rawDiff),
+    [rawDiff, flat],
+  );
   const [activeFile, setActiveFile] = useViewState<string | null>(`diff:${refParam}:activeFile`, null);
   const manuallyToggledRef = useRef<Set<string>>(new Set(readViewMemory<string[]>(refParam, 'toggled', [])));
-  const [pendingSelection, setPendingSelection] = useState<LineSelection | null>(() => readViewMemory<LineSelection | null>(refParam, 'composer', null));
+  const [pendingSelection, setPendingSelection] = useState<LineSelection | null>(() =>
+    readViewMemory<LineSelection | null>(refParam, 'composer', null),
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement | null>(null);
@@ -126,13 +168,24 @@ export function DiffPage(props: DiffPageProps) {
   const uncommittedPaths = useUncommittedPaths();
   const diffPaths = useMemo(() => new Set(diff?.files.map(getFilePath) ?? []), [diff]);
   const { here: threads, elsewhere: otherViewThreads } = useMemo(
-    () => (twin ? splitThreadsByView(allThreads, refParam, diffPaths, uncommittedPaths) : { here: allThreads, elsewhere: NO_THREADS }),
+    () =>
+      twin
+        ? splitThreadsByView(allThreads, refParam, diffPaths, uncommittedPaths)
+        : { here: allThreads, elsewhere: NO_THREADS },
     [twin, allThreads, refParam, diffPaths, uncommittedPaths],
   );
   const commentCountsByFile = useMemo(() => buildThreadCountsByFile(threads), [threads]);
   const filesWithComments = useMemo(() => new Set(commentCountsByFile.keys()), [commentCountsByFile]);
-  const { reviewedFiles, changedFiles, hashes, setReviewed, loading: viewedLoading } = useViewedFiles(sessionId, diff, refParam);
-  const [collapsedFiles, setCollapsedFiles] = useState<Set<string>>(() => collapsedFromToggles(diff?.files ?? [], filesWithComments, reviewedFiles, manuallyToggledRef.current));
+  const {
+    reviewedFiles,
+    changedFiles,
+    hashes,
+    setReviewed,
+    loading: viewedLoading,
+  } = useViewedFiles(sessionId, diff, refParam);
+  const [collapsedFiles, setCollapsedFiles] = useState<Set<string>>(() =>
+    collapsedFromToggles(diff?.files ?? [], filesWithComments, reviewedFiles, manuallyToggledRef.current),
+  );
   // Viewed marks load after the diff; the collapse state is rebuilt once they arrive so viewed files start collapsed.
   const initializedRef = useRef({ diff, viewedLoaded: !viewedLoading });
   const reviewedSeenRef = useRef(reviewedFiles);
@@ -140,7 +193,12 @@ export function DiffPage(props: DiffPageProps) {
   const canRevert = !!info?.capabilities?.revert;
   const canEdit = !!info?.capabilities?.edit;
   const suggestionTarget = useMemo(() => ({ canEdit }), [canEdit]);
-  const { isStale, resetStaleness } = useDiffStaleness(rawDiff?.fingerprint, refParam, showIgnored, !!info?.capabilities?.staleness);
+  const { isStale, resetStaleness } = useDiffStaleness(
+    rawDiff?.fingerprint,
+    refParam,
+    showIgnored,
+    !!info?.capabilities?.staleness,
+  );
   const { details: githubDetails, viewing: viewingPr } = useDiffPr(refParam);
   const ownPr = useOwnPr(githubDetails);
   const prNotOnDisk = usePrNotOnDisk(refParam);
@@ -172,52 +230,61 @@ export function DiffPage(props: DiffPageProps) {
   const setPreferredViewMode = guideMode ? setGuideViewMode : setDiffViewMode;
   const splitRoom = useSplitRoom();
   const renderedViewMode: ViewMode = shownViewMode === 'split' && !splitRoom.fits ? 'unified' : shownViewMode;
-  const setShownViewMode = useCallback((next: ViewMode) => {
-    if (next === 'split' && !splitRoom.fits) {
-      toast(SPLIT_NO_ROOM, { id: 'split-room', description: SPLIT_NO_ROOM_HINT });
-    }
-    setPreferredViewMode(next);
-  }, [splitRoom.fits, setPreferredViewMode]);
+  const setShownViewMode = useCallback(
+    (next: ViewMode) => {
+      if (next === 'split' && !splitRoom.fits) {
+        toast(SPLIT_NO_ROOM, { id: 'split-room', description: SPLIT_NO_ROOM_HINT });
+      }
+      setPreferredViewMode(next);
+    },
+    [splitRoom.fits, setPreferredViewMode],
+  );
   const guideOpen = guideMode && !!guide && chapters.length > 0;
   const step = chapters.some((chapter) => chapter.key === guideStep) ? guideStep : OVERVIEW_STEP;
-  const guidePr = githubDetails && refParam === prDiffRef(githubDetails) ? { title: githubDetails.pr.title, body: githubDetails.pr.body } : null;
+  const guidePr =
+    githubDetails && refParam === prDiffRef(githubDetails)
+      ? { title: githubDetails.pr.title, body: githubDetails.pr.body }
+      : null;
   const rewriteGuide = guideRun ? null : () => startGuide(repoPath, refParam, sessionId, reviewPick, guidePr);
 
   /** Opens the chapter holding `path` and scrolls to the file (opening it when `expand`), or to one of its comments. */
-  const revealInGuide = useCallback((path: string, threadId?: string, expand = false, line?: Pick<GuideRef, 'line' | 'endLine' | 'side'>) => {
-    if (path === GENERAL_THREAD_FILE_PATH) {
-      setGuideStep(OVERVIEW_STEP);
+  const revealInGuide = useCallback(
+    (path: string, threadId?: string, expand = false, line?: Pick<GuideRef, 'line' | 'endLine' | 'side'>) => {
+      if (path === GENERAL_THREAD_FILE_PATH) {
+        setGuideStep(OVERVIEW_STEP);
+        if (threadId) {
+          focusThreadElement(threadId, 20);
+        }
+        return;
+      }
+      const chapter = chapters.find((item) => item.files.some((file) => getFilePath(file) === path));
+      if (!chapter) {
+        return;
+      }
+      setGuideStep(chapter.key);
+      setActiveFile(path);
+      if (expand) {
+        setCollapsedFiles((prev) => {
+          if (!prev.has(path)) {
+            return prev;
+          }
+          const next = new Set(prev);
+          next.delete(path);
+          return next;
+        });
+      }
       if (threadId) {
         focusThreadElement(threadId, 20);
+        return;
       }
-      return;
-    }
-    const chapter = chapters.find((item) => item.files.some((file) => getFilePath(file) === path));
-    if (!chapter) {
-      return;
-    }
-    setGuideStep(chapter.key);
-    setActiveFile(path);
-    if (expand) {
-      setCollapsedFiles((prev) => {
-        if (!prev.has(path)) {
-          return prev;
-        }
-        const next = new Set(prev);
-        next.delete(path);
-        return next;
-      });
-    }
-    if (threadId) {
-      focusThreadElement(threadId, 20);
-      return;
-    }
-    if (line?.line) {
-      focusGuideLine({ path, line: line.line, endLine: line.endLine, side: line.side });
-      return;
-    }
-    focusFileElement(path);
-  }, [chapters, setGuideStep, setActiveFile]);
+      if (line?.line) {
+        focusGuideLine({ path, line: line.line, endLine: line.endLine, side: line.side });
+        return;
+      }
+      focusFileElement(path);
+    },
+    [chapters, setGuideStep, setActiveFile],
+  );
 
   const guideRefs = useMemo<GuideRefs>(() => {
     const paths = new Set(chapters.flatMap((chapter) => chapter.files.map((file) => getFilePath(file))));
@@ -235,7 +302,9 @@ export function DiffPage(props: DiffPageProps) {
     return () => setGuideOnScreen(null, null);
   }, [guideMode, repoPath, refParam]);
 
-  useHotkeys('g', () => setMode(guideMode ? 'files' : 'guide'), { preventDefault: true, enabled: reviewsEnabled }, [guideMode]);
+  useHotkeys('g', () => setMode(guideMode ? 'files' : 'guide'), { preventDefault: true, enabled: reviewsEnabled }, [
+    guideMode,
+  ]);
 
   useEffect(() => {
     hideStaticSplash();
@@ -258,18 +327,23 @@ export function DiffPage(props: DiffPageProps) {
   }, [location, diff, refParam, navigate]);
 
   const rawCommentActions = useCommentActions(sessionId, reviewsEnabled, refParam);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: memoized by the identity of each action, not the wrapper object
   const commentActions = useMemo(() => rawCommentActions, Object.values(rawCommentActions));
 
   const firstOpenThreadByFile = useMemo(() => {
-    const fileOrder = diff?.files.map(file => getFilePath(file)) ?? [];
+    const fileOrder = diff?.files.map((file) => getFilePath(file)) ?? [];
     return buildFirstOpenThreadByFile(threads, fileOrder);
   }, [diff, threads]);
 
-  const handleAddThread = useCallback((...args: Parameters<typeof commentActions.addThread>) => {
-    commentActions.addThread(...args);
-    setPendingSelection(null);
-  }, [commentActions]);
+  const handleAddThread = useCallback(
+    (...args: Parameters<typeof commentActions.addThread>) => {
+      commentActions.addThread(...args);
+      setPendingSelection(null);
+    },
+    [commentActions],
+  );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: initializes collapsed files once per diff load; later comment/reviewed changes are applied by the effects below
   useLayoutEffect(() => {
     const viewedLoaded = !viewedLoading;
     const done = initializedRef.current;
@@ -299,6 +373,7 @@ export function DiffPage(props: DiffPageProps) {
     setCollapsedFiles((prev) => expandAdded(prev, seen, changedSinceViewed));
   }, [changedSinceViewed]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: records manual toggles only when collapsed files change, not when the inputs it diffs against do
   useEffect(() => {
     if (!diff || viewedLoading) {
       return;
@@ -320,22 +395,25 @@ export function DiffPage(props: DiffPageProps) {
     });
   }, []);
 
-  const handleReviewedChange = useCallback((path: string, reviewed: boolean) => {
-    setReviewed(path, reviewed);
-    if (reviewed) {
-      setCollapsedFiles((prev) => {
-        const next = new Set(prev);
-        next.add(path);
-        return next;
-      });
-    } else {
-      setCollapsedFiles((prev) => {
-        const next = new Set(prev);
-        next.delete(path);
-        return next;
-      });
-    }
-  }, [setReviewed]);
+  const handleReviewedChange = useCallback(
+    (path: string, reviewed: boolean) => {
+      setReviewed(path, reviewed);
+      if (reviewed) {
+        setCollapsedFiles((prev) => {
+          const next = new Set(prev);
+          next.add(path);
+          return next;
+        });
+      } else {
+        setCollapsedFiles((prev) => {
+          const next = new Set(prev);
+          next.delete(path);
+          return next;
+        });
+      }
+    },
+    [setReviewed],
+  );
 
   const getCurrentFilePath = useCallback((): string | null => {
     if (!diff) {
@@ -344,27 +422,34 @@ export function DiffPage(props: DiffPageProps) {
     return getFilePath(diff.files[currentFileIdx.current]);
   }, [diff]);
 
-  const navigateFile = useCallback((direction: number) => {
-    if (!diff) {
-      return;
-    }
-    if (guideOpen) {
-      const order = chapters.flatMap((chapter) => chapter.files.map((file) => getFilePath(file)));
-      const shown = chapters.find((chapter) => chapter.key === step);
-      const inShown = !!activeFile && !!shown?.files.some((file) => getFilePath(file) === activeFile);
-      // Start from the chapter on screen when the last file visited is elsewhere.
-      const current = inShown ? order.indexOf(activeFile) : shown ? order.indexOf(getFilePath(shown.files[0])) - 1 : -1;
-      const target = order[Math.max(0, Math.min(order.length - 1, current + direction))];
-      if (target) {
-        revealInGuide(target);
+  const navigateFile = useCallback(
+    (direction: number) => {
+      if (!diff) {
+        return;
       }
-      return;
-    }
-    const nextIdx = Math.max(0, Math.min(diff.files.length - 1, currentFileIdx.current + direction));
-    currentFileIdx.current = nextIdx;
-    const path = getFilePath(diff.files[nextIdx]);
-    diffViewRef.current?.scrollToFile(path);
-  }, [diff, guideOpen, chapters, step, activeFile, revealInGuide]);
+      if (guideOpen) {
+        const order = chapters.flatMap((chapter) => chapter.files.map((file) => getFilePath(file)));
+        const shown = chapters.find((chapter) => chapter.key === step);
+        const inShown = !!activeFile && !!shown?.files.some((file) => getFilePath(file) === activeFile);
+        // Start from the chapter on screen when the last file visited is elsewhere.
+        const current = inShown
+          ? order.indexOf(activeFile)
+          : shown
+            ? order.indexOf(getFilePath(shown.files[0])) - 1
+            : -1;
+        const target = order[Math.max(0, Math.min(order.length - 1, current + direction))];
+        if (target) {
+          revealInGuide(target);
+        }
+        return;
+      }
+      const nextIdx = Math.max(0, Math.min(diff.files.length - 1, currentFileIdx.current + direction));
+      currentFileIdx.current = nextIdx;
+      const path = getFilePath(diff.files[nextIdx]);
+      diffViewRef.current?.scrollToFile(path);
+    },
+    [diff, guideOpen, chapters, step, activeFile, revealInGuide],
+  );
 
   const navigateHunk = useCallback((direction: 1 | -1) => {
     diffViewRef.current?.scrollToHunk(direction);
@@ -432,73 +517,98 @@ export function DiffPage(props: DiffPageProps) {
     return () => window.clearTimeout(timer);
   }, [isStale, composing, handleRefreshDiff]);
 
-  const initialScrollTop = useMemo(() => readViewState<number | undefined>(`diff:${refParam}:scrollTop`, undefined) ?? readViewMemory<number>(refParam, 'scrollTop', 0), [refParam]);
+  const initialScrollTop = useMemo(
+    () =>
+      readViewState<number | undefined>(`diff:${refParam}:scrollTop`, undefined) ??
+      readViewMemory<number>(refParam, 'scrollTop', 0),
+    [refParam],
+  );
   const scrollSaveTimer = useRef<number | null>(null);
-  const handleScrollTop = useCallback((top: number) => {
-    writeViewState(`diff:${refParam}:scrollTop`, top);
-    if (scrollSaveTimer.current) {
-      window.clearTimeout(scrollSaveTimer.current);
-    }
-    scrollSaveTimer.current = window.setTimeout(() => writeViewMemory(refParam, 'scrollTop', Math.round(top)), 150);
-  }, [refParam]);
+  const handleScrollTop = useCallback(
+    (top: number) => {
+      writeViewState(`diff:${refParam}:scrollTop`, top);
+      if (scrollSaveTimer.current) {
+        window.clearTimeout(scrollSaveTimer.current);
+      }
+      scrollSaveTimer.current = window.setTimeout(() => writeViewMemory(refParam, 'scrollTop', Math.round(top)), 150);
+    },
+    [refParam],
+  );
 
-  useEffect(() => () => {
-    if (scrollSaveTimer.current) {
-      window.clearTimeout(scrollSaveTimer.current);
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (scrollSaveTimer.current) {
+        window.clearTimeout(scrollSaveTimer.current);
+      }
+    },
+    [],
+  );
 
-  const handleSidebarFileClick = useCallback((path: string) => {
-    if (guideOpen) {
-      revealInGuide(path);
-      return;
-    }
-    setActiveFile(path);
-    diffViewRef.current?.scrollToFile(path);
-  }, [setActiveFile, guideOpen, revealInGuide]);
+  const handleSidebarFileClick = useCallback(
+    (path: string) => {
+      if (guideOpen) {
+        revealInGuide(path);
+        return;
+      }
+      setActiveFile(path);
+      diffViewRef.current?.scrollToFile(path);
+    },
+    [setActiveFile, guideOpen, revealInGuide],
+  );
 
-  const handleOpenSearchResult = useCallback((target: SearchTarget) => {
-    if (!target.inDiff) {
-      const base = repoBase(getRepoPath());
-      const back = `${location.pathname}${location.search}`;
-      const params = new URLSearchParams({ path: target.path, type: 'file', line: String(target.line) });
-      navigate(`${base}/tree?${params.toString()}`);
-      const inDiff = diff?.files.some((file) => getFilePath(file) === target.path);
-      const where = prNotOnDisk !== null ? `Files, which shows your branch, not #${prNotOnDisk}` : 'Files';
-      toast(inDiff ? `That line isn’t part of the diff, so it opened in ${where}` : `That file has no changes here, so it opened in ${where}`, {
-        action: { label: 'Back to Diff', onClick: () => navigate(back) },
+  const handleOpenSearchResult = useCallback(
+    (target: SearchTarget) => {
+      if (!target.inDiff) {
+        const base = repoBase(getRepoPath());
+        const back = `${location.pathname}${location.search}`;
+        const params = new URLSearchParams({ path: target.path, type: 'file', line: String(target.line) });
+        navigate(`${base}/tree?${params.toString()}`);
+        const inDiff = diff?.files.some((file) => getFilePath(file) === target.path);
+        const where = prNotOnDisk !== null ? `Files, which shows your branch, not #${prNotOnDisk}` : 'Files';
+        toast(
+          inDiff
+            ? `That line isn’t part of the diff, so it opened in ${where}`
+            : `That file has no changes here, so it opened in ${where}`,
+          {
+            action: { label: 'Back to Diff', onClick: () => navigate(back) },
+          },
+        );
+        return;
+      }
+      setCollapsedFiles((prev) => {
+        if (!prev.has(target.path)) {
+          return prev;
+        }
+        const next = new Set(prev);
+        next.delete(target.path);
+        return next;
       });
-      return;
-    }
-    setCollapsedFiles((prev) => {
-      if (!prev.has(target.path)) {
-        return prev;
-      }
-      const next = new Set(prev);
-      next.delete(target.path);
-      return next;
-    });
-    setActiveFile(target.path);
-    diffViewRef.current?.revealFile(target.path);
-    focusGuideLine({ path: target.path, line: target.line, side: 'new' });
-  }, [diff, location.pathname, location.search, navigate, setActiveFile, prNotOnDisk]);
+      setActiveFile(target.path);
+      diffViewRef.current?.revealFile(target.path);
+      focusGuideLine({ path: target.path, line: target.line, side: 'new' });
+    },
+    [diff, location.pathname, location.search, navigate, setActiveFile, prNotOnDisk],
+  );
 
-  const handleScrollToThread = useCallback((threadId: string, filePath: string) => {
-    setActiveFile(filePath);
-    setCollapsedFiles((prev) => {
-      if (!prev.has(filePath)) {
-        return prev;
+  const handleScrollToThread = useCallback(
+    (threadId: string, filePath: string) => {
+      setActiveFile(filePath);
+      setCollapsedFiles((prev) => {
+        if (!prev.has(filePath)) {
+          return prev;
+        }
+        const next = new Set(prev);
+        next.delete(filePath);
+        return next;
+      });
+      if (guideOpen) {
+        revealInGuide(filePath, threadId);
+        return;
       }
-      const next = new Set(prev);
-      next.delete(filePath);
-      return next;
-    });
-    if (guideOpen) {
-      revealInGuide(filePath, threadId);
-      return;
-    }
-    diffViewRef.current?.scrollToThread(threadId, filePath);
-  }, [guideOpen, revealInGuide]);
+      diffViewRef.current?.scrollToThread(threadId, filePath);
+    },
+    [guideOpen, revealInGuide, setActiveFile],
+  );
 
   const [searchParams, setSearchParams] = useSearchParams();
   const targetThreadId = searchParams.get('thread');
@@ -542,77 +652,241 @@ export function DiffPage(props: DiffPageProps) {
       return;
     }
     requestAnimationFrame(() => handleScrollToThread(thread.id, thread.filePath));
-  }, [targetThreadId, targetFile, diff, threads, threadsFetched, reviewsEnabled, searchParams, setSearchParams, handleScrollToThread, guideOpen]);
+  }, [
+    targetThreadId,
+    targetFile,
+    diff,
+    threads,
+    threadsFetched,
+    reviewsEnabled,
+    searchParams,
+    setSearchParams,
+    handleScrollToThread,
+    guideOpen,
+  ]);
 
-  const handleSidebarCommentedFileClick = useCallback((path: string) => {
-    const threadId = firstOpenThreadByFile.get(path);
-    if (!threadId) {
-      handleSidebarFileClick(path);
-      return;
-    }
-    handleScrollToThread(threadId, path);
-  }, [firstOpenThreadByFile, handleSidebarFileClick, handleScrollToThread]);
+  const handleSidebarCommentedFileClick = useCallback(
+    (path: string) => {
+      const threadId = firstOpenThreadByFile.get(path);
+      if (!threadId) {
+        handleSidebarFileClick(path);
+        return;
+      }
+      handleScrollToThread(threadId, path);
+    },
+    [firstOpenThreadByFile, handleSidebarFileClick, handleScrollToThread],
+  );
 
-  const paletteFiles = useMemo(() => diff ? diff.files.map((file) => {
-    const path = getFilePath(file);
-    return {
-      path,
-      status: statusLetter(file.status).letter,
-      additions: file.additions,
-      deletions: file.deletions,
-      comments: commentCountsByFile.get(path) ?? 0,
-      viewed: reviewedFiles.has(path),
-    };
-  }) : null, [diff, commentCountsByFile, reviewedFiles]);
+  const paletteFiles = useMemo(
+    () =>
+      diff
+        ? diff.files.map((file) => {
+            const path = getFilePath(file);
+            return {
+              path,
+              status: statusLetter(file.status).letter,
+              additions: file.additions,
+              deletions: file.deletions,
+              comments: commentCountsByFile.get(path) ?? 0,
+              viewed: reviewedFiles.has(path),
+            };
+          })
+        : null,
+    [diff, commentCountsByFile, reviewedFiles],
+  );
   useViewFiles(paletteFiles, handleSidebarFileClick);
 
   const paletteActions = useMemo<PaletteAction[]>(() => {
     const list: PaletteAction[] = [
-      { id: 'view-unified', title: 'Unified diff', group: 'View', hint: shortcutHint('view-unified'), icon: <UnifiedViewIcon size="sm" />, run: () => setShownViewMode('unified') },
-      { id: 'view-split', title: 'Split diff', group: 'View', hint: shortcutHint('view-split'), icon: <SplitViewIcon size="sm" />, run: () => setShownViewMode('split') },
-      { id: 'view-whitespace', title: hideWhitespace ? 'Show whitespace changes' : 'Hide whitespace changes', group: 'View', icon: <EyeOffIcon size="sm" />, run: () => setHideWhitespace(!hideWhitespace) },
-      { id: 'view-collapse', title: 'Collapse all files', group: 'View', hint: shortcutHint('view-collapse'), icon: <CollapseAllIcon size="sm" />, run: () => setCollapsedFiles(new Set(diff?.files.map((file) => getFilePath(file)) ?? [])) },
-      { id: 'view-expand', title: 'Expand all files', group: 'View', icon: <ExpandAllIcon size="sm" />, run: () => setCollapsedFiles(new Set()) },
-      { id: 'file-next', title: 'Next file', group: 'View', hint: shortcutHint('file-next'), keywords: 'down', icon: <ChevronDownIcon size="sm" />, run: () => navigateFile(1) },
-      { id: 'file-prev', title: 'Previous file', group: 'View', hint: shortcutHint('file-prev'), keywords: 'up', icon: <ChevronUpIcon size="sm" />, run: () => navigateFile(-1) },
-      { id: 'claude-review', title: 'Review changes…', group: 'Actions', keywords: 'ai review', icon: <SparkleIcon size="sm" className="text-claude" />, run: () => requestAskClaude(refParam) },
-      ...(reviewsEnabled ? [{
-        id: 'guide',
-        title: guideMode ? 'Show the diff' : guide ? 'Open the guide' : 'Write a guide…',
+      {
+        id: 'view-unified',
+        title: 'Unified diff',
         group: 'View',
-        hint: shortcutHint('guide'),
-        keywords: 'walkthrough chapters story explain tour ai',
-        icon: guideMode ? <ChangesIcon size="sm" /> : <BookIcon size="sm" />,
-        run: () => setMode(guideMode ? 'files' : 'guide'),
-      }] : []),
-      { id: 'claude-send', title: 'Send comments…', group: 'Actions', keywords: 'ai resolve fix', icon: <SendIcon size="sm" className="text-claude" />, run: requestSendToClaude },
-      { id: 'pr-inbox', title: 'Pull requests waiting on you…', group: 'Actions', keywords: 'inbox github review requested assigned prs', icon: <GitPullRequestIcon size="sm" />, run: openPrInbox },
+        hint: shortcutHint('view-unified'),
+        icon: <UnifiedViewIcon size="sm" />,
+        run: () => setShownViewMode('unified'),
+      },
+      {
+        id: 'view-split',
+        title: 'Split diff',
+        group: 'View',
+        hint: shortcutHint('view-split'),
+        icon: <SplitViewIcon size="sm" />,
+        run: () => setShownViewMode('split'),
+      },
+      {
+        id: 'view-whitespace',
+        title: hideWhitespace ? 'Show whitespace changes' : 'Hide whitespace changes',
+        group: 'View',
+        icon: <EyeOffIcon size="sm" />,
+        run: () => setHideWhitespace(!hideWhitespace),
+      },
+      {
+        id: 'view-collapse',
+        title: 'Collapse all files',
+        group: 'View',
+        hint: shortcutHint('view-collapse'),
+        icon: <CollapseAllIcon size="sm" />,
+        run: () => setCollapsedFiles(new Set(diff?.files.map((file) => getFilePath(file)) ?? [])),
+      },
+      {
+        id: 'view-expand',
+        title: 'Expand all files',
+        group: 'View',
+        icon: <ExpandAllIcon size="sm" />,
+        run: () => setCollapsedFiles(new Set()),
+      },
+      {
+        id: 'file-next',
+        title: 'Next file',
+        group: 'View',
+        hint: shortcutHint('file-next'),
+        keywords: 'down',
+        icon: <ChevronDownIcon size="sm" />,
+        run: () => navigateFile(1),
+      },
+      {
+        id: 'file-prev',
+        title: 'Previous file',
+        group: 'View',
+        hint: shortcutHint('file-prev'),
+        keywords: 'up',
+        icon: <ChevronUpIcon size="sm" />,
+        run: () => navigateFile(-1),
+      },
+      {
+        id: 'claude-review',
+        title: 'Review changes…',
+        group: 'Actions',
+        keywords: 'ai review',
+        icon: <SparkleIcon size="sm" className="text-claude" />,
+        run: () => requestAskClaude(refParam),
+      },
+      ...(reviewsEnabled
+        ? [
+            {
+              id: 'guide',
+              title: guideMode ? 'Show the diff' : guide ? 'Open the guide' : 'Write a guide…',
+              group: 'View',
+              hint: shortcutHint('guide'),
+              keywords: 'walkthrough chapters story explain tour ai',
+              icon: guideMode ? <ChangesIcon size="sm" /> : <BookIcon size="sm" />,
+              run: () => setMode(guideMode ? 'files' : 'guide'),
+            },
+          ]
+        : []),
+      {
+        id: 'claude-send',
+        title: 'Send comments…',
+        group: 'Actions',
+        keywords: 'ai resolve fix',
+        icon: <SendIcon size="sm" className="text-claude" />,
+        run: requestSendToClaude,
+      },
+      {
+        id: 'pr-inbox',
+        title: 'Pull requests waiting on you…',
+        group: 'Actions',
+        keywords: 'inbox github review requested assigned prs',
+        icon: <GitPullRequestIcon size="sm" />,
+        run: openPrInbox,
+      },
     ];
     if (activeFile) {
       const file = diff?.files.find((item) => getFilePath(item) === activeFile);
       list.push(
-        { id: 'copy-path', title: `Copy path of ${activeFile.split('/').pop()}`, group: 'Actions', hint: shortcutHint('copy-path'), icon: <CopyIcon size="sm" />, run: () => copyRelativePath(activeFile) },
-        { id: 'copy-contents', title: `${contentsLabel(refParam)} of ${activeFile.split('/').pop()}`, group: 'Actions', hint: shortcutHint('copy-contents'), icon: <CopyIcon size="sm" />, run: () => void copyFileContents(activeFile, refParam) },
+        {
+          id: 'copy-path',
+          title: `Copy path of ${activeFile.split('/').pop()}`,
+          group: 'Actions',
+          hint: shortcutHint('copy-path'),
+          icon: <CopyIcon size="sm" />,
+          run: () => copyRelativePath(activeFile),
+        },
+        {
+          id: 'copy-contents',
+          title: `${contentsLabel(refParam)} of ${activeFile.split('/').pop()}`,
+          group: 'Actions',
+          hint: shortcutHint('copy-contents'),
+          icon: <CopyIcon size="sm" />,
+          run: () => void copyFileContents(activeFile, refParam),
+        },
       );
       if (file) {
-        list.push({ id: 'copy-diff', title: `Copy diff of ${activeFile.split('/').pop()}`, group: 'Actions', icon: <CopyIcon size="sm" />, run: () => void copyFileDiff(file, hideWhitespace, refParam) });
+        list.push({
+          id: 'copy-diff',
+          title: `Copy diff of ${activeFile.split('/').pop()}`,
+          group: 'Actions',
+          icon: <CopyIcon size="sm" />,
+          run: () => void copyFileDiff(file, hideWhitespace, refParam),
+        });
       }
     }
     if (githubDetails && refParam === prDiffRef(githubDetails)) {
       const pr = githubDetails.pr;
       list.push(
-        { id: 'pr-details', title: `Pull request #${pr.number} details`, group: 'Actions', keywords: 'pr description checks branches', icon: <GitPullRequestIcon size="sm" />, run: openPrDetails },
-        { id: 'pr-github', title: `Open PR #${pr.number} on GitHub`, group: 'Actions', keywords: 'pull request browser', icon: <GitHubIcon size="sm" />, run: () => openPrOnGitHub(pr) },
-        { id: 'pr-sync', title: 'Sync PR comments now', group: 'Actions', keywords: 'pull github review threads refresh', icon: <RefreshIcon size="sm" />, run: () => void syncPrCommentsNow(getRepoPath(), pr, refParam) },
+        {
+          id: 'pr-details',
+          title: `Pull request #${pr.number} details`,
+          group: 'Actions',
+          keywords: 'pr description checks branches',
+          icon: <GitPullRequestIcon size="sm" />,
+          run: openPrDetails,
+        },
+        {
+          id: 'pr-github',
+          title: `Open PR #${pr.number} on GitHub`,
+          group: 'Actions',
+          keywords: 'pull request browser',
+          icon: <GitHubIcon size="sm" />,
+          run: () => openPrOnGitHub(pr),
+        },
+        {
+          id: 'pr-sync',
+          title: 'Sync PR comments now',
+          group: 'Actions',
+          keywords: 'pull github review threads refresh',
+          icon: <RefreshIcon size="sm" />,
+          run: () => void syncPrCommentsNow(getRepoPath(), pr, refParam),
+        },
       );
     }
     if (ownPr && githubDetails && !viewingPr) {
-      list.push({ id: 'commit-push', title: `Commit & push to PR #${githubDetails.prNumber}`, group: 'Actions', icon: <PushIcon size="sm" />, run: () => openCommitDialog(githubDetails.prNumber) });
+      list.push({
+        id: 'commit-push',
+        title: `Commit & push to PR #${githubDetails.prNumber}`,
+        group: 'Actions',
+        icon: <PushIcon size="sm" />,
+        run: () => openCommitDialog(githubDetails.prNumber),
+      });
     } else if (canRevert && (diff?.files.length ?? 0) > 0) {
-      list.push({ id: 'commit', title: 'Commit changes…', group: 'Actions', keywords: 'git commit stage', icon: <GitCommitIcon size="sm" />, run: () => openCommitDialog(null) });
+      list.push({
+        id: 'commit',
+        title: 'Commit changes…',
+        group: 'Actions',
+        keywords: 'git commit stage',
+        icon: <GitCommitIcon size="sm" />,
+        run: () => openCommitDialog(null),
+      });
     }
     return list;
-  }, [hideWhitespace, diff, navigateFile, refParam, ownPr, viewingPr, githubDetails, activeFile, reviewsEnabled, guideMode, guide, setMode, setShownViewMode, canRevert]);
+  }, [
+    hideWhitespace,
+    setHideWhitespace,
+    diff,
+    navigateFile,
+    refParam,
+    ownPr,
+    viewingPr,
+    githubDetails,
+    activeFile,
+    reviewsEnabled,
+    guideMode,
+    guide,
+    setMode,
+    setShownViewMode,
+    canRevert,
+  ]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -624,7 +898,10 @@ export function DiffPage(props: DiffPageProps) {
   usePageActions('diff', paletteActions);
 
   const findOpen = useFind((state) => state.open);
-  const omittedFiles = useMemo(() => (findOpen && diff ? diff.files.filter((file) => file.patchOmitted) : []), [findOpen, diff]);
+  const omittedFiles = useMemo(
+    () => (findOpen && diff ? diff.files.filter((file) => file.patchOmitted) : []),
+    [findOpen, diff],
+  );
   const omittedPatches = useQueries({
     queries: omittedFiles.map((file) => filePatchOptions(file, hideWhitespace, refParam)),
     combine: patchData,
@@ -644,7 +921,9 @@ export function DiffPage(props: DiffPageProps) {
     });
     return {
       label: 'changes',
-      lines: diffFindLines(patched.size > 0 ? diff.files.map((file) => patched.get(getFilePath(file)) ?? file) : diff.files),
+      lines: diffFindLines(
+        patched.size > 0 ? diff.files.map((file) => patched.get(getFilePath(file)) ?? file) : diff.files,
+      ),
       pending: omittedFiles.length - patched.size,
       currentScope: () => activeFileRef.current,
       reveal: (match) => {
@@ -673,9 +952,12 @@ export function DiffPage(props: DiffPageProps) {
   }, [diff, omittedFiles, omittedPatches, guideOpen, revealInGuide]);
   useFindSource(findSource);
 
-  const handleActiveFileFromScroll = useCallback((path: string) => {
-    setActiveFile(path);
-  }, [setActiveFile]);
+  const handleActiveFileFromScroll = useCallback(
+    (path: string) => {
+      setActiveFile(path);
+    },
+    [setActiveFile],
+  );
 
   useEffect(() => {
     if (!diff || !activeFile) {
@@ -705,9 +987,10 @@ export function DiffPage(props: DiffPageProps) {
 
   const isEmpty = diff.files.length === 0;
   const viewedCommit = parseCommitRef(refParam);
-  const promoteBlocked = githubDetails && viewedCommit && !githubDetails.pr.headSha.startsWith(viewedCommit)
-    ? `This commit isn't the latest commit of PR #${githubDetails.prNumber}, so comments on it can't be posted there. Review the PR diff instead.`
-    : null;
+  const promoteBlocked =
+    githubDetails && viewedCommit && !githubDetails.pr.headSha.startsWith(viewedCommit)
+      ? `This commit isn't the latest commit of PR #${githubDetails.prNumber}, so comments on it can't be posted there. Review the PR diff instead.`
+      : null;
   const composerMoved = pendingSelection !== null && !selectionInDiff(diff, pendingSelection);
   const allPaths = diff.files.map((file) => getFilePath(file));
 
@@ -719,215 +1002,252 @@ export function DiffPage(props: DiffPageProps) {
       promotePr={githubDetails?.prNumber ?? null}
       promoteBlocked={promoteBlocked}
     >
-    <SuggestionTargetContext.Provider value={suggestionTarget}>
-    <ReviewKeys threads={threads} onScrollToThread={handleScrollToThread} onResolve={commentActions.resolveThread} files={diff.files} />
-    <div className="relative flex flex-col h-screen bg-frame text-text font-sans">
-      <PendingLine pending={optionsPending} />
-      <Toolbar
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onShowHelp={openShortcuts}
-        diff={diff || undefined}
-        diffRef={refParam}
-        threads={allThreads}
-        repoName={info?.name || null}
-        branch={info?.branch || null}
-        githubDetails={githubDetails}
-        hasGitHubRemote={!!info?.github}
-        sessionId={sessionId}
-        focusedFile={activeFile}
-      />
-      <Workspace>
-      <PrSession diffRef={refParam} threads={allThreads} />
-      <GuideRefContext.Provider value={guideOpen ? guideRefs : null}>
-      <div className="flex flex-1 min-h-0 overflow-hidden">
-        {guideOpen && guide && !isEmpty ? (
-          <GuideSidebar
-            guide={guide}
-            chapters={chapters}
-            step={step}
-            onStep={setGuideStep}
-            reviewedFiles={reviewedFiles}
-            onReviewedChange={handleReviewedChange}
-            onFileClick={(path) => revealInGuide(path, undefined, true)}
-            onRewrite={rewriteGuide}
-            diffRef={refParam}
-            onDelete={() => {
-              if (sessionId) {
-                setMode('files');
-                void deleteGuide(sessionId).catch((err) => toast.error(errorMessage(err)));
-              }
-            }}
-          />
-        ) : guideMode && !isEmpty ? (
-          <GuideSidebarEmpty writing={!!guideRun} />
-        ) : (
-        <Sidebar
+      <SuggestionTargetContext.Provider value={suggestionTarget}>
+        <ReviewKeys
+          threads={threads}
+          onScrollToThread={handleScrollToThread}
+          onResolve={commentActions.resolveThread}
           files={diff.files}
-          activeFile={isEmpty ? null : activeFile}
-          reviewedFiles={reviewedFiles}
-          changedSinceViewed={changedSinceViewed}
-          commentCountsByFile={commentCountsByFile}
-          onFileClick={handleSidebarFileClick}
-          onCommentedFileClick={handleSidebarCommentedFileClick}
-          onOpenSearchResult={handleOpenSearchResult}
-          stats={isEmpty ? undefined : diff.stats}
-          stateKey={`diff:${sessionId ?? refParam}:sidebar`}
-          pending={!!checkout}
         />
-        )}
-        {checkout ? (
-          <div className="flex flex-1 min-w-0 flex-col items-center justify-center gap-3 pb-24" role="status" aria-live="polite">
-            <Spinner className="w-5 h-5" />
-            <div className="flex flex-col items-center gap-1">
-              <h2 className="text-[15px] font-semibold text-text">{checkout.title}</h2>
-              <p className="text-[13px] text-text-muted">{checkout.step}</p>
-            </div>
-          </div>
-        ) : isEmpty ? (
-          <div className="flex flex-1 min-w-0 flex-col overflow-y-auto">
-            <TaskRunBar />
-            <ViewBar diffRef={refParam} branch={info?.branch || null} />
-            <DiffEmptyState
-              diffRef={refParam}
-              hideWhitespace={hideWhitespace}
-              onShowWhitespace={() => setHideWhitespace(false)}
-              branch={info?.branch || null}
-            />
-            {(diff.hiddenFiles?.length ?? 0) > 0 && (
-              <p className="mx-auto -mt-4 text-center text-xs text-text-muted">
-                {hiddenFilesLabel(diff.hiddenFiles?.length ?? 0)}.{' '}
-                <button className="cursor-pointer text-accent hover:underline" onClick={() => setShowIgnored(true)}>Show them</button>
-              </p>
-            )}
-            {reviewsEnabled && (
-              <>
-                <OutsideThreads threads={threadsOutside(threads, null)} viewEmpty className="mt-8 mb-10 px-6" />
-                {twin && <OtherViewThreads threads={otherViewThreads} twin={twin} className="-mt-6 mb-10 px-6" />}
-              </>
-            )}
-            {composerMoved && pendingSelection && (
-              <MovedComposer selection={pendingSelection} onSubmit={handleAddThread} onCancel={() => setPendingSelection(null)} />
-            )}
-          </div>
-        ) : (
-          <div ref={splitRoom.ref} className="relative flex flex-1 min-w-0 flex-col">
-            <FindBar className="top-12" />
-            <TaskRunBar />
-            {guideMode && !guideOpen && <ViewBar diffRef={refParam} branch={info?.branch || null} />}
-            {(!guideMode || guideOpen) && (
-              <DiffBar
-                viewMode={renderedViewMode}
-                splitUnavailable={!splitRoom.fits}
-                onViewModeChange={setShownViewMode}
-                hideWhitespace={hideWhitespace}
-                onHideWhitespaceChange={setHideWhitespace}
-                leading={guideOpen ? (
-                  <span className="flex items-center gap-3 mr-1 min-w-0">
-                    <ViewPicker diffRef={refParam} branch={info?.branch || null} />
-                    <span className="text-xs text-text-secondary tabular-nums shrink-0">{stepLabel(chapters, step)}</span>
-                    <GuideBarStatus diffRef={refParam} stale={guideStale} onRewrite={rewriteGuide} />
-                  </span>
-                ) : <ViewPicker diffRef={refParam} branch={info?.branch || null} />}
-                ignored={{ hiddenCount: diff.hiddenFiles?.length ?? 0, showing: showIgnored, onShowingChange: setShowIgnored }}
-                onExpandAll={() => setCollapsedFiles(new Set())}
-                onCollapseAll={() => setCollapsedFiles(new Set(allPaths))}
-                commentNav={
-                  <CommentToolbarActions
-                    threads={threads}
-                    onScrollToThread={handleScrollToThread}
-                    onDeleteAllComments={commentActions.deleteAllThreads}
-                    formatForCopy={() => formatThreadsForCopy(threads, diff, refParam)}
-                    extras={false}
-                    keys={!guideOpen}
-                    files={diff.files}
+        <div className="relative flex flex-col h-screen bg-frame text-text font-sans">
+          <PendingLine pending={optionsPending} />
+          <Toolbar
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onShowHelp={openShortcuts}
+            diff={diff || undefined}
+            diffRef={refParam}
+            threads={allThreads}
+            repoName={info?.name || null}
+            branch={info?.branch || null}
+            githubDetails={githubDetails}
+            hasGitHubRemote={!!info?.github}
+            sessionId={sessionId}
+            focusedFile={activeFile}
+          />
+          <Workspace>
+            <PrSession diffRef={refParam} threads={allThreads} />
+            <GuideRefContext.Provider value={guideOpen ? guideRefs : null}>
+              <div className="flex flex-1 min-h-0 overflow-hidden">
+                {guideOpen && guide && !isEmpty ? (
+                  <GuideSidebar
+                    guide={guide}
+                    chapters={chapters}
+                    step={step}
+                    onStep={setGuideStep}
+                    reviewedFiles={reviewedFiles}
+                    onReviewedChange={handleReviewedChange}
+                    onFileClick={(path) => revealInGuide(path, undefined, true)}
+                    onRewrite={rewriteGuide}
+                    diffRef={refParam}
+                    onDelete={() => {
+                      if (sessionId) {
+                        setMode('files');
+                        void deleteGuide(sessionId).catch((err) => toast.error(errorMessage(err)));
+                      }
+                    }}
                   />
-                }
-                comments={{
-                  count: threads.length,
-                  formatForCopy: () => formatThreadsForCopy(threads, diff, refParam),
-                  onDeleteAll: commentActions.deleteAllThreads,
-                }}
-              />
-            )}
-            {composerMoved && pendingSelection && (
-              <MovedComposer selection={pendingSelection} onSubmit={handleAddThread} onCancel={() => setPendingSelection(null)} />
-            )}
-            {guideMode && !guideOpen && (
-              <GuideStart diffRef={refParam} sessionId={sessionId} fileCount={diff.files.length} changedLines={diff.stats.totalAdditions + diff.stats.totalDeletions} pr={guidePr} />
-            )}
-            {guideOpen && guide && (
-              <GuideReader
-                guide={guide}
-                chapters={chapters}
-                step={step}
-                onStep={setGuideStep}
-                viewMode={renderedViewMode}
-                collapsedFiles={collapsedFiles}
-                onToggleCollapse={handleToggleCollapse}
-                reviewedFiles={reviewedFiles}
-                onReviewedChange={handleReviewedChange}
-                sinceViewedFiles={sinceViewedFiles}
-                baseRef={refParam}
-                canRevert={canRevert}
-                onRevert={handleRevert}
-                scrollRef={(node) => {
-                  mainRef.current = node;
-                }}
-                threads={threads}
-                commentsEnabled={reviewsEnabled}
-                commentActions={commentActions}
-                onAddThread={handleAddThread}
-                pendingSelection={pendingSelection}
-                onPendingSelectionChange={setPendingSelection}
-                hideWhitespace={hideWhitespace}
-                onFileClick={(path) => revealInGuide(path, undefined, true)}
-              />
-            )}
-            {!guideMode && (
-            <DiffView
-              diff={diff}
-              viewMode={renderedViewMode}
-              theme={theme}
-              collapsedFiles={collapsedFiles}
-              onToggleCollapse={handleToggleCollapse}
-              reviewedFiles={reviewedFiles}
-              onReviewedChange={handleReviewedChange}
-              sinceViewedFiles={sinceViewedFiles}
-              onActiveFileChange={handleActiveFileFromScroll}
-              handle={diffViewRef}
-              baseRef={refParam}
-              canRevert={canRevert}
-              onRevert={handleRevert}
-              scrollRef={(node) => {
-                mainRef.current = node;
-              }}
-              threads={threads}
-              otherViewThreads={otherViewThreads}
-              twin={twin}
-              commentsEnabled={reviewsEnabled}
-              commentActions={commentActions}
-              onAddThread={handleAddThread}
-              pendingSelection={pendingSelection}
-              onPendingSelectionChange={setPendingSelection}
-              initialScrollTop={initialScrollTop}
-              onScrollTopChange={handleScrollTop}
-              hideWhitespace={hideWhitespace}
-              memoryKey={`diff:${refParam}:${hideWhitespace}`}
-              footer={<TaskRoundFooter diffRef={refParam} />}
-            />
-            )}
-          </div>
-        )}
-      </div>
-      </GuideRefContext.Provider>
-      </Workspace>
-      <StatusBar
-        diffRef={refParam}
-        stale={isStale ? { onRefresh: handleRefreshDiff } : null}
-      />
-    </div>
-    </SuggestionTargetContext.Provider>
+                ) : guideMode && !isEmpty ? (
+                  <GuideSidebarEmpty writing={!!guideRun} />
+                ) : (
+                  <Sidebar
+                    files={diff.files}
+                    activeFile={isEmpty ? null : activeFile}
+                    reviewedFiles={reviewedFiles}
+                    changedSinceViewed={changedSinceViewed}
+                    commentCountsByFile={commentCountsByFile}
+                    onFileClick={handleSidebarFileClick}
+                    onCommentedFileClick={handleSidebarCommentedFileClick}
+                    onOpenSearchResult={handleOpenSearchResult}
+                    stats={isEmpty ? undefined : diff.stats}
+                    stateKey={`diff:${sessionId ?? refParam}:sidebar`}
+                    pending={!!checkout}
+                  />
+                )}
+                {checkout ? (
+                  <div
+                    className="flex flex-1 min-w-0 flex-col items-center justify-center gap-3 pb-24"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <Spinner className="w-5 h-5" />
+                    <div className="flex flex-col items-center gap-1">
+                      <h2 className="text-[15px] font-semibold text-text">{checkout.title}</h2>
+                      <p className="text-[13px] text-text-muted">{checkout.step}</p>
+                    </div>
+                  </div>
+                ) : isEmpty ? (
+                  <div className="flex flex-1 min-w-0 flex-col overflow-y-auto">
+                    <TaskRunBar />
+                    <ViewBar diffRef={refParam} branch={info?.branch || null} />
+                    <DiffEmptyState
+                      diffRef={refParam}
+                      hideWhitespace={hideWhitespace}
+                      onShowWhitespace={() => setHideWhitespace(false)}
+                      branch={info?.branch || null}
+                    />
+                    {(diff.hiddenFiles?.length ?? 0) > 0 && (
+                      <p className="mx-auto -mt-4 text-center text-xs text-text-muted">
+                        {hiddenFilesLabel(diff.hiddenFiles?.length ?? 0)}.{' '}
+                        <button
+                          className="cursor-pointer text-accent hover:underline"
+                          onClick={() => setShowIgnored(true)}
+                        >
+                          Show them
+                        </button>
+                      </p>
+                    )}
+                    {reviewsEnabled && (
+                      <>
+                        <OutsideThreads threads={threadsOutside(threads, null)} viewEmpty className="mt-8 mb-10 px-6" />
+                        {twin && (
+                          <OtherViewThreads threads={otherViewThreads} twin={twin} className="-mt-6 mb-10 px-6" />
+                        )}
+                      </>
+                    )}
+                    {composerMoved && pendingSelection && (
+                      <MovedComposer
+                        selection={pendingSelection}
+                        onSubmit={handleAddThread}
+                        onCancel={() => setPendingSelection(null)}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div ref={splitRoom.ref} className="relative flex flex-1 min-w-0 flex-col">
+                    <FindBar className="top-12" />
+                    <TaskRunBar />
+                    {guideMode && !guideOpen && <ViewBar diffRef={refParam} branch={info?.branch || null} />}
+                    {(!guideMode || guideOpen) && (
+                      <DiffBar
+                        viewMode={renderedViewMode}
+                        splitUnavailable={!splitRoom.fits}
+                        onViewModeChange={setShownViewMode}
+                        hideWhitespace={hideWhitespace}
+                        onHideWhitespaceChange={setHideWhitespace}
+                        leading={
+                          guideOpen ? (
+                            <span className="flex items-center gap-3 mr-1 min-w-0">
+                              <ViewPicker diffRef={refParam} branch={info?.branch || null} />
+                              <span className="text-xs text-text-secondary tabular-nums shrink-0">
+                                {stepLabel(chapters, step)}
+                              </span>
+                              <GuideBarStatus diffRef={refParam} stale={guideStale} onRewrite={rewriteGuide} />
+                            </span>
+                          ) : (
+                            <ViewPicker diffRef={refParam} branch={info?.branch || null} />
+                          )
+                        }
+                        ignored={{
+                          hiddenCount: diff.hiddenFiles?.length ?? 0,
+                          showing: showIgnored,
+                          onShowingChange: setShowIgnored,
+                        }}
+                        onExpandAll={() => setCollapsedFiles(new Set())}
+                        onCollapseAll={() => setCollapsedFiles(new Set(allPaths))}
+                        commentNav={
+                          <CommentToolbarActions
+                            threads={threads}
+                            onScrollToThread={handleScrollToThread}
+                            onDeleteAllComments={commentActions.deleteAllThreads}
+                            formatForCopy={() => formatThreadsForCopy(threads, diff, refParam)}
+                            extras={false}
+                            keys={!guideOpen}
+                            files={diff.files}
+                          />
+                        }
+                        comments={{
+                          count: threads.length,
+                          formatForCopy: () => formatThreadsForCopy(threads, diff, refParam),
+                          onDeleteAll: commentActions.deleteAllThreads,
+                        }}
+                      />
+                    )}
+                    {composerMoved && pendingSelection && (
+                      <MovedComposer
+                        selection={pendingSelection}
+                        onSubmit={handleAddThread}
+                        onCancel={() => setPendingSelection(null)}
+                      />
+                    )}
+                    {guideMode && !guideOpen && (
+                      <GuideStart
+                        diffRef={refParam}
+                        sessionId={sessionId}
+                        fileCount={diff.files.length}
+                        changedLines={diff.stats.totalAdditions + diff.stats.totalDeletions}
+                        pr={guidePr}
+                      />
+                    )}
+                    {guideOpen && guide && (
+                      <GuideReader
+                        guide={guide}
+                        chapters={chapters}
+                        step={step}
+                        onStep={setGuideStep}
+                        viewMode={renderedViewMode}
+                        collapsedFiles={collapsedFiles}
+                        onToggleCollapse={handleToggleCollapse}
+                        reviewedFiles={reviewedFiles}
+                        onReviewedChange={handleReviewedChange}
+                        sinceViewedFiles={sinceViewedFiles}
+                        baseRef={refParam}
+                        canRevert={canRevert}
+                        onRevert={handleRevert}
+                        scrollRef={(node) => {
+                          mainRef.current = node;
+                        }}
+                        threads={threads}
+                        commentsEnabled={reviewsEnabled}
+                        commentActions={commentActions}
+                        onAddThread={handleAddThread}
+                        pendingSelection={pendingSelection}
+                        onPendingSelectionChange={setPendingSelection}
+                        hideWhitespace={hideWhitespace}
+                        onFileClick={(path) => revealInGuide(path, undefined, true)}
+                      />
+                    )}
+                    {!guideMode && (
+                      <DiffView
+                        diff={diff}
+                        viewMode={renderedViewMode}
+                        theme={theme}
+                        collapsedFiles={collapsedFiles}
+                        onToggleCollapse={handleToggleCollapse}
+                        reviewedFiles={reviewedFiles}
+                        onReviewedChange={handleReviewedChange}
+                        sinceViewedFiles={sinceViewedFiles}
+                        onActiveFileChange={handleActiveFileFromScroll}
+                        handle={diffViewRef}
+                        baseRef={refParam}
+                        canRevert={canRevert}
+                        onRevert={handleRevert}
+                        scrollRef={(node) => {
+                          mainRef.current = node;
+                        }}
+                        threads={threads}
+                        otherViewThreads={otherViewThreads}
+                        twin={twin}
+                        commentsEnabled={reviewsEnabled}
+                        commentActions={commentActions}
+                        onAddThread={handleAddThread}
+                        pendingSelection={pendingSelection}
+                        onPendingSelectionChange={setPendingSelection}
+                        initialScrollTop={initialScrollTop}
+                        onScrollTopChange={handleScrollTop}
+                        hideWhitespace={hideWhitespace}
+                        memoryKey={`diff:${refParam}:${hideWhitespace}`}
+                        footer={<TaskRoundFooter diffRef={refParam} />}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+            </GuideRefContext.Provider>
+          </Workspace>
+          <StatusBar diffRef={refParam} stale={isStale ? { onRefresh: handleRefreshDiff } : null} />
+        </div>
+      </SuggestionTargetContext.Provider>
     </ReviewStateProvider>
   );
 }

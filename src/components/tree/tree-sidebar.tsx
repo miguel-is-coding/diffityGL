@@ -53,10 +53,7 @@ export function TreeSidebar(props: TreeSidebarProps) {
 
   const allDirPaths = useMemo(() => collectAllDirPaths(tree), [tree]);
 
-  const commentedPaths = useMemo(
-    () => new Set(commentCountsByFile.keys()),
-    [commentCountsByFile],
-  );
+  const commentedPaths = useMemo(() => new Set(commentCountsByFile.keys()), [commentCountsByFile]);
 
   const commentedFileCount = commentCountsByFile.size;
 
@@ -70,7 +67,7 @@ export function TreeSidebar(props: TreeSidebarProps) {
     if (parts.length <= 1) {
       return;
     }
-    setExpandedDirs(prev => {
+    setExpandedDirs((prev) => {
       const next = new Set(prev ?? []);
       for (let i = 1; i < parts.length; i++) {
         next.add(parts.slice(0, i).join('/'));
@@ -101,31 +98,40 @@ export function TreeSidebar(props: TreeSidebarProps) {
 
   const allExpanded = effectiveExpanded.size >= allDirPaths.length;
 
-  const handleExpandDir = useCallback((path: string) => {
-    setExpandedDirs(prev => {
-      const next = new Set(prev ?? []);
-      next.add(path);
-      return next;
-    });
-    onDirClick(path);
-  }, [onDirClick, setExpandedDirs]);
+  const handleExpandDir = useCallback(
+    (path: string) => {
+      setExpandedDirs((prev) => {
+        const next = new Set(prev ?? []);
+        next.add(path);
+        return next;
+      });
+      onDirClick(path);
+    },
+    [onDirClick, setExpandedDirs],
+  );
 
-  const handleCollapseDir = useCallback((path: string) => {
-    setExpandedDirs(prev => {
-      const next = new Set(prev ?? []);
-      next.delete(path);
-      return next;
-    });
-  }, [setExpandedDirs]);
+  const handleCollapseDir = useCallback(
+    (path: string) => {
+      setExpandedDirs((prev) => {
+        const next = new Set(prev ?? []);
+        next.delete(path);
+        return next;
+      });
+    },
+    [setExpandedDirs],
+  );
 
-  const handleExpandOnly = useCallback((path: string) => {
-    const parts = path.split('/');
-    const next = new Set<string>();
-    for (let i = 1; i <= parts.length; i++) {
-      next.add(parts.slice(0, i).join('/'));
-    }
-    setExpandedDirs(next);
-  }, [setExpandedDirs]);
+  const handleExpandOnly = useCallback(
+    (path: string) => {
+      const parts = path.split('/');
+      const next = new Set<string>();
+      for (let i = 1; i <= parts.length; i++) {
+        next.add(parts.slice(0, i).join('/'));
+      }
+      setExpandedDirs(next);
+    },
+    [setExpandedDirs],
+  );
 
   const emptyReviewedFiles = useMemo(() => new Set<string>(), []);
   const uncommitted = useUncommittedStatuses();
@@ -137,7 +143,11 @@ export function TreeSidebar(props: TreeSidebarProps) {
         view="tree"
         filter={search}
         onFilterChange={setSearch}
-        commentedToggle={{ active: effectiveCommentedOnly, count: commentedFileCount, onToggle: () => setCommentedFilesOnly((prev) => !prev) }}
+        commentedToggle={{
+          active: effectiveCommentedOnly,
+          count: commentedFileCount,
+          onToggle: () => setCommentedFilesOnly((prev) => !prev),
+        }}
         onOpenResult={onOpenSearchResult}
         note={searchNote}
         menu={(close) => (
@@ -146,48 +156,50 @@ export function TreeSidebar(props: TreeSidebarProps) {
               icon={<ExpandAllIcon size="sm" />}
               label="Expand all folders"
               disabled={allExpanded}
-              onSelect={() => { setExpandedDirs(new Set(allDirPaths)); close(); }}
+              onSelect={() => {
+                setExpandedDirs(new Set(allDirPaths));
+                close();
+              }}
             />
             <MenuItem
               icon={<CollapseAllIcon size="sm" />}
               label="Collapse all folders"
-              onSelect={() => { setExpandedDirs(new Set()); close(); }}
+              onSelect={() => {
+                setExpandedDirs(new Set());
+                close();
+              }}
             />
           </>
         )}
       >
-      <SidebarSummary>
-        {paths.length} file{paths.length === 1 ? '' : 's'}
-      </SidebarSummary>
-      <div ref={listRef} className="flex-1 overflow-y-auto px-2 pb-3">
-        {displayTree.length === 0 ? (
-          <div className="px-4 py-6 text-center text-xs text-text-muted">
-            {search
-              ? 'No matching files'
-              : effectiveCommentedOnly
-                ? 'No files with open comments'
-                : 'No files'}
-          </div>
-        ) : (
-          displayTree.map(node => (
-            <FileTreeItem
-              key={node.path}
-              node={node}
-              depth={0}
-              activeFile={activeFile}
-              reviewedFiles={emptyReviewedFiles}
-              dimmedFiles={diffIgnored}
-              commentCountsByFile={commentCountsByFile}
-              statuses={statuses}
-              expandedDirs={effectiveExpanded}
-              onToggleDir={handleExpandDir}
-              onCollapseDir={handleCollapseDir}
-              onExpandOnly={handleExpandOnly}
-              onFileClick={onFileClick}
-            />
-          ))
-        )}
-      </div>
+        <SidebarSummary>
+          {paths.length} file{paths.length === 1 ? '' : 's'}
+        </SidebarSummary>
+        <div ref={listRef} className="flex-1 overflow-y-auto px-2 pb-3">
+          {displayTree.length === 0 ? (
+            <div className="px-4 py-6 text-center text-xs text-text-muted">
+              {search ? 'No matching files' : effectiveCommentedOnly ? 'No files with open comments' : 'No files'}
+            </div>
+          ) : (
+            displayTree.map((node) => (
+              <FileTreeItem
+                key={node.path}
+                node={node}
+                depth={0}
+                activeFile={activeFile}
+                reviewedFiles={emptyReviewedFiles}
+                dimmedFiles={diffIgnored}
+                commentCountsByFile={commentCountsByFile}
+                statuses={statuses}
+                expandedDirs={effectiveExpanded}
+                onToggleDir={handleExpandDir}
+                onCollapseDir={handleCollapseDir}
+                onExpandOnly={handleExpandOnly}
+                onFileClick={onFileClick}
+              />
+            ))
+          )}
+        </div>
       </SidebarSearch>
     </SidebarFrame>
   );

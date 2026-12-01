@@ -4,7 +4,10 @@ import { stepIndex } from '../src/lib/current-thread';
 import { SHORTCUT_SECTIONS, withAgent } from '../src/lib/shortcuts';
 import { clearDraft, draftKey, readDraft, writeDraft } from '../src/features/claude/agent-drafts';
 
-const key = (value: string, mods: Partial<{ shiftKey: boolean; altKey: boolean; metaKey: boolean; ctrlKey: boolean }> = {}) => ({
+const key = (
+  value: string,
+  mods: Partial<{ shiftKey: boolean; altKey: boolean; metaKey: boolean; ctrlKey: boolean }> = {},
+) => ({
   key: value,
   shiftKey: false,
   altKey: false,
@@ -57,8 +60,12 @@ describe('stepIndex', () => {
 
 describe('withAgent', () => {
   it('names the picked agent in the shortcut rows', () => {
-    const rows = withAgent(SHORTCUT_SECTIONS, { short: 'Codex', handle: 'codex' }).flatMap((section) => section.shortcuts);
-    expect(rows.some((row) => row.label === 'Send a comment to Codex by mentioning it' && row.keys[0] === '@codex')).toBe(true);
+    const rows = withAgent(SHORTCUT_SECTIONS, { short: 'Codex', handle: 'codex' }).flatMap(
+      (section) => section.shortcuts,
+    );
+    expect(
+      rows.some((row) => row.label === 'Send a comment to Codex by mentioning it' && row.keys[0] === '@codex'),
+    ).toBe(true);
     expect(rows.some((row) => /\{agent\}|\{handle\}|Claude/.test(`${row.label} ${row.keys.join(' ')}`))).toBe(false);
   });
 });

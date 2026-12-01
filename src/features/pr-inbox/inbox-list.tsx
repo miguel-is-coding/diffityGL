@@ -41,7 +41,12 @@ function Tab(props: { selected: boolean; onClick: () => void; label: string; cou
     >
       {label}
       {count !== undefined && count > 0 && (
-        <span className={cn('min-w-[18px] h-[18px] px-1 rounded-full text-[11px] leading-[18px] text-center tabular-nums', hot ? 'bg-accent text-white font-semibold' : 'bg-fill text-text-secondary')}>
+        <span
+          className={cn(
+            'min-w-[18px] h-[18px] px-1 rounded-full text-[11px] leading-[18px] text-center tabular-nums',
+            hot ? 'bg-accent text-white font-semibold' : 'bg-fill text-text-secondary',
+          )}
+        >
           {count}
         </span>
       )}
@@ -61,9 +66,21 @@ export function OpenTabs(props: OpenTabsProps) {
       {signedIn ? (
         <>
           {INBOX_GROUPS.map((item) => (
-            <Tab key={item.id} selected={prs && group === item.id} onClick={() => onGroup(item.id)} label={item.short} count={counts[item.id]} hot={item.id === 'review'} />
+            <Tab
+              key={item.id}
+              selected={prs && group === item.id}
+              onClick={() => onGroup(item.id)}
+              label={item.short}
+              count={counts[item.id]}
+              hot={item.id === 'review'}
+            />
           ))}
-          <Tab selected={prs && group === 'all'} onClick={() => onGroup('all')} label="All pull requests" count={counts.all} />
+          <Tab
+            selected={prs && group === 'all'}
+            onClick={() => onGroup('all')}
+            label="All pull requests"
+            count={counts.all}
+          />
         </>
       ) : (
         <Tab selected={prs} onClick={() => onGroup('all')} label="Pull requests" />
@@ -135,18 +152,37 @@ export function InboxList(props: InboxListProps) {
     );
   }
   if (inbox.error && inbox.items.length === 0) {
-    return <Message title="Couldn’t load pull requests" detail={inbox.error} action={{ label: 'Try again', run: inbox.refresh }} />;
+    return (
+      <Message
+        title="Couldn’t load pull requests"
+        detail={inbox.error}
+        action={{ label: 'Try again', run: inbox.refresh }}
+      />
+    );
   }
   if (inbox.items.length === 0) {
-    return <Message title="Nothing waiting on you" detail="No open pull requests ask for your review, are assigned to you, or are yours." />;
+    return (
+      <Message
+        title="Nothing waiting on you"
+        detail="No open pull requests ask for your review, are assigned to you, or are yours."
+      />
+    );
   }
   if (items.length === 0) {
-    return <Message title={filtering ? 'No matches' : 'Nothing here'} detail={filtering ? 'Try another word, or paste a PR URL to open it.' : undefined} />;
+    return (
+      <Message
+        title={filtering ? 'No matches' : 'Nothing here'}
+        detail={filtering ? 'Try another word, or paste a PR URL to open it.' : undefined}
+      />
+    );
   }
   return (
     <>
       {items.map((item, index) => {
-        const header = grouped && item.group !== items[index - 1]?.group ? INBOX_GROUPS.find((entry) => entry.id === item.group)?.label : null;
+        const header =
+          grouped && item.group !== items[index - 1]?.group
+            ? INBOX_GROUPS.find((entry) => entry.id === item.group)?.label
+            : null;
         return (
           <div key={item.pr.url}>
             {header && <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-text-muted">{header}</div>}

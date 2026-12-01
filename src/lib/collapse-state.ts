@@ -17,7 +17,12 @@ export function defaultCollapsed(files: DiffFile[], commented: Set<string>, view
 }
 
 /** The default with each toggled path flipped. */
-export function collapsedFromToggles(files: DiffFile[], commented: Set<string>, viewed: Set<string>, toggled: Set<string>): Set<string> {
+export function collapsedFromToggles(
+  files: DiffFile[],
+  commented: Set<string>,
+  viewed: Set<string>,
+  toggled: Set<string>,
+): Set<string> {
   const collapsed = defaultCollapsed(files, commented, viewed);
   for (const path of toggled) {
     if (collapsed.has(path)) {
@@ -30,7 +35,12 @@ export function collapsedFromToggles(files: DiffFile[], commented: Set<string>, 
 }
 
 /** The paths whose collapse differs from the default, which is what gets remembered for the view. */
-export function togglesFromCollapsed(files: DiffFile[], commented: Set<string>, viewed: Set<string>, collapsed: Set<string>): Set<string> {
+export function togglesFromCollapsed(
+  files: DiffFile[],
+  commented: Set<string>,
+  viewed: Set<string>,
+  collapsed: Set<string>,
+): Set<string> {
   const byDefault = defaultCollapsed(files, commented, viewed);
   const toggled = new Set<string>();
   for (const file of files) {

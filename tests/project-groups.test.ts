@@ -15,7 +15,12 @@ import {
   shownOrder,
   type ProjectGroup,
 } from '../src/features/groups/groups';
-import { linkedProjects, mentionedProjects, splitProjectMentions, type KnownProject } from '../src/features/groups/project-directory';
+import {
+  linkedProjects,
+  mentionedProjects,
+  splitProjectMentions,
+  type KnownProject,
+} from '../src/features/groups/project-directory';
 
 const group = (id: string, ...paths: string[]): ProjectGroup => ({ id, name: id, paths });
 
@@ -88,14 +93,20 @@ describe('dragging on the rail', () => {
     });
     return { tiles, boxes };
   }
-  const centre = (geometry: RailGeometry, index: number) => (geometry.tiles[index].top + geometry.tiles[index].bottom) / 2;
+  const centre = (geometry: RailGeometry, index: number) =>
+    (geometry.tiles[index].top + geometry.tiles[index].bottom) / 2;
 
   it('stays put when let go where it started', () => {
     const groups = [group('shop', '/a', '/b')];
     const order = ['/x', '/a', '/b'];
     const geometry = layout(order, groups);
     for (const from of [0, 1, 2]) {
-      expect(planDrop(order, groups, geometry, from, centre(geometry, from))).toMatchObject({ target: from, onto: null, join: null, leave: null });
+      expect(planDrop(order, groups, geometry, from, centre(geometry, from))).toMatchObject({
+        target: from,
+        onto: null,
+        join: null,
+        leave: null,
+      });
     }
   });
 
@@ -143,9 +154,22 @@ describe('dragging on the rail', () => {
     const groups = [group('shop', '/a', '/b')];
     const order = ['/x', '/a', '/b', '/y'];
     const geometry = layout(order, groups);
-    expect(planDrop(order, groups, geometry, 0, centre(geometry, 3))).toMatchObject({ onto: '/y', group: null, target: 3, hint: 'Group with y' });
-    expect(planDrop(order, groups, geometry, 3, centre(geometry, 2))).toMatchObject({ onto: '/b', group: { id: 'shop' }, hint: 'Add to shop' });
-    expect(planDrop(order, groups, geometry, 1, centre(geometry, 2))).toMatchObject({ onto: null, join: null, leave: null });
+    expect(planDrop(order, groups, geometry, 0, centre(geometry, 3))).toMatchObject({
+      onto: '/y',
+      group: null,
+      target: 3,
+      hint: 'Group with y',
+    });
+    expect(planDrop(order, groups, geometry, 3, centre(geometry, 2))).toMatchObject({
+      onto: '/b',
+      group: { id: 'shop' },
+      hint: 'Add to shop',
+    });
+    expect(planDrop(order, groups, geometry, 1, centre(geometry, 2))).toMatchObject({
+      onto: null,
+      join: null,
+      leave: null,
+    });
   });
 
   it('keeps a collapsed group out of other groups', () => {
@@ -166,7 +190,10 @@ describe('project mentions', () => {
 
   it('finds known projects, ignoring agents, code and unknown names', () => {
     const body = 'Ask @claude to check @roadmap.sh. Not `@diffity-web` or @nobody, but @Diffity-Web too.';
-    expect(mentionedProjects(body, projects).map((project) => project.path)).toEqual(['/code/roadmap.sh', '/code/diffity-web']);
+    expect(mentionedProjects(body, projects).map((project) => project.path)).toEqual([
+      '/code/roadmap.sh',
+      '/code/diffity-web',
+    ]);
   });
 
   it('splits text around mentions without swallowing trailing punctuation', () => {
@@ -199,10 +226,38 @@ describe('linkedEditTracker', () => {
     tracker.record({ type: 'toolCall', id: 'a', title: 'Edit', kind: 'edit', status: 'pending', locations: [] });
     tracker.record({ type: 'toolCallUpdate', id: 'a', status: 'in_progress', locations: ['/code/api/src/orders.js'] });
     tracker.record({ type: 'toolCallUpdate', id: 'a', status: 'completed' });
-    tracker.record({ type: 'toolCall', id: 'b', title: 'Read', kind: 'read', status: 'completed', locations: ['/code/api/README.md'] });
-    tracker.record({ type: 'toolCall', id: 'c', title: 'Edit', kind: 'edit', status: 'failed', locations: ['/code/api/x.js'] });
-    tracker.record({ type: 'toolCall', id: 'd', title: 'Edit', kind: 'edit', status: 'completed', locations: ['/code/web/app.js'] });
-    tracker.record({ type: 'toolCall', id: 'e', title: 'Edit', kind: 'edit', status: 'completed', locations: ['/code/api-old/y.js'] });
+    tracker.record({
+      type: 'toolCall',
+      id: 'b',
+      title: 'Read',
+      kind: 'read',
+      status: 'completed',
+      locations: ['/code/api/README.md'],
+    });
+    tracker.record({
+      type: 'toolCall',
+      id: 'c',
+      title: 'Edit',
+      kind: 'edit',
+      status: 'failed',
+      locations: ['/code/api/x.js'],
+    });
+    tracker.record({
+      type: 'toolCall',
+      id: 'd',
+      title: 'Edit',
+      kind: 'edit',
+      status: 'completed',
+      locations: ['/code/web/app.js'],
+    });
+    tracker.record({
+      type: 'toolCall',
+      id: 'e',
+      title: 'Edit',
+      kind: 'edit',
+      status: 'completed',
+      locations: ['/code/api-old/y.js'],
+    });
     expect(tracker.changes()).toEqual([{ path: '/code/api', name: 'api', files: ['src/orders.js'] }]);
   });
 });

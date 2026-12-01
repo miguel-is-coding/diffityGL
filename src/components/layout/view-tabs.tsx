@@ -14,7 +14,11 @@ const TABS: { value: RepoView; label: string; hint: string; icon: ComponentType<
 ];
 
 /** The same tabs on every page, so switching views never shifts them. */
-export function ViewTabs(props: { current: RepoView; disabled?: Partial<Record<RepoView, string>>; vertical?: boolean }) {
+export function ViewTabs(props: {
+  current: RepoView;
+  disabled?: Partial<Record<RepoView, string>>;
+  vertical?: boolean;
+}) {
   const { current, disabled, vertical = false } = props;
   const nav = useRepoNav();
 

@@ -7,11 +7,13 @@ interface GrowingTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   growTo: number;
 }
 
-export const GrowingTextarea = forwardRef<HTMLTextAreaElement, GrowingTextareaProps>(function GrowingTextarea(props, ref) {
-  const { growTo, className, ...rest } = props;
-  const innerRef = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
-  useAutoGrow(innerRef, rest.value, growTo);
+export const GrowingTextarea = forwardRef<HTMLTextAreaElement, GrowingTextareaProps>(
+  function GrowingTextarea(props, ref) {
+    const { growTo, className, ...rest } = props;
+    const innerRef = useRef<HTMLTextAreaElement>(null);
+    useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
+    useAutoGrow(innerRef, rest.value, growTo);
 
-  return <textarea ref={innerRef} {...rest} className={cn(className, 'resize-none')} />;
-});
+    return <textarea ref={innerRef} {...rest} className={cn(className, 'resize-none')} />;
+  },
+);

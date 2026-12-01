@@ -8,11 +8,15 @@ export function copyWorktreePath(task: Task) {
 }
 
 export function openWorktreeInEditor(task: Task) {
-  tauri.openInEditor(task.path, '', null).catch((error) => toast.error('Could not open the editor', { description: tauri.errorMessage(error) }));
+  tauri
+    .openInEditor(task.path, '', null)
+    .catch((error) => toast.error('Could not open the editor', { description: tauri.errorMessage(error) }));
 }
 
 export function openWorktreeInTerminal(task: Task) {
-  tauri.openInTerminal(task.path).catch((error) => toast.error('Could not open a terminal', { description: tauri.errorMessage(error) }));
+  tauri
+    .openInTerminal(task.path)
+    .catch((error) => toast.error('Could not open a terminal', { description: tauri.errorMessage(error) }));
 }
 
 export function revealWorktree(task: Task) {

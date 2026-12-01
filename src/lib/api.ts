@@ -3,7 +3,15 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import type { CommentThread, CommentAuthor, CommentSide, Comment, SubmitOptions } from '../components/comments/types';
 import * as tauri from './tauri';
-import type { BinarySide, DiffFileSummary, PullRequest, Thread, ThreadSnapshot, Comment as BackendComment, TreeEntry } from './types';
+import type {
+  BinarySide,
+  DiffFileSummary,
+  PullRequest,
+  Thread,
+  ThreadSnapshot,
+  Comment as BackendComment,
+  TreeEntry,
+} from './types';
 import { TREE_REF } from './types';
 import { viewedPrNumber } from './pr-ref';
 
@@ -341,12 +349,21 @@ export async function createThread(data: {
   return toCommentThread(thread);
 }
 
-export async function replyToThread(threadId: string, body: string, author: CommentAuthor, options?: SubmitOptions): Promise<CommentThread> {
+export async function replyToThread(
+  threadId: string,
+  body: string,
+  author: CommentAuthor,
+  options?: SubmitOptions,
+): Promise<CommentThread> {
   const thread = await tauri.addReply(threadId, body, author.type, author.name, options?.pending ?? false);
   return toCommentThread(thread);
 }
 
-export async function updateThreadStatus(threadId: string, status: CommentThread['status'], summary?: string): Promise<void> {
+export async function updateThreadStatus(
+  threadId: string,
+  status: CommentThread['status'],
+  summary?: string,
+): Promise<void> {
   await tauri.setThreadStatus(threadId, status, summary ?? null);
 }
 
@@ -411,7 +428,11 @@ export async function fetchFileContent(filePath: string, ref?: string): Promise<
   return splitLines(versions.oldContents);
 }
 
-export async function fetchFileVersions(filePath: string, oldPath?: string, ref?: string): Promise<{ oldLines: string[] | null; newLines: string[] | null }> {
+export async function fetchFileVersions(
+  filePath: string,
+  oldPath?: string,
+  ref?: string,
+): Promise<{ oldLines: string[] | null; newLines: string[] | null }> {
   const versions = await tauri.getFileVersions(getRepoPath(), ref || 'work', filePath, oldPath ?? null);
   return {
     oldLines: versions.oldContents === null ? null : splitLines(versions.oldContents),
@@ -425,7 +446,12 @@ export interface BinaryFileSide {
 }
 
 /** Size of each side of a binary file, with a data URL for each side of an image. */
-export async function fetchBinaryVersions(filePath: string, oldPath: string | undefined, ref: string | undefined, withData: boolean): Promise<{ old: BinaryFileSide | null; new: BinaryFileSide | null }> {
+export async function fetchBinaryVersions(
+  filePath: string,
+  oldPath: string | undefined,
+  ref: string | undefined,
+  withData: boolean,
+): Promise<{ old: BinaryFileSide | null; new: BinaryFileSide | null }> {
   const versions = await tauri.getBinaryVersions(getRepoPath(), ref || 'work', filePath, oldPath ?? null, withData);
   const toSide = (side: BinarySide | null, path: string): BinaryFileSide | null => {
     if (!side) {
@@ -477,7 +503,11 @@ export async function fetchPushableThreads(prNumber: number): Promise<CommentThr
   return threads.map(toCommentThread);
 }
 
-export function pushCommentsToGitHub(sessionId: string, prNumber: number, threadIds: string[]): Promise<PushCommentsResult> {
+export function pushCommentsToGitHub(
+  sessionId: string,
+  prNumber: number,
+  threadIds: string[],
+): Promise<PushCommentsResult> {
   return tauri.pushReview(getRepoPath(), sessionId, prNumber, 'COMMENT', null, threadIds);
 }
 
@@ -506,7 +536,9 @@ function loadTree(fresh: boolean, pr: number | null): Promise<TreeEntry[]> {
   return entries;
 }
 
-export async function fetchTreePaths(pr: number | null = null): Promise<{ paths: string[]; diffIgnored: string[]; missing?: boolean }> {
+export async function fetchTreePaths(
+  pr: number | null = null,
+): Promise<{ paths: string[]; diffIgnored: string[]; missing?: boolean }> {
   const entries = await loadTree(true, pr).catch((error) => {
     if (pr === null) {
       throw error;
@@ -527,7 +559,10 @@ export function fetchViewedChanges(sessionId: string, filePath: string, ref: str
   return tauri.viewedChanges(sessionId, filePath, ref);
 }
 
-export async function fetchTreeEntries(dirPath?: string, pr: number | null = null): Promise<{ entries: TreeEntryResponse[] }> {
+export async function fetchTreeEntries(
+  dirPath?: string,
+  pr: number | null = null,
+): Promise<{ entries: TreeEntryResponse[] }> {
   const entries = await loadTree(false, pr);
   const prefix = dirPath ? `${dirPath}/` : '';
   const result: TreeEntryResponse[] = [];

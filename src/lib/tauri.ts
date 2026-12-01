@@ -96,14 +96,17 @@ export const listCommits = (repoPath: string, count: number, skip: number, searc
 export const listBranchCommits = (repoPath: string, base: string, count: number, skip: number) =>
   invoke<Commit[]>('list_branch_commits', { repoPath, base, count, skip });
 export const listBranches = (repoPath: string) => invoke<Branch[]>('list_branches', { repoPath });
-export const parentBranch = (repoPath: string, trunk: string) => invoke<string | null>('parent_branch', { repoPath, trunk });
+export const parentBranch = (repoPath: string, trunk: string) =>
+  invoke<string | null>('parent_branch', { repoPath, trunk });
 export const listWorktrees = (repoPath: string) => invoke<Worktree[]>('list_worktrees', { repoPath });
 export const listTasks = (repoPath?: string | null) => invoke<Task[]>('list_tasks', { repoPath: repoPath ?? null });
 export const mainCheckout = (path: string) => invoke<string>('main_checkout', { path });
 export const createTask = (input: NewTask) => invoke<Task>('create_task', { input });
-export const setTaskState = (taskId: string, taskState: TaskState) => invoke<Task>('set_task_state', { taskId, taskState });
+export const setTaskState = (taskId: string, taskState: TaskState) =>
+  invoke<Task>('set_task_state', { taskId, taskState });
 export const renameTask = (taskId: string, title: string) => invoke<Task>('rename_task', { taskId, title });
-export const finishTaskRun = (taskId: string, failed: boolean) => invoke<TaskRound | null>('finish_task_run', { taskId, failed });
+export const finishTaskRun = (taskId: string, failed: boolean) =>
+  invoke<TaskRound | null>('finish_task_run', { taskId, failed });
 export const archiveTask = (taskId: string, force = false) => invoke<Task>('archive_task', { taskId, force });
 export const notifyTask = (title: string, body: string) => invoke<void>('notify_task', { title, body });
 export const setTaskBadge = (count: number) => invoke<void>('set_task_badge', { count });
@@ -115,18 +118,23 @@ export const runTaskSetup = (taskId: string, command: string, onLine: (line: str
   return invoke<void>('run_task_setup', { taskId, command, onOutput: channel });
 };
 export const taskBaseStatus = (taskId: string) => invoke<TaskBaseStatus>('task_base_status', { taskId });
-export const updateTaskFromBase = (taskId: string) => invoke<{ conflicts: string[] }>('update_task_from_base', { taskId });
+export const updateTaskFromBase = (taskId: string) =>
+  invoke<{ conflicts: string[] }>('update_task_from_base', { taskId });
 export const shipTaskPr = (taskId: string, title: string, body: string, draft: boolean) =>
   invoke<{ number: number; url: string }>('ship_task_pr', { taskId, title, body, draft });
-export const mergeTaskLocally = (taskId: string, message: string) => invoke<Task>('merge_task_locally', { taskId, message });
+export const mergeTaskLocally = (taskId: string, message: string) =>
+  invoke<Task>('merge_task_locally', { taskId, message });
 export const restoreTask = (taskId: string) => invoke<Task>('restore_task', { taskId });
 export const listArchivedTasks = (repoPath: string) => invoke<Task[]>('list_archived_tasks', { repoPath });
-export const taskStorage = (repoPath?: string | null) => invoke<TaskStorage>('task_storage', { repoPath: repoPath ?? null });
+export const taskStorage = (repoPath?: string | null) =>
+  invoke<TaskStorage>('task_storage', { repoPath: repoPath ?? null });
 export const adoptWorktree = (path: string, baseRef: string) => invoke<Task>('adopt_worktree', { path, baseRef });
 export const refreshTaskPrs = (repoPath: string) => invoke<Task[]>('refresh_task_prs', { repoPath });
-export const openPrWorktree = (repoPath: string, number: number) => invoke<OpenedPrWorktree>('open_pr_worktree', { repoPath, number });
+export const openPrWorktree = (repoPath: string, number: number) =>
+  invoke<OpenedPrWorktree>('open_pr_worktree', { repoPath, number });
 export const prWorktreeStatus = (taskId: string) => invoke<PrWorktreeStatus>('pr_worktree_status', { taskId });
-export const pushPrWorktree = (taskId: string, message: string) => invoke<{ pushed: number }>('push_pr_worktree', { taskId, message });
+export const pushPrWorktree = (taskId: string, message: string) =>
+  invoke<{ pushed: number }>('push_pr_worktree', { taskId, message });
 export const pullPrWorktree = (taskId: string) => invoke<void>('pull_pr_worktree', { taskId });
 export const abortPrPull = (taskId: string) => invoke<void>('abort_pr_pull', { taskId });
 export const openInTerminal = (path: string) => invoke<void>('open_in_terminal', { path });
@@ -152,30 +160,60 @@ export const refInCheckout = (repoPath: string, ref: string) => invoke<boolean>(
 export const getDiff = (repoPath: string, ref: string, ignoreWhitespace: boolean, showIgnored = false) =>
   invoke<DiffResult>('get_diff', { repoPath, ref, ignoreWhitespace, showIgnored });
 export const getDiffIgnoreRules = (repoPath: string) => invoke<string>('get_diff_ignore_rules', { repoPath });
-export const setDiffIgnoreRules = (repoPath: string, rules: string) => invoke<void>('set_diff_ignore_rules', { repoPath, rules });
-export const getFilePatch = (repoPath: string, ref: string, path: string, oldPath: string | null, ignoreWhitespace: boolean) =>
-  invoke<string>('get_file_patch', { repoPath, ref, path, oldPath, ignoreWhitespace });
+export const setDiffIgnoreRules = (repoPath: string, rules: string) =>
+  invoke<void>('set_diff_ignore_rules', { repoPath, rules });
+export const getFilePatch = (
+  repoPath: string,
+  ref: string,
+  path: string,
+  oldPath: string | null,
+  ignoreWhitespace: boolean,
+) => invoke<string>('get_file_patch', { repoPath, ref, path, oldPath, ignoreWhitespace });
 export const getFileVersions = (repoPath: string, ref: string, path: string, oldPath?: string | null) =>
   invoke<FileVersions>('get_file_versions', { repoPath, ref, path, oldPath: oldPath ?? null });
-export const getBinaryVersions = (repoPath: string, ref: string, path: string, oldPath: string | null, withData: boolean) =>
-  invoke<BinaryVersions>('get_binary_versions', { repoPath, ref, path, oldPath, withData });
+export const getBinaryVersions = (
+  repoPath: string,
+  ref: string,
+  path: string,
+  oldPath: string | null,
+  withData: boolean,
+) => invoke<BinaryVersions>('get_binary_versions', { repoPath, ref, path, oldPath, withData });
 export const diffIsEmpty = (repoPath: string, ref: string) => invoke<boolean>('diff_is_empty', { repoPath, ref });
 export const diffFingerprint = (repoPath: string, ref: string, showIgnored = false) =>
   invoke<string>('diff_fingerprint', { repoPath, ref, showIgnored });
-export const revertFile = (repoPath: string, path: string, ref: string) => invoke<void>('revert_file', { repoPath, path, ref });
+export const revertFile = (repoPath: string, path: string, ref: string) =>
+  invoke<void>('revert_file', { repoPath, path, ref });
 export const revertHunk = (repoPath: string, patch: string) => invoke<void>('revert_hunk', { repoPath, patch });
 export const stageHunk = (repoPath: string, patch: string) => invoke<void>('stage_hunk', { repoPath, patch });
 export const unstageHunk = (repoPath: string, patch: string) => invoke<void>('unstage_hunk', { repoPath, patch });
-export const stageFile = (repoPath: string, path: string, oldPath: string | null) => invoke<void>('stage_file', { repoPath, path, oldPath });
+export const stageFile = (repoPath: string, path: string, oldPath: string | null) =>
+  invoke<void>('stage_file', { repoPath, path, oldPath });
 export const unstageFile = (repoPath: string, path: string, oldPath: string | null) =>
   invoke<void>('unstage_file', { repoPath, path, oldPath });
-export const applySuggestion = (repoPath: string, path: string, startLine: number, endLine: number, expected: string, replacement: string) =>
-  invoke<{ startLine: number; endLine: number }>('apply_suggestion', { repoPath, path, startLine, endLine, expected, replacement });
+export const applySuggestion = (
+  repoPath: string,
+  path: string,
+  startLine: number,
+  endLine: number,
+  expected: string,
+  replacement: string,
+) =>
+  invoke<{ startLine: number; endLine: number }>('apply_suggestion', {
+    repoPath,
+    path,
+    startLine,
+    endLine,
+    expected,
+    replacement,
+  });
 
 // files
-export const listTree = (repoPath: string, pr: number | null = null) => invoke<TreeEntry[]>('list_tree', { repoPath, pr });
-export const readFile = (repoPath: string, path: string, pr: number | null = null) => invoke<FileContent>('read_file', { repoPath, path, pr });
-export const searchCode = (repoPath: string, options: SearchOptions) => invoke<SearchResult>('search_code', { repoPath, options });
+export const listTree = (repoPath: string, pr: number | null = null) =>
+  invoke<TreeEntry[]>('list_tree', { repoPath, pr });
+export const readFile = (repoPath: string, path: string, pr: number | null = null) =>
+  invoke<FileContent>('read_file', { repoPath, path, pr });
+export const searchCode = (repoPath: string, options: SearchOptions) =>
+  invoke<SearchResult>('search_code', { repoPath, options });
 export const readFileBase64 = (repoPath: string, path: string, pr: number | null = null) =>
   invoke<string>('read_file_base64', { repoPath, path, pr });
 
@@ -217,15 +255,23 @@ export const discardReview = (sessionId: string) => invoke<void>('discard_review
 export const listViewed = (sessionId: string) => invoke<ViewedFile[]>('list_viewed', { sessionId });
 export const getGuide = (sessionId: string) => invoke<Guide | null>('get_guide', { sessionId });
 export const deleteGuide = (sessionId: string) => invoke<void>('delete_guide', { sessionId });
-export const setViewed = (sessionId: string, filePath: string, contentHash: string, viewed: boolean, ref: string | null) =>
-  invoke<void>('set_viewed', { sessionId, filePath, contentHash, viewed, ref });
-export const viewedChanges = (sessionId: string, filePath: string, ref: string | null) => invoke<string>('viewed_changes', { sessionId, filePath, ref });
+export const setViewed = (
+  sessionId: string,
+  filePath: string,
+  contentHash: string,
+  viewed: boolean,
+  ref: string | null,
+) => invoke<void>('set_viewed', { sessionId, filePath, contentHash, viewed, ref });
+export const viewedChanges = (sessionId: string, filePath: string, ref: string | null) =>
+  invoke<string>('viewed_changes', { sessionId, filePath, ref });
 
 // agents
 export const listAgents = (refresh?: boolean) => invoke<AgentInfo[]>('list_agents', { refresh: refresh ?? null });
-export const agentModels = (agentId: string, refresh = false) => invoke<ModelCatalog | null>('agent_models', { agentId, refresh });
+export const agentModels = (agentId: string, refresh = false) =>
+  invoke<ModelCatalog | null>('agent_models', { agentId, refresh });
 export const startChat = (input: StartChat) => invoke<Chat>('start_chat', { input });
-export const listChats = (repoPath: string, ref?: string) => invoke<Chat[]>('list_chats', { repoPath, ref: ref ?? null });
+export const listChats = (repoPath: string, ref?: string) =>
+  invoke<Chat[]>('list_chats', { repoPath, ref: ref ?? null });
 export const getChatMessages = (chatId: string) => invoke<ChatMessage[]>('get_chat_messages', { chatId });
 export function sendPrompt(
   chatId: string,
@@ -240,7 +286,17 @@ export function sendPrompt(
 ) {
   const channel = new Channel<AgentEvent>();
   channel.onmessage = onEvent;
-  return invoke<void>('send_prompt', { chatId, text, context, sentAs, earlier, action, model, projects, onEvent: channel });
+  return invoke<void>('send_prompt', {
+    chatId,
+    text,
+    context,
+    sentAs,
+    earlier,
+    action,
+    model,
+    projects,
+    onEvent: channel,
+  });
 }
 export const cancelPrompt = (chatId: string) => invoke<void>('cancel_prompt', { chatId });
 export const respondPermission = (requestId: string, optionId: string | null, forRun = false, skipPrompts = false) =>
@@ -252,8 +308,7 @@ export const githubAuthStatus = () => invoke<GithubAuthStatus>('github_auth_stat
 export const githubImportGhToken = () => invoke<GithubAuthStatus>('github_import_gh_token');
 export const githubSetToken = (token: string) => invoke<GithubAuthStatus>('github_set_token', { token });
 export const githubDeviceStart = () => invoke<DeviceCode>('github_device_start');
-export const githubDevicePoll = (deviceCode: string) =>
-  invoke<GithubAuthStatus>('github_device_poll', { deviceCode });
+export const githubDevicePoll = (deviceCode: string) => invoke<GithubAuthStatus>('github_device_poll', { deviceCode });
 export const githubLogout = () => invoke<void>('github_logout');
 export const terminalStatus = () => invoke<TerminalStatus>('terminal_status');
 export const terminalSetAllowed = (allowed: boolean) => invoke<void>('terminal_set_allowed', { allowed });
@@ -264,19 +319,23 @@ export const terminalUninstallCli = () => invoke<void>('terminal_uninstall_cli')
 export const gitFetch = (repoPath: string) => invoke<GitOpResult>('git_fetch', { repoPath });
 export const gitPull = (repoPath: string) => invoke<GitOpResult>('git_pull', { repoPath });
 export const gitPush = (repoPath: string) => invoke<GitOpResult>('git_push', { repoPath });
-export const gitCommitAll = (repoPath: string, message: string) => invoke<GitOpResult>('git_commit_all', { repoPath, message });
+export const gitCommitAll = (repoPath: string, message: string) =>
+  invoke<GitOpResult>('git_commit_all', { repoPath, message });
 export const gitCommitPaths = (repoPath: string, message: string, paths: string[]) =>
   invoke<GitOpResult>('git_commit_paths', { repoPath, message, paths });
 export const githubPostComment = (commentId: string) => invoke<Thread>('github_post_comment', { commentId });
 export const findPr = (repoPath: string) => invoke<PullRequest | null>('find_pr', { repoPath });
 export const listPrs = (repoPath: string) => invoke<PullRequest[]>('list_prs', { repoPath });
 export const prInbox = () => invoke<PrInbox>('github_pr_inbox');
-export const viewPr = (repoPath: string, urlOrNumber: string) => invoke<PullRequest>('view_pr', { repoPath, urlOrNumber });
+export const viewPr = (repoPath: string, urlOrNumber: string) =>
+  invoke<PullRequest>('view_pr', { repoPath, urlOrNumber });
 export const getPr = (repoPath: string, number: number) => invoke<PullRequest>('get_pr', { repoPath, number });
 export const listViewedPrs = (repoPath: string) => invoke<ViewedPr[]>('list_viewed_prs', { repoPath });
 export const refreshViewedPrs = (repoPath: string) => invoke<ViewedPr[]>('refresh_viewed_prs', { repoPath });
-export const closeViewedPr = (repoPath: string, number: number) => invoke<void>('close_viewed_pr', { repoPath, number });
-export const adoptViewedPr = (repoPath: string, number: number) => invoke<boolean>('adopt_viewed_pr', { repoPath, number });
+export const closeViewedPr = (repoPath: string, number: number) =>
+  invoke<void>('close_viewed_pr', { repoPath, number });
+export const adoptViewedPr = (repoPath: string, number: number) =>
+  invoke<boolean>('adopt_viewed_pr', { repoPath, number });
 export const checkoutPr = (repoPath: string, urlOrNumber: string) =>
   invoke<PullRequest>('checkout_pr', { repoPath, urlOrNumber });
 export const updatePrBranch = (repoPath: string, prNumber: number, reset: boolean) =>
@@ -343,6 +402,8 @@ export interface DirSuggestions {
 }
 
 export const quickOpenRoots = () => invoke<{ home: string; roots: string[] }>('quick_open_roots');
-export const listDirSuggestions = (pathPrefix: string) => invoke<DirSuggestions>('list_dir_suggestions', { pathPrefix });
-export const resolveRepoRoot = (path: string) => invoke<{ path: string; exists: boolean; repoRoot: string | null }>('resolve_repo_root', { path });
+export const listDirSuggestions = (pathPrefix: string) =>
+  invoke<DirSuggestions>('list_dir_suggestions', { pathPrefix });
+export const resolveRepoRoot = (path: string) =>
+  invoke<{ path: string; exists: boolean; repoRoot: string | null }>('resolve_repo_root', { path });
 export const cloneRepo = (url: string, parent: string) => invoke<string>('clone_repo', { url, parent });

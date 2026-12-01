@@ -11,7 +11,15 @@ import { useHighlighter } from '../../hooks/use-highlighter';
 import { useThemeStore } from '../../hooks/use-theme';
 import { tokensToHtml } from '../../lib/syntax-token';
 import { cn } from '../../lib/cn';
-import { PreferencesGroup, PreferencesPane, PreferencesRow, SegmentedControl, SettingsButton, StatusBadge, Switch } from './preferences';
+import {
+  PreferencesGroup,
+  PreferencesPane,
+  PreferencesRow,
+  SegmentedControl,
+  SettingsButton,
+  StatusBadge,
+  Switch,
+} from './preferences';
 
 const STATUS_KEY = ['terminal-status'];
 const TRY_PROMPT = 'address my Diffity review';
@@ -41,7 +49,11 @@ export function useTerminalSettingsMenu() {
 function setupJson(status: TerminalStatus, format: 'opencode' | 'mcp'): string {
   const [command, ...args] = status.command;
   if (format === 'opencode') {
-    return JSON.stringify({ mcp: { [status.serverName]: { type: 'local', command: status.command, enabled: true } } }, null, 2);
+    return JSON.stringify(
+      { mcp: { [status.serverName]: { type: 'local', command: status.command, enabled: true } } },
+      null,
+      2,
+    );
   }
   return JSON.stringify({ mcpServers: { [status.serverName]: { command, args } } }, null, 2);
 }
@@ -56,7 +68,13 @@ export function TerminalPane() {
 
   /** Runs an action; on success `apply` updates the status right away, so the row flips without waiting for the
    * (slow) re-check that follows in the background. */
-  const act = async (key: string, run: () => Promise<unknown>, done: string | null, failed: string, apply?: (status: TerminalStatus) => TerminalStatus) => {
+  const act = async (
+    key: string,
+    run: () => Promise<unknown>,
+    done: string | null,
+    failed: string,
+    apply?: (status: TerminalStatus) => TerminalStatus,
+  ) => {
     setBusy(key);
     try {
       await run();
@@ -74,22 +92,38 @@ export function TerminalPane() {
     }
   };
 
-  const setConnected = (agent: TerminalAgent, connected: boolean) => (current: TerminalStatus): TerminalStatus => ({
-    ...current,
-    allowed: connected ? true : current.allowed,
-    agents: current.agents.map((item) => (item.agent === agent ? { ...item, connected } : item)),
-  });
+  const setConnected =
+    (agent: TerminalAgent, connected: boolean) =>
+    (current: TerminalStatus): TerminalStatus => ({
+      ...current,
+      allowed: connected ? true : current.allowed,
+      agents: current.agents.map((item) => (item.agent === agent ? { ...item, connected } : item)),
+    });
 
   const connect = (agent: TerminalAgent) =>
-    act(`connect-${agent}`, () => tauri.terminalConnect(agent), `${AGENT_NAMES[agent]} can now read your Diffity reviews. Try: “${TRY_PROMPT}”`, `Could not connect ${AGENT_NAMES[agent]}`, setConnected(agent, true));
+    act(
+      `connect-${agent}`,
+      () => tauri.terminalConnect(agent),
+      `${AGENT_NAMES[agent]} can now read your Diffity reviews. Try: “${TRY_PROMPT}”`,
+      `Could not connect ${AGENT_NAMES[agent]}`,
+      setConnected(agent, true),
+    );
 
   const disconnect = (agent: TerminalAgent) =>
-    act(`disconnect-${agent}`, () => tauri.terminalDisconnect(agent), null, `Could not disconnect ${AGENT_NAMES[agent]}`, setConnected(agent, false));
+    act(
+      `disconnect-${agent}`,
+      () => tauri.terminalDisconnect(agent),
+      null,
+      `Could not disconnect ${AGENT_NAMES[agent]}`,
+      setConnected(agent, false),
+    );
 
   const copySetup = async (text: string) => {
     await navigator.clipboard.writeText(text);
     if (status && !status.allowed) {
-      queryClient.setQueryData<TerminalStatus>(STATUS_KEY, (current) => (current ? { ...current, allowed: true } : current));
+      queryClient.setQueryData<TerminalStatus>(STATUS_KEY, (current) =>
+        current ? { ...current, allowed: true } : current,
+      );
       await tauri.terminalSetAllowed(true);
     }
   };
@@ -107,11 +141,21 @@ export function TerminalPane() {
             checked={allowed}
             label="Allow terminal agents"
             disabled={!status || busy !== null}
-            onChange={(next) => void act('allow', () => tauri.terminalSetAllowed(next), null, 'Could not change the setting', (current) => ({ ...current, allowed: next }))}
+            onChange={(next) =>
+              void act(
+                'allow',
+                () => tauri.terminalSetAllowed(next),
+                null,
+                'Could not change the setting',
+                (current) => ({ ...current, allowed: next }),
+              )
+            }
           />
         }
       >
-        <p className="pt-1 pb-0.5 text-[11.5px] leading-snug text-text-muted">Agents you run in a terminal can read and answer the comments you leave here.</p>
+        <p className="pt-1 pb-0.5 text-[11.5px] leading-snug text-text-muted">
+          Agents you run in a terminal can read and answer the comments you leave here.
+        </p>
         <div className={cn('transition-opacity', status && !allowed && 'opacity-55')}>
           {(['claude', 'codex', 'pi'] as TerminalAgent[]).map((agent) => {
             const info = status?.agents.find((item) => item.agent === agent);
@@ -121,19 +165,37 @@ export function TerminalPane() {
                 label={
                   <span className="flex items-center gap-2">
                     {AGENT_NAMES[agent]}
-                    {info?.connected && <StatusBadge tone={allowed ? 'success' : 'neutral'}>{allowed ? 'Connected' : 'Off'}</StatusBadge>}
+                    {info?.connected && (
+                      <StatusBadge tone={allowed ? 'success' : 'neutral'}>{allowed ? 'Connected' : 'Off'}</StatusBadge>
+                    )}
                   </span>
                 }
-                hint={info && !info.found ? <><code className="font-mono">{agent}</code> isn’t on your PATH.</> : undefined}
+                hint={
+                  info && !info.found ? (
+                    <>
+                      <code className="font-mono">{agent}</code> isn’t on your PATH.
+                    </>
+                  ) : undefined
+                }
               >
                 {!info ? (
                   <span className="text-[11.5px] text-text-muted">Checking…</span>
                 ) : info.connected ? (
-                  <SettingsButton variant="destructive" busy={busy === `disconnect-${agent}`} disabled={busy !== null} onClick={() => void disconnect(agent)}>
+                  <SettingsButton
+                    variant="destructive"
+                    busy={busy === `disconnect-${agent}`}
+                    disabled={busy !== null}
+                    onClick={() => void disconnect(agent)}
+                  >
                     Disconnect
                   </SettingsButton>
                 ) : (
-                  <SettingsButton variant="primary" busy={busy === `connect-${agent}`} disabled={busy !== null || !info.found} onClick={() => void connect(agent)}>
+                  <SettingsButton
+                    variant="primary"
+                    busy={busy === `connect-${agent}`}
+                    disabled={busy !== null || !info.found}
+                    onClick={() => void connect(agent)}
+                  >
                     Connect
                   </SettingsButton>
                 )}
@@ -141,7 +203,11 @@ export function TerminalPane() {
             );
           })}
           <PreferencesRow label="Other agents" hint="OpenCode, Cursor, Zed or any MCP client">
-            <SettingsButton disabled={!status} aria-expanded={showConfig} onClick={() => setShowConfig((open) => !open)}>
+            <SettingsButton
+              disabled={!status}
+              aria-expanded={showConfig}
+              onClick={() => setShowConfig((open) => !open)}
+            >
               {showConfig ? 'Hide config' : 'Show config'}
             </SettingsButton>
           </PreferencesRow>
@@ -167,14 +233,26 @@ export function TerminalPane() {
               {status?.cli.broken && <StatusBadge tone="warning">Broken link</StatusBadge>}
             </span>
           }
-          hint={<>Run <code className="font-mono">{cliName}</code> in a repo to open it here.</>}
+          hint={
+            <>
+              Run <code className="font-mono">{cliName}</code> in a repo to open it here.
+            </>
+          }
         >
           {status && (!status.cli.installed || status.cli.broken) ? (
             <SettingsButton
               variant="primary"
               busy={busy === 'cli'}
               disabled={busy !== null}
-              onClick={() => void act('cli', tauri.terminalInstallCli, `Installed ${status.cli.path}`, 'Could not install the command', (current) => ({ ...current, cli: { ...current.cli, installed: true, broken: false } }))}
+              onClick={() =>
+                void act(
+                  'cli',
+                  tauri.terminalInstallCli,
+                  `Installed ${status.cli.path}`,
+                  'Could not install the command',
+                  (current) => ({ ...current, cli: { ...current.cli, installed: true, broken: false } }),
+                )
+              }
             >
               {status.cli.broken ? 'Reinstall' : 'Install'}
             </SettingsButton>
@@ -184,7 +262,12 @@ export function TerminalPane() {
                 variant="destructive"
                 busy={busy === 'cli'}
                 disabled={busy !== null}
-                onClick={() => void act('cli', tauri.terminalUninstallCli, null, 'Could not remove the command', (current) => ({ ...current, cli: { ...current.cli, installed: false } }))}
+                onClick={() =>
+                  void act('cli', tauri.terminalUninstallCli, null, 'Could not remove the command', (current) => ({
+                    ...current,
+                    cli: { ...current.cli, installed: false },
+                  }))
+                }
               >
                 Uninstall
               </SettingsButton>
@@ -247,7 +330,9 @@ function ConfigSnippet(props: { status: TerminalStatus; onCopy: (text: string) =
           <pre
             className="overflow-x-auto bg-bg px-3 py-2 font-mono text-[11.5px] leading-5"
             style={{ color: highlighted.fg }}
-            dangerouslySetInnerHTML={{ __html: highlighted.lines.map((line) => `<div>${tokensToHtml(line.tokens)}</div>`).join('') }}
+            dangerouslySetInnerHTML={{
+              __html: highlighted.lines.map((line) => `<div>${tokensToHtml(line.tokens)}</div>`).join(''),
+            }}
           />
         ) : (
           <pre className="overflow-x-auto bg-bg px-3 py-2 font-mono text-[11.5px] leading-5 text-text">{text}</pre>

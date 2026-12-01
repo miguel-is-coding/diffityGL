@@ -29,7 +29,9 @@ describe('change actions per view', () => {
 
   it('turns the buttons off while whitespace is hidden', () => {
     expect(changeActionsDisabledReason('all', false)).toBeNull();
-    expect(changeActionsDisabledReason('unstaged', true)).toBe('Show whitespace changes to discard or stage parts of a file');
+    expect(changeActionsDisabledReason('unstaged', true)).toBe(
+      'Show whitespace changes to discard or stage parts of a file',
+    );
     expect(changeActionsDisabledReason('staged', true)).toBe('Show whitespace changes to unstage parts of a file');
   });
 
@@ -37,7 +39,9 @@ describe('change actions per view', () => {
     expect(discardChangeCopy('unstaged', 'src/server.ts', 'modified').message).toBe(
       "Discard this change in server.ts? Your staged edits to this file stay. This can't be undone.",
     );
-    expect(discardChangeCopy('all', 'src/server.ts', 'modified').message).toContain('restores these lines from the last commit');
+    expect(discardChangeCopy('all', 'src/server.ts', 'modified').message).toContain(
+      'restores these lines from the last commit',
+    );
     expect(revertFileCopy('unstaged', 'a/b/server.ts', 'modified').title).toBe('Discard unstaged changes');
     expect(revertFileCopy('unstaged', 'a/b/server.ts', 'modified').message).toContain('Your staged edits stay');
     expect(revertFileCopy('all', 'server.ts', 'modified').message).toContain('staged and unstaged');

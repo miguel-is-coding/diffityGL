@@ -71,7 +71,9 @@ export function ShortcutsSheet(props: ShortcutsSheetProps) {
           {sections.length === 0 && <p className="m-0 px-3 py-4 text-[13px] text-text-muted">Nothing matches.</p>}
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="m-0 px-2.5 pt-3 pb-1 text-[12px] leading-none font-medium text-text-muted">{section.title}</h2>
+              <h2 className="m-0 px-2.5 pt-3 pb-1 text-[12px] leading-none font-medium text-text-muted">
+                {section.title}
+              </h2>
               {section.shortcuts.map((shortcut) => (
                 <div
                   key={`${shortcut.label}-${shortcut.keys.join()}`}

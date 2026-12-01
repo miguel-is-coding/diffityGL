@@ -10,9 +10,22 @@ import { Spinner } from '../../components/icons/spinner';
 import { Skeleton } from '../../components/ui/skeleton';
 import { MenuItem, Popover, useMenu } from '../../components/ui/popover';
 import { buttonGhost, buttonIconSmall, buttonSmall } from '../../components/ui/button-styles';
-import { PERMISSION_OPTIONS, savePermissionSetting, usePermissionSetting, type PermissionSetting } from '../claude/permission-setting';
+import {
+  PERMISSION_OPTIONS,
+  savePermissionSetting,
+  usePermissionSetting,
+  type PermissionSetting,
+} from '../claude/permission-setting';
 import { ModelPicker } from '../claude/model-picker';
-import { findModel, MODEL_PURPOSES, saveModelSetting, useModelCatalog, useModelSetting, type ModelPurpose, type RunPick } from '../claude/model-setting';
+import {
+  findModel,
+  MODEL_PURPOSES,
+  saveModelSetting,
+  useModelCatalog,
+  useModelSetting,
+  type ModelPurpose,
+  type RunPick,
+} from '../claude/model-setting';
 import { AGENTS, agentMeta, type AgentMeta } from '../claude/agents';
 
 type AgentState = 'ready' | 'attention' | 'missing';
@@ -125,14 +138,26 @@ function PathField(props: { meta: AgentMeta; initial: string; onClose: () => voi
           Save
         </button>
       )}
-      <button type="button" onClick={onClose} title="Cancel (Esc)" aria-label="Cancel" className={cn(buttonIconSmall, 'h-[22px] w-[22px]')}>
+      <button
+        type="button"
+        onClick={onClose}
+        title="Cancel (Esc)"
+        aria-label="Cancel"
+        className={cn(buttonIconSmall, 'h-[22px] w-[22px]')}
+      >
         <XIcon size="xs" />
       </button>
     </div>
   );
 }
 
-function AgentMenu(props: { meta: AgentMeta; agent: AgentInfo | null; custom: boolean; onEdit: () => void; onReset: () => void }) {
+function AgentMenu(props: {
+  meta: AgentMeta;
+  agent: AgentInfo | null;
+  custom: boolean;
+  onEdit: () => void;
+  onReset: () => void;
+}) {
   const { meta, agent, custom, onEdit, onReset } = props;
   const { open, close, toggle, anchorRef } = useMenu();
   const choose = (action: () => void) => () => {
@@ -142,12 +167,25 @@ function AgentMenu(props: { meta: AgentMeta; agent: AgentInfo | null; custom: bo
 
   return (
     <>
-      <button ref={anchorRef} type="button" onClick={toggle} aria-expanded={open} aria-label={`${meta.name} options`} className={cn(buttonIconSmall, open && 'bg-hover text-text')}>
+      <button
+        ref={anchorRef}
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-label={`${meta.name} options`}
+        className={cn(buttonIconSmall, open && 'bg-hover text-text')}
+      >
         <EllipsisIcon size="sm" />
       </button>
       <Popover open={open} onClose={close} anchorRef={anchorRef} align="end" width={200}>
         <MenuItem icon={<PencilIcon size="sm" />} label="Change path…" onSelect={choose(onEdit)} />
-        {agent?.binaryPath && <MenuItem icon={<CopyIcon size="sm" />} label="Copy path" onSelect={choose(() => void copy(agent.binaryPath ?? '', 'the path'))} />}
+        {agent?.binaryPath && (
+          <MenuItem
+            icon={<CopyIcon size="sm" />}
+            label="Copy path"
+            onSelect={choose(() => void copy(agent.binaryPath ?? '', 'the path'))}
+          />
+        )}
         {custom && <MenuItem icon={<UndoIcon size="sm" />} label="Find it on PATH again" onSelect={choose(onReset)} />}
       </Popover>
     </>
@@ -175,12 +213,16 @@ function AgentRow(props: { meta: AgentMeta; agent: AgentInfo | null; onRedetect:
 
   const detail = () => {
     if (editing) {
-      const current = saved?.trim() || (state === 'missing' ? '' : agent?.binaryPath ?? '');
+      const current = saved?.trim() || (state === 'missing' ? '' : (agent?.binaryPath ?? ''));
       return <PathField meta={meta} initial={current} onClose={() => setEditing(false)} onSaved={onRedetect} />;
     }
     if (state === 'missing') {
       if (agent?.binaryPath && agent.note) {
-        return <span className="truncate text-xs text-deleted" title={agent.note}>{agent.note}</span>;
+        return (
+          <span className="truncate text-xs text-deleted" title={agent.note}>
+            {agent.note}
+          </span>
+        );
       }
       return (
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-text-muted">
@@ -198,11 +240,18 @@ function AgentRow(props: { meta: AgentMeta; agent: AgentInfo | null; onRedetect:
       );
     }
     if (state === 'attention') {
-      const reason = agent?.authenticated === false ? meta.login : agent?.note ?? meta.login;
-      return <span className="truncate text-xs text-text-secondary" title={reason}>{reason}</span>;
+      const reason = agent?.authenticated === false ? meta.login : (agent?.note ?? meta.login);
+      return (
+        <span className="truncate text-xs text-text-secondary" title={reason}>
+          {reason}
+        </span>
+      );
     }
     return (
-      <span className="truncate font-mono text-[11.5px] text-text-muted select-text" title={agent?.binaryPath ?? undefined}>
+      <span
+        className="truncate font-mono text-[11.5px] text-text-muted select-text"
+        title={agent?.binaryPath ?? undefined}
+      >
         {agent?.binaryPath}
       </span>
     );
@@ -219,7 +268,11 @@ function AgentRow(props: { meta: AgentMeta; agent: AgentInfo | null; onRedetect:
           state === 'missing' && 'ring-[1.5px] ring-inset ring-text-muted',
         )}
       />
-      <span className={cn('truncate text-[13px] font-medium', state === 'missing' ? 'text-text-secondary' : 'text-text')}>{meta.name}</span>
+      <span
+        className={cn('truncate text-[13px] font-medium', state === 'missing' ? 'text-text-secondary' : 'text-text')}
+      >
+        {meta.name}
+      </span>
       <div className={cn('flex min-w-0 flex-col', editing && 'col-span-2')}>{detail()}</div>
       {!editing && (
         <div className="flex w-[68px] justify-end">
@@ -228,7 +281,13 @@ function AgentRow(props: { meta: AgentMeta; agent: AgentInfo | null; onRedetect:
               Set path
             </button>
           ) : (
-            <AgentMenu meta={meta} agent={agent} custom={custom} onEdit={() => setEditing(true)} onReset={() => void reset()} />
+            <AgentMenu
+              meta={meta}
+              agent={agent}
+              custom={custom}
+              onEdit={() => setEditing(true)}
+              onReset={() => void reset()}
+            />
           )}
         </div>
       )}
@@ -246,7 +305,13 @@ function AgentsGroup() {
     <PreferencesGroup
       label="Agents"
       action={
-        <button type="button" onClick={() => void redetect()} disabled={busy} className={cn(buttonGhost, '-my-1 h-6 px-2 text-xs')} title="Look for every agent again">
+        <button
+          type="button"
+          onClick={() => void redetect()}
+          disabled={busy}
+          className={cn(buttonGhost, '-my-1 h-6 px-2 text-xs')}
+          title="Look for every agent again"
+        >
           {busy ? <Spinner className="h-3 w-3" /> : <RefreshIcon size="xs" />}
           Re-detect
         </button>
@@ -255,13 +320,16 @@ function AgentsGroup() {
       <div className="flex flex-col divide-y divide-border/60">
         {isLoading
           ? AGENTS.slice(0, 3).map((meta) => (
-            <div key={meta.id} className="grid min-h-10 grid-cols-[8px_112px_minmax(0,1fr)_auto] items-center gap-x-3 py-1">
-              <Skeleton className="size-[7px] rounded-full" />
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-2.5 w-48" />
-              <span />
-            </div>
-          ))
+              <div
+                key={meta.id}
+                className="grid min-h-10 grid-cols-[8px_112px_minmax(0,1fr)_auto] items-center gap-x-3 py-1"
+              >
+                <Skeleton className="size-[7px] rounded-full" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-2.5 w-48" />
+                <span />
+              </div>
+            ))
           : ordered.map((meta) => <AgentRow key={meta.id} meta={meta} agent={info(meta)} onRedetect={redetect} />)}
       </div>
     </PreferencesGroup>
@@ -285,7 +353,13 @@ function ModelRow(props: { purpose: ModelPurpose; label: string }) {
   return (
     <PreferencesRow
       label={label}
-      hint={gone ? <span className="text-modified">{value.model} is no longer offered, so {agentMeta(value.agent).name}’s own default is used.</span> : undefined}
+      hint={
+        gone ? (
+          <span className="text-modified">
+            {value.model} is no longer offered, so {agentMeta(value.agent).name}’s own default is used.
+          </span>
+        ) : undefined
+      }
     >
       <ModelPicker value={value} onChange={(next) => void save(next)} align="end" className="-mr-1.5" />
     </PreferencesRow>

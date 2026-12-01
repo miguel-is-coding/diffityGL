@@ -14,7 +14,14 @@ import { ChatStream } from './chat-stream';
 import { addChip, focusComposer } from './composer-state';
 import { continueConversation, isConversation, sameView, startNewConversation } from './conversation';
 import { useRunPick } from './model-setting';
-import { closeClaudeCard, closeClaudePanel, openClaudeHistory, openClaudePanel, showRunDetails, usePanel } from './panel-store';
+import {
+  closeClaudeCard,
+  closeClaudePanel,
+  openClaudeHistory,
+  openClaudePanel,
+  showRunDetails,
+  usePanel,
+} from './panel-store';
 import { HistoryList, RunView, useRepoChats } from './run-details';
 import { chipFromSelection } from './selection-chip';
 
@@ -75,7 +82,7 @@ function useViewChats(repoPath: string, viewRef: string | null) {
 function useOpenPickedChat(repoPath: string, viewRef: string | null) {
   const details = usePanel((state) => state.details);
   const { data: chats = [] } = useRepoChats(repoPath);
-  const picked = details ? chats.find((chat) => chat.id === details) ?? null : null;
+  const picked = details ? (chats.find((chat) => chat.id === details) ?? null) : null;
   const conversation = !!picked && isConversation(picked);
 
   useEffect(() => {
@@ -107,9 +114,18 @@ function ClaudePanelBody() {
 
   return (
     <SidePanel label="Chat panel" className="bg-bg text-xs text-text">
-      <div data-tauri-drag-region className="flex items-center gap-1 h-[45px] shrink-0 pl-2 pr-2 bg-frame border-b border-frame-border">
+      <div
+        data-tauri-drag-region
+        className="flex items-center gap-1 h-[45px] shrink-0 pl-2 pr-2 bg-frame border-b border-frame-border"
+      >
         {back ? (
-          <button type="button" onClick={() => showRunDetails(null)} className={buttonIcon} aria-label="Back to the chat" title="Back">
+          <button
+            type="button"
+            onClick={() => showRunDetails(null)}
+            className={buttonIcon}
+            aria-label="Back to the chat"
+            title="Back"
+          >
             <ArrowLeftIcon size="sm" />
           </button>
         ) : (
@@ -118,7 +134,9 @@ function ClaudePanelBody() {
           </span>
         )}
         <span className="text-[13px] font-semibold">{history ? 'History' : 'Chat'}</span>
-        {!history && viewRef && <span className="min-w-0 truncate text-[13px] text-text-muted">· {runViewLabel(repoPath, viewRef)}</span>}
+        {!history && viewRef && (
+          <span className="min-w-0 truncate text-[13px] text-text-muted">· {runViewLabel(repoPath, viewRef)}</span>
+        )}
         <span data-tauri-drag-region className="flex-1 self-stretch" />
         {showChat && viewRef && (
           <button
@@ -149,11 +167,16 @@ function ClaudePanelBody() {
       {showChat && !viewRef && <RunView repoPath={repoPath} selected={null} />}
       {showChat && viewRef && (
         <>
-          <ChatStream repoPath={repoPath} viewRef={viewRef} chats={chats} loading={chatsQuery.isPending && !!viewRef} agentName={agent.short} />
+          <ChatStream
+            repoPath={repoPath}
+            viewRef={viewRef}
+            chats={chats}
+            loading={chatsQuery.isPending && !!viewRef}
+            agentName={agent.short}
+          />
           <ChatComposer repoPath={repoPath} viewRef={viewRef} />
         </>
       )}
     </SidePanel>
   );
 }
-

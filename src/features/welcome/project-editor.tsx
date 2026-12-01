@@ -39,7 +39,14 @@ export function ProjectEditorHost() {
 
   return (
     <>
-      {at && <span ref={anchorRef} aria-hidden className="fixed w-0 h-0 pointer-events-none" style={{ left: at.x, top: at.y }} />}
+      {at && (
+        <span
+          ref={anchorRef}
+          aria-hidden
+          className="fixed w-0 h-0 pointer-events-none"
+          style={{ left: at.x, top: at.y }}
+        />
+      )}
       <Popover open={!!path && !!at} onClose={closeProjectEditor} anchorRef={anchorRef} width={320} className="p-0">
         {path && <ProjectEditor key={path} path={path} />}
       </Popover>
@@ -55,7 +62,9 @@ function ProjectEditor(props: { path: string }) {
     <div className="flex flex-col gap-3 p-3">
       <div className="flex flex-col gap-0.5 min-w-0">
         <span className="text-[13px] font-medium text-text truncate">{name}</span>
-        <span className="text-xs text-text-muted truncate" title={path}>{shortPath(path)}</span>
+        <span className="text-xs text-text-muted truncate" title={path}>
+          {shortPath(path)}
+        </span>
       </div>
       <ProjectLook path={path} name={name} />
       <div className="flex items-center pt-2 border-t border-border">
@@ -88,12 +97,25 @@ function ProjectLook(props: { path: string; name: string }) {
   };
 
   const choices: IconChoice[] = [
-    { key: 'initials', label: initials, title: 'Initials', selected: !emoji && !showLogo, onPick: () => pick({ emoji: '', logo: false }) },
+    {
+      key: 'initials',
+      label: initials,
+      title: 'Initials',
+      selected: !emoji && !showLogo,
+      onPick: () => pick({ emoji: '', logo: false }),
+    },
   ];
   if (logo) {
     choices.push({
       key: 'logo',
-      label: <img alt="" src={logo} decoding="sync" className={cn('w-[18px] h-[18px]', fill ? 'rounded-[5px] object-cover' : 'object-contain')} />,
+      label: (
+        <img
+          alt=""
+          src={logo}
+          decoding="sync"
+          className={cn('w-[18px] h-[18px]', fill ? 'rounded-[5px] object-cover' : 'object-contain')}
+        />
+      ),
       title: 'Project logo',
       selected: showLogo,
       onPick: () => pick({ emoji: '', logo: true }),
@@ -111,15 +133,35 @@ function ProjectLook(props: { path: string; name: string }) {
           aria-label="Choose an icon"
           title="Choose an icon"
           style={colorStyle(color)}
-          className={cn('relative w-9 h-9 shrink-0 rounded-[10px] flex items-center justify-center cursor-pointer', !filled && 'project-tint hover:project-tint-strong', picking && 'ring-2 ring-focus')}
+          className={cn(
+            'relative w-9 h-9 shrink-0 rounded-[10px] flex items-center justify-center cursor-pointer',
+            !filled && 'project-tint hover:project-tint-strong',
+            picking && 'ring-2 ring-focus',
+          )}
         >
           {emoji && <span className="text-[18px] leading-none">{emoji}</span>}
-          {showLogo && <img alt="" src={logo} decoding="sync" className={filled ? 'absolute inset-0 w-full h-full rounded-[inherit] object-cover' : 'w-6 h-6 object-contain'} />}
+          {showLogo && (
+            <img
+              alt=""
+              src={logo}
+              decoding="sync"
+              className={
+                filled ? 'absolute inset-0 w-full h-full rounded-[inherit] object-cover' : 'w-6 h-6 object-contain'
+              }
+            />
+          )}
           {!emoji && !showLogo && <span className="text-[12px] font-semibold">{initials}</span>}
         </button>
         <ColorSwatches value={color.id} onPick={(id) => setProjectColor(path, id)} className="flex-1" />
       </div>
-      {picking && <EmojiGrid value={emoji} choices={choices} onPick={(value) => pick({ emoji: value })} className="mt-1 p-1 rounded-lg bg-hover" />}
+      {picking && (
+        <EmojiGrid
+          value={emoji}
+          choices={choices}
+          onPick={(value) => pick({ emoji: value })}
+          className="mt-1 p-1 rounded-lg bg-hover"
+        />
+      )}
     </div>
   );
 }

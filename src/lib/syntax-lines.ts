@@ -21,7 +21,10 @@ export interface FileVersionLines {
   newLines: string[] | null;
 }
 
-export type ChunkTokenizer = (code: string, state?: GrammarState) => { lines: SyntaxToken[][]; state: GrammarState | undefined } | null;
+export type ChunkTokenizer = (
+  code: string,
+  state?: GrammarState,
+) => { lines: SyntaxToken[][]; state: GrammarState | undefined } | null;
 
 function onSide(line: DiffLine, side: SyntaxSide): boolean {
   return side === 'old' ? line.type !== 'add' : line.type !== 'delete';
@@ -77,7 +80,11 @@ export function sideMatchesFile(hunks: DiffHunk[], side: SyntaxSide, fileLines: 
  * What to highlight for a file: each needed side as the whole file when it is available, matches the diff and has at
  * most `maxFileLines` lines; otherwise that side's hunk lines.
  */
-export function planSyntaxSources(hunks: DiffHunk[], versions: FileVersionLines | null, maxFileLines: number): { sources: SyntaxSource[]; fullNew: boolean } {
+export function planSyntaxSources(
+  hunks: DiffHunk[],
+  versions: FileVersionLines | null,
+  maxFileLines: number,
+): { sources: SyntaxSource[]; fullNew: boolean } {
   let needOld = false;
   let needNew = false;
   for (const hunk of hunks) {
@@ -117,7 +124,12 @@ export function planSyntaxSources(hunks: DiffHunk[], versions: FileVersionLines 
  * Tokenizes the sources into `into`, `chunkLines` lines per step, carrying the grammar state across steps. Yields
  * after each step so a caller can spread the work over idle time; `into` holds every finished line meanwhile.
  */
-export function* tokenizeSources(sources: SyntaxSource[], tokenize: ChunkTokenizer, into: SideTokens, chunkLines = 100): Generator<void, void> {
+export function* tokenizeSources(
+  sources: SyntaxSource[],
+  tokenize: ChunkTokenizer,
+  into: SideTokens,
+  chunkLines = 100,
+): Generator<void, void> {
   for (const source of sources) {
     const target = into[source.side];
     let state: GrammarState | undefined;
@@ -159,8 +171,9 @@ export function buildSyntaxMap(hunks: DiffHunk[], tokens: SideTokens, allContext
         }
         continue;
       }
-      const found = (line.newLineNumber !== null ? tokens.new.get(line.newLineNumber) : undefined)
-        ?? (line.type === 'context' && line.oldLineNumber !== null ? tokens.old.get(line.oldLineNumber) : undefined);
+      const found =
+        (line.newLineNumber !== null ? tokens.new.get(line.newLineNumber) : undefined) ??
+        (line.type === 'context' && line.oldLineNumber !== null ? tokens.old.get(line.oldLineNumber) : undefined);
       if (found) {
         map.set(`${line.type}-${line.newLineNumber}`, found);
       }
@@ -180,7 +193,12 @@ const HIGHLIGHT_COMMIT_MS = 400;
  * Drives `work` in small steps over later tasks: `onProgress` now and then while it runs, `onDone` once it finishes.
  * Returns a cancel function.
  */
-export function runInSteps(work: Generator<void, void>, delayMs: number, onProgress: () => void, onDone: () => void): () => void {
+export function runInSteps(
+  work: Generator<void, void>,
+  delayMs: number,
+  onProgress: () => void,
+  onDone: () => void,
+): () => void {
   let cancelled = false;
   let timer = 0;
   let lastCommit = performance.now();

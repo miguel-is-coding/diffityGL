@@ -16,7 +16,20 @@ import { GENERAL_THREAD_FILE_PATH } from '../../components/comments/types';
 import { threadLocation } from '../../lib/comment-navigation';
 import { InlineMarkdown } from '../../components/comments/inline-markdown';
 import { AddressedBadge } from '../../components/comments/addressed-badge';
-import { CheckIcon, ChevronIcon, CommentIcon, EllipsisIcon, FileIcon, GitCommitIcon, GitCompareIcon, PencilIcon, SparkleIcon, TrashIcon, UndoIcon, XIcon } from '../../components/ui/icon';
+import {
+  CheckIcon,
+  ChevronIcon,
+  CommentIcon,
+  EllipsisIcon,
+  FileIcon,
+  GitCommitIcon,
+  GitCompareIcon,
+  PencilIcon,
+  SparkleIcon,
+  TrashIcon,
+  UndoIcon,
+  XIcon,
+} from '../../components/ui/icon';
 import { MenuItem, Popover, useMenu } from '../../components/ui/popover';
 import { setCurrentThread, useCurrentThread } from '../../lib/current-thread';
 import { switchBranch } from '../pr/pr-checkout';
@@ -49,12 +62,20 @@ const useFilters = create<PanelFilters>(() => ({ status: 'open', author: 'all', 
 
 /** Opens the panel on one open thread (one the diff can't show): outlined, scrolled to, and not hidden by a filter. */
 export function openCommentsAt(threadId: string) {
-  useFilters.setState((filters) => ({ status: filters.status === 'resolved' ? 'open' : filters.status, author: 'all' }));
+  useFilters.setState((filters) => ({
+    status: filters.status === 'resolved' ? 'open' : filters.status,
+    author: 'all',
+  }));
   setCurrentThread(threadId);
   openComments();
 }
 
-const AUTHOR_LABELS: Record<AuthorFilter, string> = { all: 'Everyone', user: 'You', github: 'Reviewers', agent: 'Agents' };
+const AUTHOR_LABELS: Record<AuthorFilter, string> = {
+  all: 'Everyone',
+  user: 'You',
+  github: 'Reviewers',
+  agent: 'Agents',
+};
 
 const PATH_PREFIX = '__path__:';
 const GROUPS_KEY = 'diffity-comment-groups';
@@ -104,7 +125,6 @@ function fileLabel(filePath: string): string {
   return path === '__root__' ? 'Repository root' : `${path}/`;
 }
 
-
 export function anchorNote(thread: RepoThread): string | null {
   switch (thread.anchor) {
     case 'current':
@@ -149,9 +169,14 @@ function OutdatedThreadBody(props: { thread: RepoThread }) {
     return null;
   }
   return (
-    <div className="mt-2 rounded-md border border-border-muted bg-bg-secondary/50 overflow-hidden cursor-auto" onClick={(event) => event.stopPropagation()}>
+    <div
+      className="mt-2 rounded-md border border-border-muted bg-bg-secondary/50 overflow-hidden cursor-auto"
+      onClick={(event) => event.stopPropagation()}
+    >
       {full.anchorContent && (
-        <pre className="px-2.5 py-1.5 text-[11px] font-mono text-text-muted border-b border-border-muted overflow-x-auto whitespace-pre max-h-24 overflow-y-auto">{full.anchorContent}</pre>
+        <pre className="px-2.5 py-1.5 text-[11px] font-mono text-text-muted border-b border-border-muted overflow-x-auto whitespace-pre max-h-24 overflow-y-auto">
+          {full.anchorContent}
+        </pre>
       )}
       {full.comments.map((comment) => (
         <div key={comment.id} className="px-2.5 py-2 border-t border-border-muted first:border-t-0">
@@ -180,7 +205,8 @@ function ThreadRow(props: ThreadRowProps) {
   const queryClient = useQueryClient();
   const line = threadLocation(thread);
   const note = thread.otherBranch ? 'On another branch' : anchorNote(thread);
-  const outdated = !thread.unassigned && !thread.otherBranch && thread.anchor !== 'current' && thread.anchor !== 'unknown';
+  const outdated =
+    !thread.unassigned && !thread.otherBranch && thread.anchor !== 'current' && thread.anchor !== 'unknown';
   // Its code is in its view: open it there. Otherwise (outdated, another branch) read it here.
   const inPlace = thread.anchor === 'current' && !thread.unassigned && !thread.otherBranch;
   const openable = inPlace || thread.unassigned || outdated || !!thread.otherBranch;
@@ -193,7 +219,13 @@ function ThreadRow(props: ThreadRowProps) {
   const fixPick = useRunPick('fix', repoPath);
   const repoAgent = agentMeta(fixPick.agent);
   const runLabel = useThreadRunLabel(thread.id);
-  const canAskClaude = isOpen && !thread.unassigned && !thread.otherBranch && !thread.pending && thread.anchor !== 'unknown' && activity === 'idle';
+  const canAskClaude =
+    isOpen &&
+    !thread.unassigned &&
+    !thread.otherBranch &&
+    !thread.pending &&
+    thread.anchor !== 'unknown' &&
+    activity === 'idle';
   const open = () => {
     if (inPlace) {
       onOpen(thread);
@@ -201,7 +233,8 @@ function ThreadRow(props: ThreadRowProps) {
     }
     setExpanded(!expanded);
   };
-  const addressedBy = isOpen && thread.addressedBy ? agentByName(thread.addressedBy)?.short ?? thread.addressedBy : null;
+  const addressedBy =
+    isOpen && thread.addressedBy ? (agentByName(thread.addressedBy)?.short ?? thread.addressedBy) : null;
   const [keeping, setKeeping] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -248,7 +281,15 @@ function ThreadRow(props: ThreadRowProps) {
         current ? 'border-claude/60' : 'border-border',
         openable ? 'hover:border-control-border hover:bg-bg-secondary cursor-pointer' : 'cursor-default',
       )}
-      title={openable ? (inPlace ? 'Open this comment' : expanded ? 'Hide the conversation' : 'Show the whole conversation') : undefined}
+      title={
+        openable
+          ? inPlace
+            ? 'Open this comment'
+            : expanded
+              ? 'Hide the conversation'
+              : 'Show the whole conversation'
+          : undefined
+      }
     >
       <span
         className={cn(
@@ -267,7 +308,9 @@ function ThreadRow(props: ThreadRowProps) {
           {addressedBy && <AddressedBadge agent={addressedBy} />}
           {thread.status !== 'open' && <ThreadBadge variant={thread.status} />}
           {outdated && <ThreadBadge variant="outdated" />}
-          <span className="ml-auto text-xs text-text-muted shrink-0 group-hover:invisible group-focus-within:invisible">{formatRelativeTime(thread.updatedAt)}</span>
+          <span className="ml-auto text-xs text-text-muted shrink-0 group-hover:invisible group-focus-within:invisible">
+            {formatRelativeTime(thread.updatedAt)}
+          </span>
         </div>
         {/* Takes the timestamp's place on hover, icon-only so it never covers the badges or the author. */}
         <div className="absolute top-2 right-2 z-10 hidden group-hover:flex group-focus-within:flex items-center gap-0.5 p-0.5 rounded-md border border-control-border bg-raised">
@@ -275,7 +318,10 @@ function ThreadRow(props: ThreadRowProps) {
             <button
               onClick={(event) => {
                 event.stopPropagation();
-                enqueueClaude({ kind: 'thread', threadId: thread.id }, { repoPath, sessionId: thread.sessionId, ref: thread.ref, pick: fixPick });
+                enqueueClaude(
+                  { kind: 'thread', threadId: thread.id },
+                  { repoPath, sessionId: thread.sessionId, ref: thread.ref, pick: fixPick },
+                );
               }}
               className="inline-flex items-center justify-center w-6 h-6 rounded text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
               title={`Send to ${repoAgent.short}: it answers this comment or makes the change it asks for`}
@@ -307,7 +353,12 @@ function ThreadRow(props: ThreadRowProps) {
             <TrashIcon size="xs" />
           </button>
         </div>
-        {!expanded && <InlineMarkdown text={thread.excerpt || 'Comment'} className="text-[13px] leading-5 text-text line-clamp-2 mt-0.5" />}
+        {!expanded && (
+          <InlineMarkdown
+            text={thread.excerpt || 'Comment'}
+            className="text-[13px] leading-5 text-text line-clamp-2 mt-0.5"
+          />
+        )}
         {expanded && <OutdatedThreadBody thread={thread} />}
         {activity !== 'idle' && (
           <div className="flex items-center gap-1.5 mt-1 text-xs text-text-muted">
@@ -319,7 +370,9 @@ function ThreadRow(props: ThreadRowProps) {
         {(thread.replyCount > 0 || (note && !thread.unassigned)) && (
           <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1 text-xs text-text-secondary">
             {thread.replyCount > 0 && !expanded && (
-              <span>{thread.replyCount} repl{thread.replyCount === 1 ? 'y' : 'ies'}</span>
+              <span>
+                {thread.replyCount} repl{thread.replyCount === 1 ? 'y' : 'ies'}
+              </span>
             )}
             {note && !thread.unassigned && <span className="text-text-secondary">{note}</span>}
             {thread.movedTo && (
@@ -360,7 +413,9 @@ function UnassignedHint(props: { thread: RepoThread; keeping: boolean; onKeep: (
 
   return (
     <div className="flex items-center flex-wrap gap-x-2 gap-y-1 mt-1.5 text-xs text-text-secondary">
-      <span>{matches ? 'Probably this branch: its lines are in these changes' : 'Its lines aren’t in this branch’s changes'}</span>
+      <span>
+        {matches ? 'Probably this branch: its lines are in these changes' : 'Its lines aren’t in this branch’s changes'}
+      </span>
       <button
         onClick={(event) => {
           event.stopPropagation();
@@ -440,7 +495,10 @@ function CommentsPanelBody() {
   const { data, isLoading, error } = useRepoThreads();
   const filters = useFilters();
   const all = useMemo(() => data ?? [], [data]);
-  const threads = useMemo(() => (filters.others ? all : all.filter((thread) => inView(thread, currentRef))), [all, filters.others, currentRef]);
+  const threads = useMemo(
+    () => (filters.others ? all : all.filter((thread) => inView(thread, currentRef))),
+    [all, filters.others, currentRef],
+  );
   const hasReviewers = all.some((thread) => thread.authorType === 'github');
   const author: AuthorFilter = filters.author === 'github' && !hasReviewers ? 'all' : filters.author;
   const reveal = useRevealClass(isLoading);
@@ -460,10 +518,28 @@ function CommentsPanelBody() {
     () => threads.filter((thread) => matchesStatus(thread, filters.status) && matchesAuthor(thread, author)),
     [threads, filters.status, author],
   );
-  const here = useMemo(() => groupThreads(visible.filter((thread) => inView(thread, currentRef)), currentRef), [visible, currentRef]);
-  const elsewhere = useMemo(() => groupThreads(visible.filter((thread) => !inView(thread, currentRef)), currentRef), [visible, currentRef]);
+  const here = useMemo(
+    () =>
+      groupThreads(
+        visible.filter((thread) => inView(thread, currentRef)),
+        currentRef,
+      ),
+    [visible, currentRef],
+  );
+  const elsewhere = useMemo(
+    () =>
+      groupThreads(
+        visible.filter((thread) => !inView(thread, currentRef)),
+        currentRef,
+      ),
+    [visible, currentRef],
+  );
   const hidden = useMemo(
-    () => all.filter((thread) => !inView(thread, currentRef) && matchesStatus(thread, filters.status) && matchesAuthor(thread, author)),
+    () =>
+      all.filter(
+        (thread) =>
+          !inView(thread, currentRef) && matchesStatus(thread, filters.status) && matchesAuthor(thread, author),
+      ),
     [all, currentRef, filters.status, author],
   );
   const hiddenViews = useMemo(() => groupThreads(hidden, currentRef).length, [hidden, currentRef]);
@@ -477,7 +553,9 @@ function CommentsPanelBody() {
     queryClient.invalidateQueries({ queryKey: ['repo-threads'] });
     queryClient.invalidateQueries({ queryKey: ['threads'] });
     queryClient.invalidateQueries({ queryKey: ['reviews'] });
-    const snapshots = results.flatMap((result): ThreadSnapshot[] => (result.status === 'fulfilled' ? [result.value] : []));
+    const snapshots = results.flatMap((result): ThreadSnapshot[] =>
+      result.status === 'fulfilled' ? [result.value] : [],
+    );
     const failed = results.find((result) => result.status === 'rejected');
     if (failed) {
       toast.error('Some comments could not be deleted', { description: errorMessage(failed.reason) });
@@ -516,7 +594,10 @@ function CommentsPanelBody() {
 
   // The thread stepped to with ] (one the diff can't show) unfolds its group so it can be seen.
   const currentThreadId = useCurrentThread((state) => state.id);
-  const currentGroupKey = [...here, ...elsewhere].find((group) => group.files.some((file) => file.threads.some((thread) => thread.id === currentThreadId)))?.key ?? null;
+  const currentGroupKey =
+    [...here, ...elsewhere].find((group) =>
+      group.files.some((file) => file.threads.some((thread) => thread.id === currentThreadId)),
+    )?.key ?? null;
   useEffect(() => {
     if (!currentGroupKey) {
       return;
@@ -535,58 +616,71 @@ function CommentsPanelBody() {
   const groupAction = (group: ViewGroup) => {
     if (group.otherBranch) {
       const branch = group.otherBranch;
-      return { label: 'Check out', title: `Switch to ${branch} to see these comments in place`, run: () => void switchBranch(repoPath, branch, nav) };
+      return {
+        label: 'Check out',
+        title: `Switch to ${branch} to see these comments in place`,
+        run: () => void switchBranch(repoPath, branch, nav),
+      };
     }
     if (group.ref === currentRef || group.unassigned) {
       return null;
     }
-    return { label: 'Open', title: group.ref === TREE_REF ? 'Open in Files' : 'Open this view', run: () => navigate(threadPath(repoPath, { ref: group.ref })) };
+    return {
+      label: 'Open',
+      title: group.ref === TREE_REF ? 'Open in Files' : 'Open this view',
+      run: () => navigate(threadPath(repoPath, { ref: group.ref })),
+    };
   };
 
   const renderGroup = (group: ViewGroup, index: number) => {
-          const expanded = isGroupOpen(group, index);
-          const action = groupAction(group);
-          return (
-            <section key={group.key} className="mb-2">
-              <div className="sticky top-0 z-10 flex items-center gap-2 pl-2 pr-4 h-9 bg-sidebar">
-                <button
-                  onClick={() => toggleGroup(group, index)}
-                  aria-expanded={expanded}
-                  className="flex items-center gap-2 min-w-0 flex-1 h-7 px-2 rounded-md hover:bg-hover cursor-pointer text-left"
-                  title={expanded ? 'Collapse' : 'Expand'}
-                >
-                  <ChevronIcon expanded={expanded} />
-                  <ViewIcon viewRef={group.ref} />
-                  <span className="text-xs font-medium text-text truncate">{group.ref ? runViewLabel(repoPath, group.ref) : group.label}</span>
-                  {isCurrentGroup(group, currentRef) && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-fill text-text-secondary shrink-0">This view</span>
-                  )}
-                  <span className="text-xs text-text-muted shrink-0 tabular-nums">{group.count}</span>
-                </button>
-                {action && (
-                  <button
-                    onClick={action.run}
-                    title={action.title}
-                    className="h-6 px-2 -mr-1 rounded-md text-xs text-text-secondary hover:text-text hover:bg-hover cursor-pointer shrink-0"
-                  >
-                    {action.label}
-                  </button>
-                )}
+    const expanded = isGroupOpen(group, index);
+    const action = groupAction(group);
+    return (
+      <section key={group.key} className="mb-2">
+        <div className="sticky top-0 z-10 flex items-center gap-2 pl-2 pr-4 h-9 bg-sidebar">
+          <button
+            onClick={() => toggleGroup(group, index)}
+            aria-expanded={expanded}
+            className="flex items-center gap-2 min-w-0 flex-1 h-7 px-2 rounded-md hover:bg-hover cursor-pointer text-left"
+            title={expanded ? 'Collapse' : 'Expand'}
+          >
+            <ChevronIcon expanded={expanded} />
+            <ViewIcon viewRef={group.ref} />
+            <span className="text-xs font-medium text-text truncate">
+              {group.ref ? runViewLabel(repoPath, group.ref) : group.label}
+            </span>
+            {isCurrentGroup(group, currentRef) && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-fill text-text-secondary shrink-0">
+                This view
+              </span>
+            )}
+            <span className="text-xs text-text-muted shrink-0 tabular-nums">{group.count}</span>
+          </button>
+          {action && (
+            <button
+              onClick={action.run}
+              title={action.title}
+              className="h-6 px-2 -mr-1 rounded-md text-xs text-text-secondary hover:text-text hover:bg-hover cursor-pointer shrink-0"
+            >
+              {action.label}
+            </button>
+          )}
+        </div>
+        {expanded &&
+          group.files.map((file) => (
+            <div key={file.path} className="px-3">
+              <div className="px-1 pt-2 pb-1.5 font-mono text-[11px] text-text-secondary truncate" title={file.path}>
+                {fileLabel(file.path)}
               </div>
-              {expanded && group.files.map((file) => (
-                <div key={file.path} className="px-3">
-                  <div className="px-1 pt-2 pb-1.5 font-mono text-[11px] text-text-secondary truncate" title={file.path}>
-                    {fileLabel(file.path)}
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {file.threads.map((thread) => (
-                      <ThreadRow key={thread.id} thread={thread} onOpen={openThread} onOpenCommit={openCommit} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </section>
-          );
+              <div className="flex flex-col gap-2">
+                {file.threads.map((thread) => (
+                  <ThreadRow key={thread.id} thread={thread} onOpen={openThread} onOpenCommit={openCommit} />
+                ))}
+              </div>
+            </div>
+          ))}
+      </section>
+    );
   };
 
   return (
@@ -607,7 +701,11 @@ function CommentsPanelBody() {
         <Popover open={moreMenu.open} onClose={moreMenu.close} anchorRef={moreMenu.anchorRef} align="end" width={240}>
           <MenuItem
             icon={<TrashIcon size="sm" />}
-            label={visible.length > 0 ? `Delete ${visible.length === 1 ? 'this comment' : `these ${visible.length} comments`}…` : 'Nothing to delete'}
+            label={
+              visible.length > 0
+                ? `Delete ${visible.length === 1 ? 'this comment' : `these ${visible.length} comments`}…`
+                : 'Nothing to delete'
+            }
             disabled={visible.length === 0}
             onSelect={() => {
               moreMenu.close();
@@ -638,13 +736,22 @@ function CommentsPanelBody() {
         <button
           ref={filterMenu.anchorRef}
           onClick={filterMenu.toggle}
-          className={cn('relative inline-flex items-center gap-1 h-7 px-2 rounded-md text-xs cursor-pointer hover:bg-hover', author !== 'all' ? 'text-text' : 'text-text-secondary')}
+          className={cn(
+            'relative inline-flex items-center gap-1 h-7 px-2 rounded-md text-xs cursor-pointer hover:bg-hover',
+            author !== 'all' ? 'text-text' : 'text-text-secondary',
+          )}
           title="Show comments from…"
         >
           {author === 'all' ? 'Filter' : AUTHOR_LABELS[author]}
           <ChevronIcon expanded />
         </button>
-        <Popover open={filterMenu.open} onClose={filterMenu.close} anchorRef={filterMenu.anchorRef} align="end" width={180}>
+        <Popover
+          open={filterMenu.open}
+          onClose={filterMenu.close}
+          anchorRef={filterMenu.anchorRef}
+          align="end"
+          width={180}
+        >
           {(['all', 'user', ...(hasReviewers ? ['github' as const] : []), 'agent'] as AuthorFilter[]).map((value) => (
             <MenuItem
               key={value}
@@ -666,10 +773,16 @@ function CommentsPanelBody() {
             <ThreadRowSkeleton />
           </div>
         )}
-        {error && <div className="px-4 py-6 text-xs text-deleted">Could not load comments: {String((error as { message?: string }).message ?? error)}</div>}
+        {error && (
+          <div className="px-4 py-6 text-xs text-deleted">
+            Could not load comments: {String((error as { message?: string }).message ?? error)}
+          </div>
+        )}
         {!isLoading && !error && here.length === 0 && (
           <div className="px-6 py-10 text-center text-xs text-text-muted leading-relaxed">
-            {hidden.length > 0 && currentRef ? `No ${filters.status === 'all' ? '' : `${filters.status} `}comments in this view.` : emptyMessage(filters.status, all.length)}
+            {hidden.length > 0 && currentRef
+              ? `No ${filters.status === 'all' ? '' : `${filters.status} `}comments in this view.`
+              : emptyMessage(filters.status, all.length)}
           </div>
         )}
         {here.map((group, index) => renderGroup(group, index))}

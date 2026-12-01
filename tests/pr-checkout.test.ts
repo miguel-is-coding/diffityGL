@@ -32,10 +32,19 @@ describe('labels and refs', () => {
 });
 
 describe('guessBaseBranch', () => {
-  const branch = (name: string, isRemote = name.includes('/')) => ({ name, isRemote, isCurrent: false, upstream: null, ahead: 0, behind: 0 });
+  const branch = (name: string, isRemote = name.includes('/')) => ({
+    name,
+    isRemote,
+    isCurrent: false,
+    upstream: null,
+    ahead: 0,
+    behind: 0,
+  });
 
   it('prefers upstream in a fork, then origin, then a local branch', () => {
-    expect(guessBaseBranch([branch('main'), branch('origin/main'), branch('upstream/main')], 'feat')).toBe('upstream/main');
+    expect(guessBaseBranch([branch('main'), branch('origin/main'), branch('upstream/main')], 'feat')).toBe(
+      'upstream/main',
+    );
     expect(guessBaseBranch([branch('main'), branch('origin/main')], 'feat')).toBe('origin/main');
     expect(guessBaseBranch([branch('main')], 'feat')).toBe('main');
   });
@@ -48,7 +57,9 @@ describe('guessBaseBranch', () => {
 describe('viewed pull requests', () => {
   it('views a PR from its fetched commits, on top of its base', () => {
     expect(prViewRefFor({ number: 12, baseRef: 'main' })).toBe('origin/main...refs/diffity/pr/12');
-    expect(prViewRefFor({ number: 3, baseRef: 'dev', baseRemote: 'upstream' })).toBe('upstream/dev...refs/diffity/pr/3');
+    expect(prViewRefFor({ number: 3, baseRef: 'dev', baseRemote: 'upstream' })).toBe(
+      'upstream/dev...refs/diffity/pr/3',
+    );
   });
 
   it('reads the PR number back from a view only', () => {
@@ -72,7 +83,19 @@ describe('viewed pull requests', () => {
   });
 
   it('marks merged and closed reviews', () => {
-    const pr = (state: string): ViewedPr => ({ number: 1, title: '', author: '', url: '', baseRef: 'main', baseRemote: null, additions: 0, deletions: 0, openedAt: '', state, endedAt: null });
+    const pr = (state: string): ViewedPr => ({
+      number: 1,
+      title: '',
+      author: '',
+      url: '',
+      baseRef: 'main',
+      baseRemote: null,
+      additions: 0,
+      deletions: 0,
+      openedAt: '',
+      state,
+      endedAt: null,
+    });
     expect(reviewEnded(pr('MERGED'))).toBe('Merged');
     expect(reviewEnded(pr('CLOSED'))).toBe('Closed');
     expect(reviewEnded(pr('OPEN'))).toBeNull();

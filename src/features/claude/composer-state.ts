@@ -61,7 +61,11 @@ export function addChip(repoPath: string, ref: string | null, chip: ContextChip)
 
 export function removeChip(repoPath: string, ref: string | null, index: number) {
   const current = useComposer.getState().chips[viewKey(repoPath, ref)] ?? [];
-  setChips(repoPath, ref, current.filter((_, at) => at !== index));
+  setChips(
+    repoPath,
+    ref,
+    current.filter((_, at) => at !== index),
+  );
 }
 
 export function focusComposer() {

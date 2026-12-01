@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { branchFromTitle, isBusy, isReadyToShip, isRoundView, roundFooterCopy, sortTasks, statusLabel, statusOf, titleFromPrompt } from '../src/features/tasks/tasks';
+import {
+  branchFromTitle,
+  isBusy,
+  isReadyToShip,
+  isRoundView,
+  roundFooterCopy,
+  sortTasks,
+  statusLabel,
+  statusOf,
+  titleFromPrompt,
+} from '../src/features/tasks/tasks';
 import type { ClaudePermission, ClaudeRun } from '../src/features/claude/claude-runner';
 import type { Task } from '../src/lib/types';
 
@@ -30,7 +40,8 @@ const task = (patch: Partial<Task> = {}): Task => ({
   ...patch,
 });
 
-const run = (repoPath: string, state: 'queued' | 'running') => ({ context: { repoPath }, state }) as unknown as ClaudeRun;
+const run = (repoPath: string, state: 'queued' | 'running') =>
+  ({ context: { repoPath }, state }) as unknown as ClaudeRun;
 const permission = (repoPath: string) => ({ repoPath, requestId: 'p' }) as unknown as ClaudePermission;
 
 describe('statusOf', () => {
@@ -84,7 +95,12 @@ describe('sortTasks', () => {
     const waiting = task({ id: 'b' });
     const older = task({ id: 'c', createdAt: '2026-10-01T00:00:00Z' });
     const newer = task({ id: 'd', createdAt: '2026-11-05T00:00:00Z' });
-    const statuses = new Map([['a', 'ready'], ['b', 'needsYou'], ['c', 'idle'], ['d', 'idle']] as const);
+    const statuses = new Map([
+      ['a', 'ready'],
+      ['b', 'needsYou'],
+      ['c', 'idle'],
+      ['d', 'idle'],
+    ] as const);
     expect(sortTasks([older, ready, newer, waiting], new Map(statuses)).map((t) => t.id)).toEqual(['b', 'a', 'd', 'c']);
   });
 });
@@ -116,10 +132,17 @@ describe('round footer', () => {
       title: 'Done with round 2?',
       detail: 'Mark it reviewed, or add comments on lines and send them to Claude to start round 3.',
     });
-    expect(roundFooterCopy(open, 1, 'Claude').detail).toBe('Send your 1 comment to Claude to start round 3, or mark this round reviewed.');
-    expect(roundFooterCopy(open, 3, 'Codex').detail).toBe('Send your 3 comments to Codex to start round 3, or mark this round reviewed.');
+    expect(roundFooterCopy(open, 1, 'Claude').detail).toBe(
+      'Send your 1 comment to Claude to start round 3, or mark this round reviewed.',
+    );
+    expect(roundFooterCopy(open, 3, 'Codex').detail).toBe(
+      'Send your 3 comments to Codex to start round 3, or mark this round reviewed.',
+    );
     const reviewed = task({ rounds: 2, reviewedRound: 2 });
-    expect(roundFooterCopy(reviewed, 0, 'Claude')).toEqual({ title: 'Round 2 reviewed', detail: 'Ship it as a pull request or merge it into main.' });
+    expect(roundFooterCopy(reviewed, 0, 'Claude')).toEqual({
+      title: 'Round 2 reviewed',
+      detail: 'Ship it as a pull request or merge it into main.',
+    });
   });
 
   it('is ready to ship once reviewed and not yet shipped', () => {

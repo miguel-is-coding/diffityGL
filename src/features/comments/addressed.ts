@@ -5,9 +5,14 @@ import { setCurrentThread } from '../../lib/current-thread';
 import type { RepoThread, Thread } from '../../lib/types';
 
 /** Threads among `ids` that an agent addressed and that wait for you to check and resolve. */
-export function addressedThreadIds(threads: Pick<Thread, 'id' | 'status' | 'addressedBy'>[], ids: Iterable<string>): string[] {
+export function addressedThreadIds(
+  threads: Pick<Thread, 'id' | 'status' | 'addressedBy'>[],
+  ids: Iterable<string>,
+): string[] {
   const wanted = new Set(ids);
-  return threads.filter((thread) => wanted.has(thread.id) && thread.status === 'open' && !!thread.addressedBy).map((thread) => thread.id);
+  return threads
+    .filter((thread) => wanted.has(thread.id) && thread.status === 'open' && !!thread.addressedBy)
+    .map((thread) => thread.id);
 }
 
 export function reviewFixesLabel(count: number): string {
@@ -20,7 +25,9 @@ export function reviewFixesLabel(count: number): string {
  */
 export function reviewAddressed(repoPath: string, ref: string, threadIds: string[]) {
   const repoThreads = queryClient.getQueryData<RepoThread[]>(['repo-threads', repoPath]) ?? [];
-  const first = threadIds.find((id) => (repoThreads.find((thread) => thread.id === id)?.anchor ?? 'current') === 'current');
+  const first = threadIds.find(
+    (id) => (repoThreads.find((thread) => thread.id === id)?.anchor ?? 'current') === 'current',
+  );
   if (!first) {
     openComments();
     goToThread(repoPath, { ref, threadId: null });

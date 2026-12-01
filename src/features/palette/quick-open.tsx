@@ -11,7 +11,15 @@ import { modKey } from '../../lib/platform';
 import { openRepoAt, shortPath, useRecentRepos } from '../welcome/recent-repos';
 import { findLocalClone, parsePrUrl, pickFolder } from '../welcome/open-repo';
 import { Spinner } from '../../components/icons/spinner';
-import { CloneIcon, FolderOpenIcon, FolderSimpleIcon, GitBranchIcon, GitHubIcon, GitPullRequestIcon, SearchIcon } from '../../components/ui/icon';
+import {
+  CloneIcon,
+  FolderOpenIcon,
+  FolderSimpleIcon,
+  GitBranchIcon,
+  GitHubIcon,
+  GitPullRequestIcon,
+  SearchIcon,
+} from '../../components/ui/icon';
 import { filterInbox, INBOX_GROUPS, inboxCounts, type InboxGroup } from '../pr-inbox/inbox';
 import { useLocalClones, usePrInbox } from '../pr-inbox/use-pr-inbox';
 import { InboxList, OpenTabs } from '../pr-inbox/inbox-list';
@@ -20,7 +28,12 @@ import { KeyLabel } from '../../components/ui/key-label';
 
 type Mode = 'projects' | 'prs';
 
-const useQuickOpen = create<{ open: boolean; input: string; opens: number; mode: Mode }>(() => ({ open: false, input: '', opens: 0, mode: 'projects' }));
+const useQuickOpen = create<{ open: boolean; input: string; opens: number; mode: Mode }>(() => ({
+  open: false,
+  input: '',
+  opens: 0,
+  mode: 'projects',
+}));
 const CLONE_PARENT_KEY = 'diffity-clone-parent';
 
 export function openQuickOpen() {
@@ -86,7 +99,10 @@ export function sharedPrefix(names: string[]): string {
 
 function repoUrl(input: string): string | null {
   const trimmed = input.trim();
-  if (/^https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?(\.git)?$/.test(trimmed) || /^git@github\.com:[^/\s]+\/[^/\s]+$/.test(trimmed)) {
+  if (
+    /^https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?(\.git)?$/.test(trimmed) ||
+    /^git@github\.com:[^/\s]+\/[^/\s]+$/.test(trimmed)
+  ) {
     return trimmed;
   }
   return null;
@@ -144,7 +160,11 @@ function QuickOpenBody() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const recent = useRecentRepos();
-  const { data: roots } = useQuery({ queryKey: ['quick-open-roots'], queryFn: tauri.quickOpenRoots, staleTime: 60_000 });
+  const { data: roots } = useQuery({
+    queryKey: ['quick-open-roots'],
+    queryFn: tauri.quickOpenRoots,
+    staleTime: 60_000,
+  });
   const home = roots?.home ?? '';
   const recentPaths = recent.repos.map((repo) => repo.path);
   const { data: worktreeLists } = useQuery({
@@ -154,7 +174,10 @@ function QuickOpenBody() {
     staleTime: 30_000,
     placeholderData: (previous) => previous,
   });
-  const pathMode = input.startsWith('~') || input.startsWith('/') || input.includes('/') && !input.includes('://') && !input.startsWith('git@');
+  const pathMode =
+    input.startsWith('~') ||
+    input.startsWith('/') ||
+    (input.includes('/') && !input.includes('://') && !input.startsWith('git@'));
   const prUrl = parsePrUrl(input);
   const cloneUrl = !prUrl ? repoUrl(input) : null;
   const showInbox = mode === 'prs' && !clone && !prUrl && !cloneUrl;
@@ -190,7 +213,9 @@ function QuickOpenBody() {
       return;
     }
     if (!resolved.repoRoot) {
-      toast.error(`${shortPath(resolved.path)} is not in a Git repository`, { description: 'Pick a repository folder, or run `git init` there first.' });
+      toast.error(`${shortPath(resolved.path)} is not in a Git repository`, {
+        description: 'Pick a repository folder, or run `git init` there first.',
+      });
       return;
     }
     if (resolved.repoRoot !== resolved.path.replace(/\/$/, '')) {
@@ -205,14 +230,22 @@ function QuickOpenBody() {
     if (!pr) {
       return;
     }
-    const local = await findLocalClone(recent.repos.map((repo) => repo.path), pr);
+    const local = await findLocalClone(
+      recent.repos.map((repo) => repo.path),
+      pr,
+    );
     if (local) {
       closeQuickOpen();
       await openRepoAt(local, navigate, { newWindow, extra: { pr: url.trim() } });
       return;
     }
     setClone({ url: `https://github.com/${pr.owner}/${pr.repo}`, prNumber: pr.number });
-    setInput(tildify(readCloneParent() ?? roots?.roots.find((root) => /\/(Code|code|lab|Projects)$/.test(root)) ?? home, home).replace(/\/?$/, '/'));
+    setInput(
+      tildify(
+        readCloneParent() ?? roots?.roots.find((root) => /\/(Code|code|lab|Projects)$/.test(root)) ?? home,
+        home,
+      ).replace(/\/?$/, '/'),
+    );
   };
 
   const runClone = async (parentInput: string) => {
@@ -225,7 +258,9 @@ function QuickOpenBody() {
       return;
     }
     setCloning('Starting…');
-    const unlisten = await listen<{ line: string }>('clone-progress', (event) => setCloning(event.payload.line)).catch(() => null);
+    const unlisten = await listen<{ line: string }>('clone-progress', (event) => setCloning(event.payload.line)).catch(
+      () => null,
+    );
     try {
       const path = await tauri.cloneRepo(clone.url, resolved.path);
       try {
@@ -235,7 +270,11 @@ function QuickOpenBody() {
       }
       toast.success('Cloned', { description: shortPath(path) });
       closeQuickOpen();
-      await openRepoAt(path, navigate, clone.prNumber ? { extra: { pr: `${clone.url}/pull/${clone.prNumber}` } } : undefined);
+      await openRepoAt(
+        path,
+        navigate,
+        clone.prNumber ? { extra: { pr: `${clone.url}/pull/${clone.prNumber}` } } : undefined,
+      );
     } catch (error) {
       toast.error('Clone failed', { description: tauri.errorMessage(error) });
     } finally {
@@ -244,13 +283,20 @@ function QuickOpenBody() {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: openPath/openPr/runClone are rebuilt each render, but only from values already listed here
   const rows = useMemo<Row[]>(() => {
     const list: Row[] = [];
     const folderRow = (entry: tauri.DirSuggestion): Row => ({
       key: entry.path,
-      icon: entry.isGit ? <GitBranchIcon size="sm" className="text-text-secondary" /> : <FolderSimpleIcon size="sm" className="text-text-muted/80" />,
+      icon: entry.isGit ? (
+        <GitBranchIcon size="sm" className="text-text-secondary" />
+      ) : (
+        <FolderSimpleIcon size="sm" className="text-text-muted/80" />
+      ),
       title: <span className="font-mono text-xs">{entry.name}</span>,
-      detail: entry.isGit ? <span className="font-mono text-[11px] text-text-muted">{entry.branch ?? 'repository'}</span> : undefined,
+      detail: entry.isGit ? (
+        <span className="font-mono text-[11px] text-text-muted">{entry.branch ?? 'repository'}</span>
+      ) : undefined,
       complete: `${tildify(entry.path, home)}/`,
       // A repository opens; any other folder is a step on the way to one, so Enter goes inside it.
       run: () => {
@@ -266,7 +312,11 @@ function QuickOpenBody() {
       list.push({
         key: 'clone-here',
         icon: <CloneIcon size="sm" className="text-text-secondary" />,
-        title: <>Clone into <span className="font-mono text-xs">{input || '~/'}</span></>,
+        title: (
+          <>
+            Clone into <span className="font-mono text-xs">{input || '~/'}</span>
+          </>
+        ),
         detail: <span className="text-[11px] text-text-muted">{clone.url.replace('https://github.com/', '')}</span>,
         run: () => void runClone(input || '~/'),
       });
@@ -279,7 +329,13 @@ function QuickOpenBody() {
     }
 
     if (prUrl) {
-      list.push({ key: 'pr', icon: <GitPullRequestIcon size="sm" className="text-added" />, title: `Open pull request #${prUrl.number} of ${prUrl.owner}/${prUrl.repo}`, detail: <span className="text-[11px] text-text-muted">uses your local clone, or clones it</span>, run: () => void openPr(input) });
+      list.push({
+        key: 'pr',
+        icon: <GitPullRequestIcon size="sm" className="text-added" />,
+        title: `Open pull request #${prUrl.number} of ${prUrl.owner}/${prUrl.repo}`,
+        detail: <span className="text-[11px] text-text-muted">uses your local clone, or clones it</span>,
+        run: () => void openPr(input),
+      });
       return list;
     }
     if (cloneUrl) {
@@ -290,7 +346,12 @@ function QuickOpenBody() {
         detail: <span className="text-[11px] text-text-muted">choose a folder next</span>,
         run: () => {
           setClone({ url: cloneUrl });
-          setInput(tildify(readCloneParent() ?? roots?.roots.find((root) => /\/(Code|code|lab|Projects)$/.test(root)) ?? home, home).replace(/\/?$/, '/'));
+          setInput(
+            tildify(
+              readCloneParent() ?? roots?.roots.find((root) => /\/(Code|code|lab|Projects)$/.test(root)) ?? home,
+              home,
+            ).replace(/\/?$/, '/'),
+          );
         },
       });
       return list;
@@ -301,10 +362,28 @@ function QuickOpenBody() {
         list.push(folderRow(entry));
       }
       if (input.endsWith('/') && suggestions?.inRepo) {
-        list.unshift({ key: 'this', icon: <FolderOpenIcon size="sm" className="text-text-secondary" />, title: <>Open <span className="font-mono text-xs">{input}</span></>, run: () => void openPath(input) });
+        list.unshift({
+          key: 'this',
+          icon: <FolderOpenIcon size="sm" className="text-text-secondary" />,
+          title: (
+            <>
+              Open <span className="font-mono text-xs">{input}</span>
+            </>
+          ),
+          run: () => void openPath(input),
+        });
       }
       if (input && !input.endsWith('/') && list.length === 0) {
-        list.push({ key: 'typed', icon: <FolderOpenIcon size="sm" className="text-text-secondary" />, title: <>Open <span className="font-mono text-xs">{input}</span></>, run: () => void openPath(input) });
+        list.push({
+          key: 'typed',
+          icon: <FolderOpenIcon size="sm" className="text-text-secondary" />,
+          title: (
+            <>
+              Open <span className="font-mono text-xs">{input}</span>
+            </>
+          ),
+          run: () => void openPath(input),
+        });
       }
       return list;
     }
@@ -316,7 +395,11 @@ function QuickOpenBody() {
       }
       list.push({
         key: `recent:${repo.path}`,
-        icon: <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-fill text-[8px] font-semibold text-text-secondary">{repo.name.slice(0, 2).toUpperCase()}</span>,
+        icon: (
+          <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-fill text-[8px] font-semibold text-text-secondary">
+            {repo.name.slice(0, 2).toUpperCase()}
+          </span>
+        ),
         title: repo.name,
         detail: <span className="font-mono text-[11px] text-text-muted">{shortPath(repo.path)}</span>,
         complete: `${tildify(repo.path, home)}/`,
@@ -328,7 +411,11 @@ function QuickOpenBody() {
     }
     const seen = new Set(recentPaths);
     for (const trees of worktreeLists ?? []) {
-      const repoName = trees.find((tree) => tree.isMain)?.path.split('/').pop() ?? '';
+      const repoName =
+        trees
+          .find((tree) => tree.isMain)
+          ?.path.split('/')
+          .pop() ?? '';
       for (const tree of trees) {
         if (seen.has(tree.path)) {
           continue;
@@ -342,7 +429,12 @@ function QuickOpenBody() {
         list.push({
           key: `worktree:${tree.path}`,
           icon: <GitBranchIcon size="sm" className="text-text-secondary" />,
-          title: <>{name}{repoName && repoName !== name && <span className="text-text-muted"> · {repoName}</span>}</>,
+          title: (
+            <>
+              {name}
+              {repoName && repoName !== name && <span className="text-text-muted"> · {repoName}</span>}
+            </>
+          ),
           detail: <span className="font-mono text-[11px] text-text-muted">{label}</span>,
           complete: `${tildify(tree.path, home)}/`,
           run: () => {
@@ -365,15 +457,40 @@ function QuickOpenBody() {
       }
     }
     return list;
-  }, [clone, input, suggestions, prUrl, cloneUrl, typingPath, recent.repos, recentPaths, worktreeLists, roots, home, navigate]);
+  }, [
+    clone,
+    input,
+    suggestions,
+    prUrl,
+    cloneUrl,
+    typingPath,
+    recent.repos,
+    recentPaths,
+    worktreeLists,
+    roots,
+    home,
+    navigate,
+  ]);
 
-  const sections = clone || typingPath || prUrl || cloneUrl
-    ? [{ label: clone ? 'Choose where to clone' : prUrl || cloneUrl ? 'GitHub' : suggestions?.dir ? tildify(suggestions.dir, home) : 'Folders', rows }]
-    : [
-      { label: 'Recent projects', rows: rows.filter((row) => row.key.startsWith('recent:')) },
-      { label: 'Worktrees', rows: rows.filter((row) => row.key.startsWith('worktree:')) },
-      { label: 'Start from', rows: rows.filter((row) => row.key.startsWith('root:')) },
-    ].filter((section) => section.rows.length > 0);
+  const sections =
+    clone || typingPath || prUrl || cloneUrl
+      ? [
+          {
+            label: clone
+              ? 'Choose where to clone'
+              : prUrl || cloneUrl
+                ? 'GitHub'
+                : suggestions?.dir
+                  ? tildify(suggestions.dir, home)
+                  : 'Folders',
+            rows,
+          },
+        ]
+      : [
+          { label: 'Recent projects', rows: rows.filter((row) => row.key.startsWith('recent:')) },
+          { label: 'Worktrees', rows: rows.filter((row) => row.key.startsWith('worktree:')) },
+          { label: 'Start from', rows: rows.filter((row) => row.key.startsWith('root:')) },
+        ].filter((section) => section.rows.length > 0);
 
   const handleInboxKey = (event: React.KeyboardEvent<HTMLInputElement>): boolean => {
     if (event.key === 'ArrowDown') {
@@ -419,9 +536,17 @@ function QuickOpenBody() {
         }
       }}
     >
-      <div role="dialog" aria-label="Open a repository" className="flex flex-col w-[640px] max-w-[calc(100vw-32px)] max-h-[min(520px,70vh)] rounded-xl border border-overlay-border bg-overlay overflow-hidden animate-fade-in">
+      <div
+        role="dialog"
+        aria-label="Open a repository"
+        className="flex flex-col w-[640px] max-w-[calc(100vw-32px)] max-h-[min(520px,70vh)] rounded-xl border border-overlay-border bg-overlay overflow-hidden animate-fade-in"
+      >
         <div className="flex items-center gap-2.5 h-12 px-4 border-b border-overlay-border">
-          {clone ? <CloneIcon size="md" className="text-text-muted" /> : <SearchIcon size="md" className="text-text-muted" />}
+          {clone ? (
+            <CloneIcon size="md" className="text-text-muted" />
+          ) : (
+            <SearchIcon size="md" className="text-text-muted" />
+          )}
           <input
             ref={inputRef}
             value={input}
@@ -452,7 +577,14 @@ function QuickOpenBody() {
                 setActive((value) => Math.max(value - 1, 0));
                 return;
               }
-              if (event.key === 'Tab' && active === 0 && typingPath && suggestions && input.endsWith(suggestions.segment) && suggestions.entries.length > 1) {
+              if (
+                event.key === 'Tab' &&
+                active === 0 &&
+                typingPath &&
+                suggestions &&
+                input.endsWith(suggestions.segment) &&
+                suggestions.entries.length > 1
+              ) {
                 event.preventDefault();
                 // Like a shell: several folders match, so fill in only what they all share (↓ then Tab picks one).
                 const shared = sharedPrefix(suggestions.entries.map((entry) => entry.name));
@@ -461,7 +593,10 @@ function QuickOpenBody() {
                 }
                 return;
               }
-              if (event.key === 'Tab' || (event.key === 'ArrowRight' && event.currentTarget.selectionStart === input.length)) {
+              if (
+                event.key === 'Tab' ||
+                (event.key === 'ArrowRight' && event.currentTarget.selectionStart === input.length)
+              ) {
                 const target = row?.complete ? row : rows.find((item) => item.complete);
                 if (event.key === 'Tab') {
                   event.preventDefault();
@@ -472,7 +607,12 @@ function QuickOpenBody() {
                 }
                 return;
               }
-              if (event.key === 'Backspace' && input.endsWith('/') && input.length > 1 && event.currentTarget.selectionStart === input.length) {
+              if (
+                event.key === 'Backspace' &&
+                input.endsWith('/') &&
+                input.length > 1 &&
+                event.currentTarget.selectionStart === input.length
+              ) {
                 event.preventDefault();
                 goUp();
                 return;
@@ -482,7 +622,13 @@ function QuickOpenBody() {
                 row?.run();
               }
             }}
-            placeholder={clone ? 'Folder to clone into, e.g. ~/Code/' : mode === 'prs' ? 'Filter pull requests, or paste a PR URL' : 'Type a path (~/…), a project name, or a GitHub URL'}
+            placeholder={
+              clone
+                ? 'Folder to clone into, e.g. ~/Code/'
+                : mode === 'prs'
+                  ? 'Filter pull requests, or paste a PR URL'
+                  : 'Type a path (~/…), a project name, or a GitHub URL'
+            }
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -490,7 +636,11 @@ function QuickOpenBody() {
           />
           {cloning ? <Spinner className="w-3.5 h-3.5" /> : <kbd className="text-[11px] text-text-muted">esc</kbd>}
         </div>
-        {cloning && <div className="px-4 py-2 border-b border-overlay-border font-mono text-[11px] text-text-secondary truncate">{cloning}</div>}
+        {cloning && (
+          <div className="px-4 py-2 border-b border-overlay-border font-mono text-[11px] text-text-secondary truncate">
+            {cloning}
+          </div>
+        )}
         {!clone && !cloning && (
           <OpenTabs
             mode={mode}
@@ -525,42 +675,58 @@ function QuickOpenBody() {
             />
           </div>
         ) : (
-        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-1.5">
-          {rows.length === 0 && !(typingPath && suggestions === undefined) && <div className="px-3 py-6 text-center text-[13px] text-text-muted">No folders here</div>}
-          {sections.map((section) => (
-            <div key={section.label} className="pb-1">
-              <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-text-muted truncate">{section.label}</div>
-              {section.rows.map((row) => {
-                index = rows.indexOf(row);
-                const current = index;
-                return (
-                  <button
-                    key={row.key}
-                    data-active={current === active}
-                    onMouseMove={() => setActive(current)}
-                    onClick={row.run}
-                    tabIndex={-1}
-                    className={cn('flex items-center gap-2.5 w-full h-9 px-2.5 rounded-md text-left cursor-pointer outline-none', current === active ? 'bg-selected' : 'hover:bg-hover')}
-                  >
-                    <span className="flex w-4 justify-center shrink-0">{row.icon}</span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-text">{row.title}</span>
-                    {row.detail && <span className="shrink-0 min-w-0 truncate max-w-[45%]">{row.detail}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+          <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-1.5">
+            {rows.length === 0 && !(typingPath && suggestions === undefined) && (
+              <div className="px-3 py-6 text-center text-[13px] text-text-muted">No folders here</div>
+            )}
+            {sections.map((section) => (
+              <div key={section.label} className="pb-1">
+                <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-text-muted truncate">{section.label}</div>
+                {section.rows.map((row) => {
+                  index = rows.indexOf(row);
+                  const current = index;
+                  return (
+                    <button
+                      key={row.key}
+                      data-active={current === active}
+                      onMouseMove={() => setActive(current)}
+                      onClick={row.run}
+                      tabIndex={-1}
+                      className={cn(
+                        'flex items-center gap-2.5 w-full h-9 px-2.5 rounded-md text-left cursor-pointer outline-none',
+                        current === active ? 'bg-selected' : 'hover:bg-hover',
+                      )}
+                    >
+                      <span className="flex w-4 justify-center shrink-0">{row.icon}</span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] text-text">{row.title}</span>
+                      {row.detail && <span className="shrink-0 min-w-0 truncate max-w-[45%]">{row.detail}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         )}
         <div className="flex items-center gap-4 h-9 px-2 border-t border-overlay-border text-[11px] text-text-muted">
-          <button onClick={() => void browseForFolder(navigate)} className="inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[12px] text-text-secondary hover:text-text hover:bg-hover cursor-pointer">
+          <button
+            onClick={() => void browseForFolder(navigate)}
+            className="inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[12px] text-text-secondary hover:text-text hover:bg-hover cursor-pointer"
+          >
             <FolderOpenIcon size="sm" />
             Browse…
-            <kbd className="font-sans text-[11px] text-text-muted"><KeyLabel keys={chord('O', { shift: true })} /></kbd>
+            <kbd className="font-sans text-[11px] text-text-muted">
+              <KeyLabel keys={chord('O', { shift: true })} />
+            </kbd>
           </button>
-          {showInbox && inbox.signedIn
-            ? <span className="ml-auto pr-2 inline-flex items-center gap-1"><KeyLabel keys="↵" /> opens · <KeyLabel keys={`${modKey}↵`} /> new window · Tab next group</span>
-            : <span className="ml-auto pr-2">Tab completes · → enters · ⌫ goes up · <GitHubIcon size={10} className="inline -mt-px" /> URLs clone</span>}
+          {showInbox && inbox.signedIn ? (
+            <span className="ml-auto pr-2 inline-flex items-center gap-1">
+              <KeyLabel keys="↵" /> opens · <KeyLabel keys={`${modKey}↵`} /> new window · Tab next group
+            </span>
+          ) : (
+            <span className="ml-auto pr-2">
+              Tab completes · → enters · ⌫ goes up · <GitHubIcon size={10} className="inline -mt-px" /> URLs clone
+            </span>
+          )}
         </div>
       </div>
     </div>,

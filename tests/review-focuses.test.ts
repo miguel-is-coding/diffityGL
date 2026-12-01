@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { focusesForRepo, nameProblem, parseCustomFocuses, reviewRequest, type CustomFocus } from '../src/features/claude/review-focuses';
+import {
+  focusesForRepo,
+  nameProblem,
+  parseCustomFocuses,
+  reviewRequest,
+  type CustomFocus,
+} from '../src/features/claude/review-focuses';
 
 const perf: CustomFocus = { id: '1', name: 'Perf review', instructions: 'Use the perf-review skill.', repoPath: null };
 const api: CustomFocus = { id: '2', name: 'API rules', instructions: 'Check the API guide.', repoPath: '/repo' };
@@ -17,7 +23,13 @@ describe('reviewRequest', () => {
   });
 
   it('sends an edited built-in chip’s instructions, named once', () => {
-    const security: CustomFocus = { id: '3', name: 'Security', instructions: 'Check the auth middleware.', repoPath: null, builtIn: true };
+    const security: CustomFocus = {
+      id: '3',
+      name: 'Security',
+      instructions: 'Check the auth middleware.',
+      repoPath: null,
+      builtIn: true,
+    };
     expect(reviewRequest(['Security'], [security, perf], '')).toEqual({
       focus: 'Security',
       instructions: 'Security: Check the auth middleware.',
@@ -45,6 +57,9 @@ describe('custom focuses', () => {
 
   it('reads only well-formed entries', () => {
     expect(parseCustomFocuses('nope')).toEqual([]);
-    expect(parseCustomFocuses(JSON.stringify([perf, { id: 3 }, { ...api, repoPath: 5 }]))).toEqual([perf, { ...api, repoPath: null }]);
+    expect(parseCustomFocuses(JSON.stringify([perf, { id: 3 }, { ...api, repoPath: 5 }]))).toEqual([
+      perf,
+      { ...api, repoPath: null },
+    ]);
   });
 });

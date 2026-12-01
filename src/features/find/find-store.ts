@@ -64,7 +64,8 @@ export function stepFind(direction: 1 | -1) {
   if (!open || matches.length === 0) {
     return;
   }
-  const next = current < 0 ? (direction > 0 ? 0 : matches.length - 1) : (current + direction + matches.length) % matches.length;
+  const next =
+    current < 0 ? (direction > 0 ? 0 : matches.length - 1) : (current + direction + matches.length) % matches.length;
   useFind.setState((state) => ({ current: next, revealTick: state.revealTick + 1 }));
 }
 

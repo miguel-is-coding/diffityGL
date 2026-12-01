@@ -132,8 +132,12 @@ function FeedbackDialogBody(props: { initialKind: FeedbackKind }) {
           <span className="mr-auto min-w-0 truncate text-xs text-text-muted">
             {kind === 'bug' ? 'Adds the app and OS versions' : 'Opens in your browser'}
           </span>
-          <button type="button" onClick={closeFeedback} className={buttonGhost}>Cancel</button>
-          <button type="submit" disabled={empty} className={buttonPrimary} title={chord('↵')}>Continue on GitHub</button>
+          <button type="button" onClick={closeFeedback} className={buttonGhost}>
+            Cancel
+          </button>
+          <button type="submit" disabled={empty} className={buttonPrimary} title={chord('↵')}>
+            Continue on GitHub
+          </button>
         </div>
       </form>
     </div>,

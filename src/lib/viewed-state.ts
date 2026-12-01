@@ -36,7 +36,9 @@ export function fileHash(file: DiffFile): string {
       net.set(key, (net.get(key) ?? 0) + (line.type === 'add' ? 1 : -1));
     }
   }
-  const changes = [...net].filter(([, count]) => count !== 0).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+  const changes = [...net]
+    .filter(([, count]) => count !== 0)
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
   const parts: string[] = [file.status, file.oldPath, file.newPath];
   for (const [key, count] of changes) {
     parts.push(`${count}\t${key}`);
@@ -61,7 +63,11 @@ export function legacyFileHash(file: DiffFile): string {
  * and "changed since viewed" once it differs. Marks for files no longer in the diff count as neither. A mark saved
  * with the legacy hash counts as viewed when it matches `legacy` and is listed in `upgrade`.
  */
-export function computeViewedState(entries: ViewedFile[], hashes: Map<string, string>, legacy?: Map<string, string>): ViewedState {
+export function computeViewedState(
+  entries: ViewedFile[],
+  hashes: Map<string, string>,
+  legacy?: Map<string, string>,
+): ViewedState {
   const reviewed = new Set<string>();
   const changed = new Map<string, ChangedSinceViewed>();
   const upgrade: string[] = [];

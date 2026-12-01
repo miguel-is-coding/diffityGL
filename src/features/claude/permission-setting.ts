@@ -59,7 +59,9 @@ export function runSkipsPrompts(mode: AgentMode, action: AgentAction, setting: P
   if (setting !== 'skip' || (mode !== 'resolve' && mode !== 'edit' && mode !== 'task')) {
     return false;
   }
-  return action.kind === 'chat' || action.kind === 'resolve' || action.kind === 'thread' || action.kind === 'reviewFeedback';
+  return (
+    action.kind === 'chat' || action.kind === 'resolve' || action.kind === 'thread' || action.kind === 'reviewFeedback'
+  );
 }
 
 function noticeSeen(): boolean {

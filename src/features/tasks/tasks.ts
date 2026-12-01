@@ -27,10 +27,33 @@ export const NOTIFY_SETTING = 'tasks.notify';
 export const DEFAULT_LIMIT = 4;
 
 /** What a task row shows: the stored state, overridden by what its agent run is doing right now. */
-export type TaskStatus = 'settingUp' | 'queued' | 'working' | 'needsYou' | 'ready' | 'idle' | 'failed' | 'missing' | 'shipped' | 'merged' | 'closed';
+export type TaskStatus =
+  | 'settingUp'
+  | 'queued'
+  | 'working'
+  | 'needsYou'
+  | 'ready'
+  | 'idle'
+  | 'failed'
+  | 'missing'
+  | 'shipped'
+  | 'merged'
+  | 'closed';
 
 /** Most urgent first: the order a task list is sorted in. */
-export const STATUS_ORDER: TaskStatus[] = ['needsYou', 'ready', 'failed', 'missing', 'working', 'settingUp', 'queued', 'idle', 'shipped', 'merged', 'closed'];
+export const STATUS_ORDER: TaskStatus[] = [
+  'needsYou',
+  'ready',
+  'failed',
+  'missing',
+  'working',
+  'settingUp',
+  'queued',
+  'idle',
+  'shipped',
+  'merged',
+  'closed',
+];
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
   needsYou: 'Needs you',
@@ -83,7 +106,9 @@ export function removeWorktreeMessage(task: Task, archiveCommand: string | null 
   if (!task.owned) {
     return "Stops tracking this worktree. Diffity didn't create it, so its folder stays as it is.";
   }
-  const command = archiveCommand ? ` First runs \`${archiveCommand}\` in the folder, as this repository's .diffity/workspace.json asks.` : '';
+  const command = archiveCommand
+    ? ` First runs \`${archiveCommand}\` in the folder, as this repository's .diffity/workspace.json asks.`
+    : '';
   return `Removes this worktree. Your comments are kept, and opening #${task.prNumber} in a worktree again brings it back.${command}`;
 }
 
@@ -125,7 +150,12 @@ export function useRepoTasks(repoPath: string): Task[] {
 
 export type PrEnd = 'merged' | 'closed' | null;
 
-export function statusOf(task: Task, runs: ClaudeRun[], permissions: ClaudePermission[], ended: PrEnd = null): TaskStatus {
+export function statusOf(
+  task: Task,
+  runs: ClaudeRun[],
+  permissions: ClaudePermission[],
+  ended: PrEnd = null,
+): TaskStatus {
   if (task.missing) {
     return 'missing';
   }
@@ -216,7 +246,12 @@ export function titleFromPrompt(prompt: string): string {
 }
 
 export function branchFromTitle(title: string): string {
-  const slug = title.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 6).join('-');
+  const slug = title
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .slice(0, 6)
+    .join('-');
   return `diffity/${slug || 'task'}`;
 }
 
@@ -238,7 +273,10 @@ function pullConflictPrompt(task: Task, files: string[]): string {
 export async function runTask(task: Task, pick?: RunPick, text?: string) {
   const session = await tauri.getSession(task.path, task.baseRef);
   const chosen = pick ?? (await getRunPick('fix', task.repoPath));
-  enqueueClaude({ kind: 'chat' }, { repoPath: task.path, sessionId: session.id, ref: task.baseRef, pick: chosen, text: text ?? taskPrompt(task) });
+  enqueueClaude(
+    { kind: 'chat' },
+    { repoPath: task.path, sessionId: session.id, ref: task.baseRef, pick: chosen, text: text ?? taskPrompt(task) },
+  );
 }
 
 function invalidateTasks() {
@@ -271,7 +309,15 @@ export async function setUpAndRun(task: Task, setup: string | null, pick?: RunPi
   await runTask(task, pick);
 }
 
-export async function startTask(input: { repoPath: string; prompt: string; title: string; baseRef: string; branch: string; pick: RunPick; setup: string | null }): Promise<Task> {
+export async function startTask(input: {
+  repoPath: string;
+  prompt: string;
+  title: string;
+  baseRef: string;
+  branch: string;
+  pick: RunPick;
+  setup: string | null;
+}): Promise<Task> {
   const task = await tauri.createTask({
     repoPath: input.repoPath,
     title: input.title,
@@ -280,7 +326,10 @@ export async function startTask(input: { repoPath: string; prompt: string; title
     baseRef: input.baseRef,
     branch: input.branch,
   });
-  queryClient.setQueryData<Task[]>(TASKS_KEY, (tasks) => [task, ...(tasks ?? []).filter((item) => item.id !== task.id)]);
+  queryClient.setQueryData<Task[]>(TASKS_KEY, (tasks) => [
+    task,
+    ...(tasks ?? []).filter((item) => item.id !== task.id),
+  ]);
   void setUpAndRun(task, input.setup, input.pick).catch((error) => {
     toast.error(`Could not start ${taskTitle(task)}`, { description: tauri.errorMessage(error) });
   });
@@ -306,7 +355,9 @@ export function roundFooterCopy(task: Task, comments: number, agent: string): { 
   if (task.reviewedRound >= task.rounds) {
     return {
       title: `Round ${task.rounds} reviewed`,
-      detail: task.prNumber ? `Push it to pull request #${task.prNumber}, or add comments for round ${next}.` : `Ship it as a pull request or merge it into ${task.baseRef}.`,
+      detail: task.prNumber
+        ? `Push it to pull request #${task.prNumber}, or add comments for round ${next}.`
+        : `Ship it as a pull request or merge it into ${task.baseRef}.`,
     };
   }
   if (comments > 0) {
@@ -350,13 +401,18 @@ export function archiveMessage(task: Task, folder: string, archiveCommand: strin
   if (!task.owned) {
     return `Stops tracking ${folder} as a task. Diffity didn't create this worktree, so the folder and the branch ${task.branch} stay as they are.`;
   }
-  const command = archiveCommand ? ` First runs \`${archiveCommand}\` in the folder, as this repository's .diffity/workspace.json asks.` : '';
+  const command = archiveCommand
+    ? ` First runs \`${archiveCommand}\` in the folder, as this repository's .diffity/workspace.json asks.`
+    : '';
   return `Removes the folder ${folder}. Anything not yet in a round is saved as one first, and the branch ${task.branch}, its rounds and comments are kept.${command}`;
 }
 
 export type ArchiveResult = { status: 'done' } | { status: 'unsaved'; count: string } | { status: 'failed' };
 
-export async function tryArchive(task: Task, options: { force?: boolean; quiet?: boolean } = {}): Promise<ArchiveResult> {
+export async function tryArchive(
+  task: Task,
+  options: { force?: boolean; quiet?: boolean } = {},
+): Promise<ArchiveResult> {
   const { force = false, quiet = false } = options;
   const worktree = isPrTask(task);
   try {
@@ -377,7 +433,9 @@ export async function tryArchive(task: Task, options: { force?: boolean; quiet?:
         return { status: 'unsaved', count: error.message };
       }
       const busy = tauri.isAppError(error) && error.code === 'busy';
-      toast.error('Could not remove the worktree', { description: busy ? 'An agent is still working in it. Stop it first.' : tauri.errorMessage(error) });
+      toast.error('Could not remove the worktree', {
+        description: busy ? 'An agent is still working in it. Stop it first.' : tauri.errorMessage(error),
+      });
       return { status: 'failed' };
     }
     toast.error(`Could not archive ${taskTitle(task)}`, { description: tauri.errorMessage(error) });
@@ -406,7 +464,9 @@ export async function restoreTask(task: Task): Promise<boolean> {
     toast.success(isPrTask(task) ? `Restored the worktree for #${task.prNumber}` : `Restored ${taskTitle(task)}`);
     return true;
   } catch (error) {
-    toast.error(isPrTask(task) ? 'Could not restore the worktree' : `Could not restore ${taskTitle(task)}`, { description: tauri.errorMessage(error) });
+    toast.error(isPrTask(task) ? 'Could not restore the worktree' : `Could not restore ${taskTitle(task)}`, {
+      description: tauri.errorMessage(error),
+    });
     return false;
   }
 }
@@ -426,9 +486,12 @@ export async function cleanUpMerged(tasks: Task[]) {
   }
   if (done > 0) {
     const worktrees = merged.every(isPrTask);
-    toast.success(`${worktrees ? 'Removed' : 'Archived'} ${done} merged ${worktrees ? 'worktree' : 'task'}${done === 1 ? '' : 's'}`, {
-      description: kept > 0 ? `Kept ${kept} with unpushed edits.` : undefined,
-    });
+    toast.success(
+      `${worktrees ? 'Removed' : 'Archived'} ${done} merged ${worktrees ? 'worktree' : 'task'}${done === 1 ? '' : 's'}`,
+      {
+        description: kept > 0 ? `Kept ${kept} with unpushed edits.` : undefined,
+      },
+    );
     return;
   }
   if (kept > 0) {
@@ -562,7 +625,13 @@ function onScreen(task: Task): boolean {
 }
 
 /** In-app toast when the app has focus but shows something else; a macOS notification when it's in the background. */
-async function announce(task: Task, title: string, body: string, action?: { label: string; onClick: () => void }, inApp = true) {
+async function announce(
+  task: Task,
+  title: string,
+  body: string,
+  action?: { label: string; onClick: () => void },
+  inApp = true,
+) {
   if (onScreen(task)) {
     return;
   }
@@ -597,13 +666,16 @@ export function useTaskEvents() {
       .onTasksChanged(() => {
         invalidateTasks();
       })
-      .then((fn) => {
-        if (disposed) {
-          fn();
-          return;
-        }
-        unlisten = fn;
-      }, () => undefined);
+      .then(
+        (fn) => {
+          if (disposed) {
+            fn();
+            return;
+          }
+          unlisten = fn;
+        },
+        () => undefined,
+      );
     const stopRunStart = onRunStart((start) => {
       const task = taskForPath(cachedTasks(), start.repoPath);
       if (!task || !EDITING_RUNS.has(start.actionKind)) {
@@ -626,17 +698,25 @@ export function useTaskEvents() {
           void queryClient.invalidateQueries({ queryKey: ['task-base', task.id] });
           void queryClient.invalidateQueries({ queryKey: prWorktreeStatusKey(task.id) });
           if (end.outcome === 'failed') {
-            void announce(task, `${taskTitle(task)} stopped`, 'The agent stopped with an error.', { label: 'Open', onClick: open });
+            void announce(task, `${taskTitle(task)} stopped`, 'The agent stopped with an error.', {
+              label: 'Open',
+              onClick: open,
+            });
             return;
           }
           if (end.outcome === 'done') {
-            const [title, detail] = round ? [`${taskTitle(task)} is ready`, `Round ${round.round} is ready for review`] : [`${taskTitle(task)} finished`, 'The agent made no changes'];
+            const [title, detail] = round
+              ? [`${taskTitle(task)} is ready`, `Round ${round.round} is ready for review`]
+              : [`${taskTitle(task)} finished`, 'The agent made no changes'];
             void announce(task, title, detail, { label: round ? 'Review' : 'Open', onClick: open });
           }
         })
         .catch((error) => {
           invalidateTasks();
-          void announce(task, `Could not save the round for ${taskTitle(task)}`, tauri.errorMessage(error), { label: 'Open', onClick: open });
+          void announce(task, `Could not save the round for ${taskTitle(task)}`, tauri.errorMessage(error), {
+            label: 'Open',
+            onClick: open,
+          });
         });
     });
     let known = new Set<string>();

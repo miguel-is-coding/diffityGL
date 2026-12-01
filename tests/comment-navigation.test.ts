@@ -95,14 +95,21 @@ describe('openThreadsInOrder', () => {
     additions: newLines.length,
     deletions: 0,
     isBinary: false,
-    hunks: [{
-      header: '',
-      oldStart: 1,
-      oldCount: 0,
-      newStart: newLines[0] ?? 1,
-      newCount: newLines.length,
-      lines: newLines.map((line) => ({ type: 'add' as const, content: '', oldLineNumber: null, newLineNumber: line })),
-    }],
+    hunks: [
+      {
+        header: '',
+        oldStart: 1,
+        oldCount: 0,
+        newStart: newLines[0] ?? 1,
+        newCount: newLines.length,
+        lines: newLines.map((line) => ({
+          type: 'add' as const,
+          content: '',
+          oldLineNumber: null,
+          newLineNumber: line,
+        })),
+      },
+    ],
   });
 
   it('counts general and outdated threads too, general first and unplaced last', () => {
@@ -130,7 +137,10 @@ describe('openThreadsInOrder', () => {
   });
 
   it('treats every thread as placed without the diff', () => {
-    const ordered = openThreadsInOrder([makeThread({ id: 'one' }), makeThread({ id: 'general', filePath: '__general__' })]);
+    const ordered = openThreadsInOrder([
+      makeThread({ id: 'one' }),
+      makeThread({ id: 'general', filePath: '__general__' }),
+    ]);
 
     expect(ordered.map((entry) => [entry.thread.id, entry.placed])).toEqual([
       ['general', true],

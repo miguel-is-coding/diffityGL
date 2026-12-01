@@ -2,15 +2,43 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useRepoNav, useRepoPath } from '../../hooks/use-repo';
-import { useBaseBranchState, useBranches, useDiffPr, useGitHubPr, useGitStatus, useHasGitHubRemote, usePrLookupExpected } from '../../hooks/use-repo-state';
+import {
+  useBaseBranchState,
+  useBranches,
+  useDiffPr,
+  useGitHubPr,
+  useGitStatus,
+  useHasGitHubRemote,
+  usePrLookupExpected,
+} from '../../hooks/use-repo-state';
 import { openPullRequests } from '../../lib/ui-store';
-import { commitRef, descriptionForRef, fetchBranchCommits, fetchCommits, isWorkingTreeRef, parseCommitRef, type Commit, type CommitsPage, type GitHubDetails } from '../../lib/api';
+import {
+  commitRef,
+  descriptionForRef,
+  fetchBranchCommits,
+  fetchCommits,
+  isWorkingTreeRef,
+  parseCommitRef,
+  type Commit,
+  type CommitsPage,
+  type GitHubDetails,
+} from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { buttonOutline } from '../ui/button-styles';
 import { PopoverSearch } from '../ui/popover-search';
 import { Spinner } from '../icons/spinner';
 import { useCommitDetails } from './diff-context-bar';
-import { CheckIcon, ChevronDownIcon, GitBranchIcon, GitCommitIcon, GitCompareIcon, GitPullRequestIcon, HomeIcon, PencilIcon, XIcon } from '../ui/icon';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  GitBranchIcon,
+  GitCommitIcon,
+  GitCompareIcon,
+  GitPullRequestIcon,
+  HomeIcon,
+  PencilIcon,
+  XIcon,
+} from '../ui/icon';
 import { Popover } from '../ui/popover';
 import { Skeleton, useElapsed, useRevealClass } from '../ui/skeleton';
 import { PrRefChip } from '../../features/pr/pr-chip';
@@ -75,7 +103,10 @@ export function rangeParts(diffRef: string): { base: string; head: string } {
  * Short, human label for what is being reviewed. `pending` means the label is still waiting for data that would
  * change it (the PR lookup, the base branch, a commit's message), so callers show a placeholder instead.
  */
-export function useTargetLabel(diffRef: string, branch: string | null): { label: string; icon: ReactNode; pending: boolean } {
+export function useTargetLabel(
+  diffRef: string,
+  branch: string | null,
+): { label: string; icon: ReactNode; pending: boolean } {
   const { details, loading: prLoading } = useGitHubPr();
   const viewed = useDiffPr(diffRef);
   const { isPending: branchesPending, isError: branchesFailed } = useBranches();
@@ -91,17 +122,33 @@ export function useTargetLabel(diffRef: string, branch: string | null): { label:
     return { label: 'Home', icon: <HomeIcon className="w-3.5 h-3.5" />, pending: false };
   }
   if (task?.reviewedSha && diffRef === task.reviewedSha) {
-    return { label: `Since round ${task.reviewedRound}`, icon: <GitCompareIcon className="w-3.5 h-3.5" />, pending: false };
+    return {
+      label: `Since round ${task.reviewedRound}`,
+      icon: <GitCompareIcon className="w-3.5 h-3.5" />,
+      pending: false,
+    };
   }
   if (task && diffRef === task.baseRef) {
-    return { label: `All changes vs ${shortBase(task.baseRef)}`, icon: <GitCompareIcon className="w-3.5 h-3.5" />, pending: false };
+    return {
+      label: `All changes vs ${shortBase(task.baseRef)}`,
+      icon: <GitCompareIcon className="w-3.5 h-3.5" />,
+      pending: false,
+    };
   }
   if (viewed.viewing) {
     const pr = viewed.details;
-    return { label: pr ? `PR #${pr.prNumber} · ${pr.prTitle}` : '', icon: <GitPullRequestIcon className="w-3.5 h-3.5" />, pending: !pr && viewed.loading };
+    return {
+      label: pr ? `PR #${pr.prNumber} · ${pr.prTitle}` : '',
+      icon: <GitPullRequestIcon className="w-3.5 h-3.5" />,
+      pending: !pr && viewed.loading,
+    };
   }
   if (details && diffRef === prDiffRef(details)) {
-    return { label: `PR #${details.prNumber} · ${details.prTitle}`, icon: <GitPullRequestIcon className="w-3.5 h-3.5" />, pending: false };
+    return {
+      label: `PR #${details.prNumber} · ${details.prTitle}`,
+      icon: <GitPullRequestIcon className="w-3.5 h-3.5" />,
+      pending: false,
+    };
   }
   const againstHead = diffRef.endsWith('...HEAD') || isAllChangesRef(diffRef);
   if (againstHead && ((prLoading && !githubBudgetSpent) || (branchesPending && !branchesFailed) || basePending)) {
@@ -109,12 +156,20 @@ export function useTargetLabel(diffRef: string, branch: string | null): { label:
   }
   const against = [base, trunk].find((ref) => ref && (diffRef === ref || diffRef === `${ref}...HEAD`));
   if (against && branch) {
-    return { label: `${branch} vs ${shortBase(against)}`, icon: <GitCompareIcon className="w-3.5 h-3.5" />, pending: false };
+    return {
+      label: `${branch} vs ${shortBase(against)}`,
+      icon: <GitCompareIcon className="w-3.5 h-3.5" />,
+      pending: false,
+    };
   }
   if (commitSha) {
     const short = commitSha.slice(0, 7);
     const label = commit ? `Commit ${short} · ${commit.message}` : `Commit ${short}`;
-    return { label, icon: <GitCommitIcon className="w-3.5 h-3.5" />, pending: !commit && commitPending && !commitFailed };
+    return {
+      label,
+      icon: <GitCommitIcon className="w-3.5 h-3.5" />,
+      pending: !commit && commitPending && !commitFailed,
+    };
   }
   if (diffRef.includes('..')) {
     const { base: from, head: to } = rangeParts(diffRef);
@@ -153,7 +208,9 @@ function Item(props: ItemProps) {
         {hint && <span className="block text-xs leading-4 text-text-secondary truncate">{hint}</span>}
       </span>
       {meta && <span className="shrink-0 text-xs text-text-secondary tabular-nums">{meta}</span>}
-      <span className="w-3.5 shrink-0 flex items-center">{selected && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}</span>
+      <span className="w-3.5 shrink-0 flex items-center">
+        {selected && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}
+      </span>
     </button>
   );
 }
@@ -170,10 +227,16 @@ function CommitItem(props: { commit: Commit; selected: boolean; onClick: () => v
         selected ? 'bg-selected' : 'hover:bg-hover',
       )}
     >
-      <code className={cn('shrink-0 font-mono text-[11px] w-[52px]', selected ? 'text-text-secondary' : 'text-text-muted')}>{commit.shortHash}</code>
+      <code
+        className={cn('shrink-0 font-mono text-[11px] w-[52px]', selected ? 'text-text-secondary' : 'text-text-muted')}
+      >
+        {commit.shortHash}
+      </code>
       <span className="min-w-0 flex-1 truncate text-[13px] text-text">{commit.message}</span>
       <span className="shrink-0 text-xs text-text-muted whitespace-nowrap">{shortRelative(commit.date)}</span>
-      <span className="w-3.5 shrink-0 flex items-center">{selected && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}</span>
+      <span className="w-3.5 shrink-0 flex items-center">
+        {selected && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}
+      </span>
     </button>
   );
 }
@@ -260,7 +323,12 @@ export function RefMenu(props: RefMenuProps) {
               setOpen(!open);
             }
           }}
-          className={cn(buttonOutline, 'shrink max-w-[460px] min-w-0 pl-2.5 gap-1.5', isDefault ? 'pr-2' : 'pr-1', open && 'bg-control-hover')}
+          className={cn(
+            buttonOutline,
+            'shrink max-w-[460px] min-w-0 pl-2.5 gap-1.5',
+            isDefault ? 'pr-2' : 'pr-1',
+            open && 'bg-control-hover',
+          )}
           title="Choose what to review"
         >
           <span className="shrink-0 text-text-secondary">{target.icon}</span>
@@ -304,7 +372,13 @@ export function RefMenu(props: RefMenuProps) {
   );
 }
 
-function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (ref: string) => void; onOverview: () => void; onPullRequests: () => void }) {
+function RefMenuPanel(props: {
+  diffRef: string;
+  branch: string | null;
+  onPick: (ref: string) => void;
+  onOverview: () => void;
+  onPullRequests: () => void;
+}) {
   const { diffRef, branch, onPick, onOverview, onPullRequests } = props;
   const hasGitHubRemote = useHasGitHubRemote();
   const repoPath = useRepoPath();
@@ -393,7 +467,11 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
           <Item
             selected={false}
             icon={<GitCompareIcon className="w-3.5 h-3.5" />}
-            title={<>Open <span className="font-mono text-xs">{trimmed}</span></>}
+            title={
+              <>
+                Open <span className="font-mono text-xs">{trimmed}</span>
+              </>
+            }
             hint={trimmed.includes('..') ? 'Compare this range' : 'View this commit or ref'}
             onClick={() => onPick(trimmed)}
           />
@@ -430,7 +508,9 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
                       onClick={() => onPick(segment.value)}
                       className={cn(
                         'h-6 px-1.5 rounded text-xs transition-colors',
-                        active ? 'bg-active text-text font-medium' : 'text-text-secondary hover:text-text hover:bg-hover cursor-pointer',
+                        active
+                          ? 'bg-active text-text font-medium'
+                          : 'text-text-secondary hover:text-text hover:bg-hover cursor-pointer',
                         empty && 'text-text-muted/60 hover:text-text-muted/60 hover:bg-transparent cursor-default',
                       )}
                     >
@@ -440,11 +520,15 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
                 })}
               </div>
             )}
-            <span className="w-3.5 shrink-0 flex items-center">{diffRef === 'work' && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}</span>
+            <span className="w-3.5 shrink-0 flex items-center">
+              {diffRef === 'work' && <CheckIcon className="w-3.5 h-3.5 text-text-secondary" />}
+            </span>
           </div>
         )}
 
-        {showWork && (details || prLoading || hasGitHubRemote || (branchRef && branch)) && <div className={sectionClass}>Branch</div>}
+        {showWork && (details || prLoading || hasGitHubRemote || (branchRef && branch)) && (
+          <div className={sectionClass}>Branch</div>
+        )}
         {showWork && prLoading && !details && (
           <div className="flex items-center gap-2 px-2.5 h-8 text-xs text-text-secondary">
             <Spinner className="w-3 h-3" />
@@ -480,17 +564,18 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
           />
         )}
         {showWork && openReviews.length > 0 && <div className={sectionClass}>Open reviews</div>}
-        {showWork && openReviews.map((pr) => (
-          <Item
-            key={pr.number}
-            selected={diffRef === prViewRefFor(pr)}
-            icon={<GitPullRequestIcon className="w-3.5 h-3.5" />}
-            title={`#${pr.number} ${pr.title}`}
-            meta={`into ${pr.baseRef}`}
-            tooltip="Viewed, not checked out"
-            onClick={() => onPick(prViewRefFor(pr))}
-          />
-        ))}
+        {showWork &&
+          openReviews.map((pr) => (
+            <Item
+              key={pr.number}
+              selected={diffRef === prViewRefFor(pr)}
+              icon={<GitPullRequestIcon className="w-3.5 h-3.5" />}
+              title={`#${pr.number} ${pr.title}`}
+              meta={`into ${pr.baseRef}`}
+              tooltip="Viewed, not checked out"
+              onClick={() => onPick(prViewRefFor(pr))}
+            />
+          ))}
         {showWork && hasGitHubRemote && (
           <Item
             selected={false}
@@ -509,7 +594,9 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
           </div>
         )}
         {!commitsLoading && commits.length === 0 && (
-          <div className="px-2.5 h-8 flex items-center text-xs text-text-secondary">{trimmed ? `No commits match “${trimmed}”` : 'No commits yet'}</div>
+          <div className="px-2.5 h-8 flex items-center text-xs text-text-secondary">
+            {trimmed ? `No commits match “${trimmed}”` : 'No commits yet'}
+          </div>
         )}
         {commits.map((commit) => (
           <CommitItem
@@ -527,7 +614,10 @@ function RefMenuPanel(props: { diffRef: string; branch: string | null; onPick: (
         )}
       </div>
       <div className="shrink-0 p-1 border-t border-overlay-border">
-        <button className="flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-[13px] text-text hover:bg-hover transition-colors cursor-pointer" onClick={onOverview}>
+        <button
+          className="flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md text-[13px] text-text hover:bg-hover transition-colors cursor-pointer"
+          onClick={onOverview}
+        >
           <GitBranchIcon className="w-3.5 h-3.5 text-text-secondary" />
           All commits, ranges and branches…
         </button>

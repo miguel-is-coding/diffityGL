@@ -34,7 +34,8 @@ export function CheckoutMenu(props: { repoPath: string; number: number; stayOn?:
   const anchorRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { mode } = usePrWorkMode();
-  const worktree = useRepoTasks(repoPath).find((task) => isPrTask(task) && task.prNumber === number && !task.archivedAt) ?? null;
+  const worktree =
+    useRepoTasks(repoPath).find((task) => isPrTask(task) && task.prNumber === number && !task.archivedAt) ?? null;
 
   const openWorktree = () => void openPrWorktree(repoPath, number, nav);
   const checkOut = () => void checkoutPullRequest(repoPath, `#${number}`, nav, stayOn);
@@ -45,7 +46,12 @@ export function CheckoutMenu(props: { repoPath: string; number: number; stayOn?:
 
   if (worktree) {
     return (
-      <button type="button" onClick={() => void openTask(worktree, navigate)} title={`#${number} is open in a worktree`} className={buttonOutline}>
+      <button
+        type="button"
+        onClick={() => void openTask(worktree, navigate)}
+        title={`#${number} is open in a worktree`}
+        className={buttonOutline}
+      >
         Open worktree
       </button>
     );
@@ -73,7 +79,12 @@ export function CheckoutMenu(props: { repoPath: string; number: number; stayOn?:
   return (
     <>
       <div ref={anchorRef} className={buttonGroup}>
-        <button type="button" onClick={mode === 'checkout' ? checkOut : openWorktree} title={title} className={cn(buttonGroupItem, 'whitespace-nowrap')}>
+        <button
+          type="button"
+          onClick={mode === 'checkout' ? checkOut : openWorktree}
+          title={title}
+          className={cn(buttonGroupItem, 'whitespace-nowrap')}
+        >
           {mode === 'checkout' ? 'Check out' : 'Open in worktree'}
         </button>
         <button

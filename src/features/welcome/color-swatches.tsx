@@ -16,7 +16,10 @@ export function ColorSwatches(props: { value: string; onPick: (id: string) => vo
           title={option.label}
           onClick={() => onPick(option.id)}
           style={{ backgroundColor: option.value }}
-          className={cn('w-4 h-4 rounded-full cursor-pointer transition-transform hover:scale-110', option.id === value && 'ring-2 ring-text ring-offset-2 ring-offset-overlay')}
+          className={cn(
+            'w-4 h-4 rounded-full cursor-pointer transition-transform hover:scale-110',
+            option.id === value && 'ring-2 ring-text ring-offset-2 ring-offset-overlay',
+          )}
         />
       ))}
     </div>

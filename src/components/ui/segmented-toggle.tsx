@@ -34,9 +34,7 @@ export function SegmentedToggle<T extends string>(props: SegmentedToggleProps<T>
             className={cn(
               'flex items-center justify-center gap-1.5 h-[22px] rounded-[4px] text-[13px] transition-colors duration-150 cursor-pointer',
               iconOnly ? 'w-6' : 'px-2.5',
-              isActive
-                ? segmentActive
-                : segmentInactive,
+              isActive ? segmentActive : segmentInactive,
               option.dimmed && 'opacity-50',
             )}
             onClick={() => onChange(option.value)}

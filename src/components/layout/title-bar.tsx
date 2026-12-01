@@ -42,7 +42,12 @@ export function useSidebarShortcut() {
         nav.navigate(`${repoBase(homePath)}/overview`);
         return;
       }
-      if (!event.shiftKey && !event.altKey && event.key.toLowerCase() === 'n' && (isMac ? event.metaKey : event.ctrlKey)) {
+      if (
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'n' &&
+        (isMac ? event.metaKey : event.ctrlKey)
+      ) {
         event.preventDefault();
         openNewTask(homePath);
         return;
@@ -99,7 +104,12 @@ export function Workspace(props: { children: ReactNode; className?: string }) {
   const { children, className } = props;
 
   return (
-    <div className={cn('flex flex-col flex-1 min-h-0 overflow-hidden bg-bg border-t border-l border-b border-frame-border rounded-l-[10px]', className)}>
+    <div
+      className={cn(
+        'flex flex-col flex-1 min-h-0 overflow-hidden bg-bg border-t border-l border-b border-frame-border rounded-l-[10px]',
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -133,20 +143,42 @@ function RepoCrumb(props: { name: string; path?: string; homePath: string; compa
         )}
         title={`${name}: Home, switch project, open in editor${path ? `\n${path}` : ''}`}
       >
-        <RepoBadge name={homePath.split('/').filter(Boolean).pop() ?? name} path={homePath} solid className="w-4 h-4 rounded text-[8px]" />
+        <RepoBadge
+          name={homePath.split('/').filter(Boolean).pop() ?? name}
+          path={homePath}
+          solid
+          className="w-4 h-4 rounded text-[8px]"
+        />
         <span className={cn('truncate', compact && '@max-4xl/titlebar:sr-only')}>{name}</span>
         <ChevronDownIcon size="xs" className="shrink-0 text-text-muted" />
       </button>
       <Popover open={menu.open} onClose={menu.close} anchorRef={menu.anchorRef} width={240}>
-        <MenuItem icon={<HomeIcon size="sm" />} label="Home" hint={chord('H', { shift: true })} onSelect={run(toHome)} />
-        <MenuItem icon={<PlusIcon size="sm" />} label="New task…" hint={`${modKey}N`} onSelect={run(() => openNewTask(homePath))} />
-        <MenuItem icon={<SwapIcon size="sm" />} label="Switch project…" hint={`${modKey}O`} onSelect={run(openQuickOpen)} />
+        <MenuItem
+          icon={<HomeIcon size="sm" />}
+          label="Home"
+          hint={chord('H', { shift: true })}
+          onSelect={run(toHome)}
+        />
+        <MenuItem
+          icon={<PlusIcon size="sm" />}
+          label="New task…"
+          hint={`${modKey}N`}
+          onSelect={run(() => openNewTask(homePath))}
+        />
+        <MenuItem
+          icon={<SwapIcon size="sm" />}
+          label="Switch project…"
+          hint={`${modKey}O`}
+          onSelect={run(openQuickOpen)}
+        />
         <MenuSeparator />
         <MenuItem
           icon={<EditorIcon size="sm" />}
           label={`Open in ${editor}`}
           onSelect={run(() => {
-            openInEditor('').catch((error) => toast.error('Could not open the editor', { description: errorMessage(error) }));
+            openInEditor('').catch((error) =>
+              toast.error('Could not open the editor', { description: errorMessage(error) }),
+            );
           })}
         />
         <MenuItem
@@ -165,7 +197,10 @@ export function CurrentCrumb(props: { children: ReactNode; icon?: ReactNode }) {
   const { children, icon } = props;
 
   return (
-    <span aria-current="page" className="flex items-center gap-1.5 h-7 px-1.5 min-w-0 font-medium text-text-secondary cursor-default">
+    <span
+      aria-current="page"
+      className="flex items-center gap-1.5 h-7 px-1.5 min-w-0 font-medium text-text-secondary cursor-default"
+    >
       {icon && <span className="shrink-0 text-text-muted">{icon}</span>}
       <span className="truncate">{children}</span>
     </span>
@@ -173,7 +208,11 @@ export function CurrentCrumb(props: { children: ReactNode; icon?: ReactNode }) {
 }
 
 function Slash() {
-  return <span aria-hidden className="shrink-0 px-0.5 text-text-muted/60 select-none">/</span>;
+  return (
+    <span aria-hidden className="shrink-0 px-0.5 text-text-muted/60 select-none">
+      /
+    </span>
+  );
 }
 
 /** The project's home, right before its name; shown selected while you're on it. */
@@ -205,7 +244,7 @@ export function Breadcrumb(props: { name: string | null | undefined; path?: stri
   const nav = useRepoNav();
   const task = useTaskForPath(nav.repoPath);
   const homePath = task?.repoPath ?? nav.repoPath;
-  const shownName = task ? homePath.split('/').filter(Boolean).pop() ?? name : name;
+  const shownName = task ? (homePath.split('/').filter(Boolean).pop() ?? name) : name;
 
   if (!shownName) {
     return null;

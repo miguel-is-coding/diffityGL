@@ -20,9 +20,19 @@ function formatBytes(bytes: number): string {
 export function TasksPane() {
   const client = useQueryClient();
   const tasks = useAllTasks();
-  const { data: limitValue, isPending: limitPending } = useQuery({ queryKey: ['setting', LIMIT_SETTING], queryFn: () => tauri.getSetting(LIMIT_SETTING) });
-  const { data: notifyValue, isPending: notifyPending } = useQuery({ queryKey: ['setting', NOTIFY_SETTING], queryFn: () => tauri.getSetting(NOTIFY_SETTING) });
-  const { data: storage, isFetching } = useQuery({ queryKey: ['task-storage'], queryFn: () => tauri.taskStorage(null), staleTime: 60_000 });
+  const { data: limitValue, isPending: limitPending } = useQuery({
+    queryKey: ['setting', LIMIT_SETTING],
+    queryFn: () => tauri.getSetting(LIMIT_SETTING),
+  });
+  const { data: notifyValue, isPending: notifyPending } = useQuery({
+    queryKey: ['setting', NOTIFY_SETTING],
+    queryFn: () => tauri.getSetting(NOTIFY_SETTING),
+  });
+  const { data: storage, isFetching } = useQuery({
+    queryKey: ['task-storage'],
+    queryFn: () => tauri.taskStorage(null),
+    staleTime: 60_000,
+  });
   const limit = Number(limitValue) >= 1 ? Number(limitValue) : DEFAULT_LIMIT;
   const notify = notifyValue !== '0';
   const total = (storage?.tasks ?? []).reduce((sum, item) => sum + item.bytes, 0);
@@ -36,8 +46,13 @@ export function TasksPane() {
   return (
     <PreferencesPane>
       <PreferencesGroup label="Running tasks">
-        <PreferencesRow label="Agents at once" hint="Task agents beyond this wait in a queue. Agent plans have usage limits, so more isn't always faster.">
-          {limitPending ? <Skeleton className="w-[114px] h-7 rounded-md" /> : (
+        <PreferencesRow
+          label="Agents at once"
+          hint="Task agents beyond this wait in a queue. Agent plans have usage limits, so more isn't always faster."
+        >
+          {limitPending ? (
+            <Skeleton className="w-[114px] h-7 rounded-md" />
+          ) : (
             <Stepper
               value={limit}
               steps={LIMITS}
@@ -51,25 +66,46 @@ export function TasksPane() {
             />
           )}
         </PreferencesRow>
-        <PreferencesRow label="Notifications" hint={`A ${isMac ? 'macOS' : 'desktop'} notification when a task in the background is ready, needs approval or stops.`}>
-          {notifyPending ? <Skeleton className="w-[30px] h-[18px] rounded-full" /> : (
-            <Switch checked={notify} label="Notifications" onChange={(checked) => void save(NOTIFY_SETTING, checked ? '1' : '0')} />
+        <PreferencesRow
+          label="Notifications"
+          hint={`A ${isMac ? 'macOS' : 'desktop'} notification when a task in the background is ready, needs approval or stops.`}
+        >
+          {notifyPending ? (
+            <Skeleton className="w-[30px] h-[18px] rounded-full" />
+          ) : (
+            <Switch
+              checked={notify}
+              label="Notifications"
+              onChange={(checked) => void save(NOTIFY_SETTING, checked ? '1' : '0')}
+            />
           )}
         </PreferencesRow>
       </PreferencesGroup>
       <PreferencesGroup label="Storage">
         <PreferencesRow
           label="Task folders"
-          hint={storage ? `${shortPath(storage.root)} · ${storage.tasks.length} folder${storage.tasks.length === 1 ? '' : 's'} · ${isFetching ? 'measuring…' : formatBytes(total)}` : 'Measuring…'}
+          hint={
+            storage
+              ? `${shortPath(storage.root)} · ${storage.tasks.length} folder${storage.tasks.length === 1 ? '' : 's'} · ${isFetching ? 'measuring…' : formatBytes(total)}`
+              : 'Measuring…'
+          }
         >
-          <SettingsButton onClick={() => storage && void revealItemInDir(storage.root).catch(() => undefined)} disabled={!storage}>
+          <SettingsButton
+            onClick={() => storage && void revealItemInDir(storage.root).catch(() => undefined)}
+            disabled={!storage}
+          >
             Reveal in {fileManagerName}
           </SettingsButton>
         </PreferencesRow>
-        <PreferencesRow label="Merged tasks" hint="Archiving removes the folder and keeps the branch, its rounds and comments.">
+        <PreferencesRow
+          label="Merged tasks"
+          hint="Archiving removes the folder and keeps the branch, its rounds and comments."
+        >
           <SettingsButton
             disabled={merged.length === 0}
-            onClick={() => void cleanUpMerged(merged).then(() => client.invalidateQueries({ queryKey: ['task-storage'] }))}
+            onClick={() =>
+              void cleanUpMerged(merged).then(() => client.invalidateQueries({ queryKey: ['task-storage'] }))
+            }
           >
             {merged.length > 0 ? `Archive ${merged.length} merged` : 'None merged'}
           </SettingsButton>

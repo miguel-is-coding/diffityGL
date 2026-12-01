@@ -33,7 +33,9 @@ function editedFiles(items: ActivityItem[]): number {
   const files = new Set<string>();
   for (const item of items) {
     if (item.kind === 'tool' && item.toolKind === 'edit') {
-      item.locations.forEach((location) => files.add(location));
+      for (const location of item.locations) {
+        files.add(location);
+      }
     }
   }
   return files.size;
@@ -66,8 +68,15 @@ export function TaskRunBar() {
   const detail = status === 'working' && edited > 0 ? `${edited} file${edited === 1 ? '' : 's'} edited so far` : '';
 
   return (
-    <div role="status" className="flex items-center gap-2.5 h-9 shrink-0 px-5 border-b border-border-muted bg-bg-secondary text-xs text-text-secondary">
-      {status === 'needsYou' ? <span className="w-2 h-2 rounded-full bg-modified shrink-0" aria-hidden /> : <Spinner className={cn('shrink-0', status === 'working' && 'text-claude')} />}
+    <div
+      role="status"
+      className="flex items-center gap-2.5 h-9 shrink-0 px-5 border-b border-border-muted bg-bg-secondary text-xs text-text-secondary"
+    >
+      {status === 'needsYou' ? (
+        <span className="w-2 h-2 rounded-full bg-modified shrink-0" aria-hidden />
+      ) : (
+        <Spinner className={cn('shrink-0', status === 'working' && 'text-claude')} />
+      )}
       <span className="truncate font-medium text-text">{line}</span>
       {detail && <span className="shrink-0 text-text-muted">{detail}</span>}
       <span className="flex-1" />

@@ -11,7 +11,11 @@ export function GuideRefLink(props: { guideRef: GuideRef; className?: string }) 
   const title = guideRef.line ? `${guideRef.path}:${guideRef.line}` : guideRef.path;
 
   if (!refs || !refs.has(guideRef.path)) {
-    return <code className={cn(chip, className)} title={title}>{label}</code>;
+    return (
+      <code className={cn(chip, className)} title={title}>
+        {label}
+      </code>
+    );
   }
   return (
     <button

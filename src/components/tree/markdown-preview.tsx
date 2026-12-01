@@ -63,7 +63,10 @@ function parseFrontmatter(raw: string): Frontmatter {
       continue;
     }
     const key = line.slice(0, colonIdx).trim();
-    const value = line.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, '');
+    const value = line
+      .slice(colonIdx + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
     if (key) {
       entries.push([key, value]);
     }
@@ -179,46 +182,56 @@ export const MarkdownPreview = memo(function MarkdownPreview(props: MarkdownPrev
 
   const { entries: frontmatterEntries, body: markdown } = useMemo(() => parseFrontmatter(raw), [raw]);
 
-  const resolveSrc = useCallback((src: string | undefined) => {
-    return resolveImageSrc(src, filePath);
-  }, [filePath]);
-
-  const components = useMemo<Components>(() => ({
-    pre({ children }) {
-      const child = children as ReactElement<{ className?: string; children?: string }>;
-      const childProps = child?.props;
-      if (!childProps) {
-        return <div className="gh-md-code-block"><pre>{children}</pre></div>;
-      }
-
-      const className = childProps.className || '';
-      const match = /language-(\w+)/.exec(className);
-      const lang = match ? match[1] : null;
-      const codeString = String(childProps.children || '').replace(/\n$/, '');
-
-      if (lang === 'mermaid') {
-        return <MermaidDiagram chart={codeString} />;
-      }
-
-      return <CodeBlock code={codeString} lang={lang} highlight={highlight} theme={theme} />;
+  const resolveSrc = useCallback(
+    (src: string | undefined) => {
+      return resolveImageSrc(src, filePath);
     },
-    code({ children }) {
-      return <code className="gh-md-inline-code">{children}</code>;
-    },
-    img({ src, alt, width, height }) {
-      const resolved = resolveSrc(typeof src === 'string' ? src : undefined);
-      if (resolved?.startsWith(REPO_FILE_PREFIX)) {
-        return <RepoImage path={resolved.slice(REPO_FILE_PREFIX.length)} alt={alt || ''} width={width} height={height} />;
-      }
-      return <img src={resolved} alt={alt || ''} width={width} height={height} />;
-    },
-  }), [highlight, theme, resolveSrc]);
+    [filePath],
+  );
+
+  const components = useMemo<Components>(
+    () => ({
+      pre({ children }) {
+        const child = children as ReactElement<{ className?: string; children?: string }>;
+        const childProps = child?.props;
+        if (!childProps) {
+          return (
+            <div className="gh-md-code-block">
+              <pre>{children}</pre>
+            </div>
+          );
+        }
+
+        const className = childProps.className || '';
+        const match = /language-(\w+)/.exec(className);
+        const lang = match ? match[1] : null;
+        const codeString = String(childProps.children || '').replace(/\n$/, '');
+
+        if (lang === 'mermaid') {
+          return <MermaidDiagram chart={codeString} />;
+        }
+
+        return <CodeBlock code={codeString} lang={lang} highlight={highlight} theme={theme} />;
+      },
+      code({ children }) {
+        return <code className="gh-md-inline-code">{children}</code>;
+      },
+      img({ src, alt, width, height }) {
+        const resolved = resolveSrc(typeof src === 'string' ? src : undefined);
+        if (resolved?.startsWith(REPO_FILE_PREFIX)) {
+          return (
+            <RepoImage path={resolved.slice(REPO_FILE_PREFIX.length)} alt={alt || ''} width={width} height={height} />
+          );
+        }
+        return <img src={resolved} alt={alt || ''} width={width} height={height} />;
+      },
+    }),
+    [highlight, theme, resolveSrc],
+  );
 
   return (
     <div className={bare ? undefined : 'border border-border rounded-md overflow-hidden'}>
-      {frontmatterEntries.length > 0 && (
-        <FrontmatterTable entries={frontmatterEntries} />
-      )}
+      {frontmatterEntries.length > 0 && <FrontmatterTable entries={frontmatterEntries} />}
       <div className={bare ? 'gh-md-body !p-0' : 'gh-md-body'}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={components}>
           {markdown}

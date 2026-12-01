@@ -1,4 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { cn } from '../../lib/cn';
@@ -18,7 +29,29 @@ import { useBusyRepoPaths, useClaude } from '../../features/claude/claude-runner
 import { parentPathOf, useAllTasks } from '../../features/tasks/tasks';
 import { useOpening } from '../../lib/opening';
 import { switchToProject } from '../../features/welcome/resume';
-import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EditorIcon, ExternalLinkIcon, FoldIcon, FolderOpenIcon, LinkIcon, PencilIcon, PlusIcon, RevealIcon, SettingsIcon, TerminalIcon, HelpIcon, CommentIcon, BugIcon, StarIcon, InfoIcon, KeyboardIcon, UnfoldIcon, XIcon } from '../ui/icon';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  EditorIcon,
+  ExternalLinkIcon,
+  FoldIcon,
+  FolderOpenIcon,
+  LinkIcon,
+  PencilIcon,
+  PlusIcon,
+  RevealIcon,
+  SettingsIcon,
+  TerminalIcon,
+  HelpIcon,
+  CommentIcon,
+  BugIcon,
+  StarIcon,
+  InfoIcon,
+  KeyboardIcon,
+  UnfoldIcon,
+  XIcon,
+} from '../ui/icon';
 import { ContextMenu, MenuItem, MenuLabel, MenuSeparator, Popover, useMenu } from '../ui/popover';
 import { openFeedback } from '../../features/feedback/feedback-dialog';
 import { starDiffity } from '../../features/feedback/star-prompt';
@@ -28,7 +61,24 @@ import { useEditorName } from '../../hooks/use-editor-name';
 import { useSidebarShortcut } from './title-bar';
 import { openQuickOpen } from '../../features/palette/quick-open';
 import { Spinner } from '../icons/spinner';
-import { arrangeOrder, expandShown, getGroups, groupOf, groupWith, joinGroup, leaveGroup, planDrop, previewDrop, setGroups, type RailGeometry, shownOrder, toggleCollapsed, ungroup, useGroups, type ProjectGroup } from '../../features/groups/groups';
+import {
+  arrangeOrder,
+  expandShown,
+  getGroups,
+  groupOf,
+  groupWith,
+  joinGroup,
+  leaveGroup,
+  planDrop,
+  previewDrop,
+  setGroups,
+  type RailGeometry,
+  shownOrder,
+  toggleCollapsed,
+  ungroup,
+  useGroups,
+  type ProjectGroup,
+} from '../../features/groups/groups';
 import { changeGroups, GroupEditorHost, openGroupEditorAt, useGroupEditorId } from '../../features/groups/group-editor';
 import { RepoBadge } from '../../features/welcome/repo-badge';
 import { setRailProjects } from '../../features/groups/project-directory';
@@ -97,7 +147,11 @@ function HelpButton() {
         <MenuItem icon={<InfoIcon size="sm" />} label="What’s new" onSelect={run(openWhatsNew)} />
         <MenuItem icon={<KeyboardIcon size="sm" />} label="Keyboard shortcuts" hint="?" onSelect={run(openShortcuts)} />
         <MenuSeparator />
-        <MenuItem icon={<StarIcon size="sm" className="text-modified" />} label="Star on GitHub" onSelect={run(() => void starDiffity())} />
+        <MenuItem
+          icon={<StarIcon size="sm" className="text-modified" />}
+          label="Star on GitHub"
+          onSelect={run(() => void starDiffity())}
+        />
       </Popover>
     </div>
   );
@@ -113,7 +167,11 @@ function RailTooltip(props: { title: string; detail?: string; shortcut?: string 
     >
       <span className="flex items-center gap-2 text-[13px] font-medium text-text">
         {title}
-        {shortcut && <kbd className="font-sans text-[11px] text-text-muted"><KeyLabel keys={shortcut} /></kbd>}
+        {shortcut && (
+          <kbd className="font-sans text-[11px] text-text-muted">
+            <KeyLabel keys={shortcut} />
+          </kbd>
+        )}
       </span>
       {detail && <span className="text-[11px] text-text-secondary truncate">{detail}</span>}
     </span>
@@ -176,7 +234,25 @@ interface ProjectTileProps {
 }
 
 function ProjectTile(props: ProjectTileProps) {
-  const { path, index, current, busy, waiting, changed, dragging, placeholder, onPointerDown, onOpen, onMenu, loading, menuTarget, menusOpen, dropTarget, dropHint, dropOnto } = props;
+  const {
+    path,
+    index,
+    current,
+    busy,
+    waiting,
+    changed,
+    dragging,
+    placeholder,
+    onPointerDown,
+    onOpen,
+    onMenu,
+    loading,
+    menuTarget,
+    menusOpen,
+    dropTarget,
+    dropHint,
+    dropOnto,
+  } = props;
   const spinning = useDelayedFlag(loading, 150);
   const name = repoName(path);
   const initials = useProjectInitials(name);
@@ -188,59 +264,106 @@ function ProjectTile(props: ProjectTileProps) {
   const shortcut = index < 9 ? `${modKey}${index + 1}` : null;
 
   return (
-    <div data-rail-tile={dragging ? undefined : true} data-flip={dragging ? undefined : path} className="group relative w-full flex justify-center">
-      {placeholder ? <DropGap /> : (
-      <>
-      {current && !dragging && <span aria-hidden className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-text" />}
-      <button
-        style={colorStyle(color)}
-        onPointerDown={(event) => onPointerDown(event, index)}
-        onClick={(event) => onOpen(event.metaKey || event.ctrlKey)}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          const rect = event.currentTarget.getBoundingClientRect();
-          onMenu({ x: rect.right + 6, y: rect.top });
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
-            event.preventDefault();
-            const rect = event.currentTarget.getBoundingClientRect();
-            onMenu({ x: rect.right + 4, y: rect.top });
-          }
-        }}
-        aria-label={name}
-        aria-current={current ? 'page' : undefined}
-        className={cn(
-          tileBase,
-          'text-[12px] font-semibold tracking-wide touch-none',
-          !showLogo && !emoji && (current ? 'project-solid' : 'project-tint hover:project-tint-strong'),
-          // Logo and emoji tiles show they're current by the bar at the left edge, like every tile, not by an outline.
-          (showLogo || emoji) && !filled && (current ? 'project-tint-strong' : 'project-tint hover:project-tint-strong'),
-          dragging ? 'cursor-grabbing ring-1 ring-control-border opacity-90 shadow-lg' : 'cursor-pointer',
-          dragging && dropOnto && 'scale-75 opacity-100 shadow-lg',
-          menuTarget && 'ring-2 ring-focus ring-offset-2 ring-offset-frame',
-          menuTarget && !current && 'project-tint-strong',
-          dropTarget && 'ring-2 ring-focus ring-offset-2 ring-offset-frame scale-110',
-        )}
-      >
-        {showLogo && logo && <img alt="" src={logo} decoding="sync" draggable={false} className={cn('pointer-events-none transition-opacity', filled ? 'absolute inset-0 w-full h-full rounded-[inherit] object-cover' : 'w-6 h-6 object-contain', spinning && 'opacity-30')} />}
-        {logoPending && !logo && !emoji && !spinning && <Skeleton className="w-6 h-6 rounded-md" />}
-        {emoji && <span className={cn('text-[18px] leading-none transition-opacity', spinning && 'opacity-30')}>{emoji}</span>}
-        {!showLogo && !emoji && !spinning && initials}
-        {spinning && <Spinner className={cn('w-3.5 h-3.5 text-current', ((showLogo && logo) || emoji) && 'absolute')} label="Opening" />}
-        {waiting && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-modified ring-2 ring-frame" title="Waiting for your approval" />}
-        {busy && !waiting && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-claude ring-2 ring-frame" title="An agent is working here" />}
-        {changed && !busy && !waiting && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-frame" />}
-      </button>
-      {!dragging && !menusOpen && (
-        <RailTooltip
-          title={name}
-          detail={changed ? `${changed.agent} changed ${changedFiles(changed.files)} here · open to review` : `${shortPath(path)} · drag to reorder or onto another to group · right-click for more`}
-          shortcut={shortcut}
-        />
-      )}
-      {dragging && dropHint && <DropHint text={dropHint} />}
-      </>
+    <div
+      data-rail-tile={dragging ? undefined : true}
+      data-flip={dragging ? undefined : path}
+      className="group relative w-full flex justify-center"
+    >
+      {placeholder ? (
+        <DropGap />
+      ) : (
+        <>
+          {current && !dragging && (
+            <span aria-hidden className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-text" />
+          )}
+          <button
+            style={colorStyle(color)}
+            onPointerDown={(event) => onPointerDown(event, index)}
+            onClick={(event) => onOpen(event.metaKey || event.ctrlKey)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              const rect = event.currentTarget.getBoundingClientRect();
+              onMenu({ x: rect.right + 6, y: rect.top });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+                event.preventDefault();
+                const rect = event.currentTarget.getBoundingClientRect();
+                onMenu({ x: rect.right + 4, y: rect.top });
+              }
+            }}
+            aria-label={name}
+            aria-current={current ? 'page' : undefined}
+            className={cn(
+              tileBase,
+              'text-[12px] font-semibold tracking-wide touch-none',
+              !showLogo && !emoji && (current ? 'project-solid' : 'project-tint hover:project-tint-strong'),
+              // Logo and emoji tiles show they're current by the bar at the left edge, like every tile, not by an outline.
+              (showLogo || emoji) &&
+                !filled &&
+                (current ? 'project-tint-strong' : 'project-tint hover:project-tint-strong'),
+              dragging ? 'cursor-grabbing ring-1 ring-control-border opacity-90 shadow-lg' : 'cursor-pointer',
+              dragging && dropOnto && 'scale-75 opacity-100 shadow-lg',
+              menuTarget && 'ring-2 ring-focus ring-offset-2 ring-offset-frame',
+              menuTarget && !current && 'project-tint-strong',
+              dropTarget && 'ring-2 ring-focus ring-offset-2 ring-offset-frame scale-110',
+            )}
+          >
+            {showLogo && logo && (
+              <img
+                alt=""
+                src={logo}
+                decoding="sync"
+                draggable={false}
+                className={cn(
+                  'pointer-events-none transition-opacity',
+                  filled ? 'absolute inset-0 w-full h-full rounded-[inherit] object-cover' : 'w-6 h-6 object-contain',
+                  spinning && 'opacity-30',
+                )}
+              />
+            )}
+            {logoPending && !logo && !emoji && !spinning && <Skeleton className="w-6 h-6 rounded-md" />}
+            {emoji && (
+              <span className={cn('text-[18px] leading-none transition-opacity', spinning && 'opacity-30')}>
+                {emoji}
+              </span>
+            )}
+            {!showLogo && !emoji && !spinning && initials}
+            {spinning && (
+              <Spinner
+                className={cn('w-3.5 h-3.5 text-current', ((showLogo && logo) || emoji) && 'absolute')}
+                label="Opening"
+              />
+            )}
+            {waiting && (
+              <span
+                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-modified ring-2 ring-frame"
+                title="Waiting for your approval"
+              />
+            )}
+            {busy && !waiting && (
+              <span
+                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-claude ring-2 ring-frame"
+                title="An agent is working here"
+              />
+            )}
+            {changed && !busy && !waiting && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-frame" />
+            )}
+          </button>
+          {!dragging && !menusOpen && (
+            <RailTooltip
+              title={name}
+              detail={
+                changed
+                  ? `${changed.agent} changed ${changedFiles(changed.files)} here · open to review`
+                  : `${shortPath(path)} · drag to reorder or onto another to group · right-click for more`
+              }
+              shortcut={shortcut}
+            />
+          )}
+          {dragging && dropHint && <DropHint text={dropHint} />}
+        </>
       )}
     </div>
   );
@@ -275,7 +398,12 @@ function useFlip(listRef: RefObject<HTMLElement | null>) {
       const top = element.getBoundingClientRect().top - shift;
       next.set(key, top);
       const before = tops.current.get(key);
-      const start = pending?.key === key ? pending.top : before === undefined || Math.abs(before - top) < 0.5 ? null : before + shift;
+      const start =
+        pending?.key === key
+          ? pending.top
+          : before === undefined || Math.abs(before - top) < 0.5
+            ? null
+            : before + shift;
       if (start === null) {
         return;
       }
@@ -339,7 +467,9 @@ function useProjectOrder(currentPath: string, openingPath: string | null) {
       return shown;
     }
     const currentGroup = groupOf(groups, currentPath);
-    const current = currentGroup?.collapsed ? shown.find((path) => currentGroup.paths.includes(path)) ?? currentPath : currentPath;
+    const current = currentGroup?.collapsed
+      ? (shown.find((path) => currentGroup.paths.includes(path)) ?? currentPath)
+      : currentPath;
     const head = shown.slice(0, MAX_PROJECTS);
     if (head.includes(current)) {
       return head;
@@ -348,30 +478,36 @@ function useProjectOrder(currentPath: string, openingPath: string | null) {
   }, [projects, groups, currentPath]);
 
   /** Moves a tile (or a collapsed group's stack) to `toIndex` among the tiles on the rail. */
-  const move = useCallback((fromPath: string, toIndex: number) => {
-    const next = visible.filter((path) => path !== fromPath);
-    next.splice(toIndex, 0, fromPath);
-    const shown = expandShown(next, projects, groups);
-    const rest = projects.filter((path) => !shown.includes(path));
-    const full = [...shown, ...rest];
-    setOrder(full);
-    writeOrder(full);
-  }, [visible, projects, groups]);
+  const move = useCallback(
+    (fromPath: string, toIndex: number) => {
+      const next = visible.filter((path) => path !== fromPath);
+      next.splice(toIndex, 0, fromPath);
+      const shown = expandShown(next, projects, groups);
+      const rest = projects.filter((path) => !shown.includes(path));
+      const full = [...shown, ...rest];
+      setOrder(full);
+      writeOrder(full);
+    },
+    [visible, projects, groups],
+  );
 
-  const remove = useCallback((path: string) => {
-    const index = projects.indexOf(path);
-    const next = projects.filter((item) => item !== path);
-    setOrder(next);
-    writeOrder(next);
-    void recent.remove(path);
-    return () => {
-      const restored = [...next];
-      restored.splice(Math.max(0, index), 0, path);
-      setOrder(restored);
-      writeOrder(restored);
-      void recent.restore(path);
-    };
-  }, [projects, recent]);
+  const remove = useCallback(
+    (path: string) => {
+      const index = projects.indexOf(path);
+      const next = projects.filter((item) => item !== path);
+      setOrder(next);
+      writeOrder(next);
+      void recent.remove(path);
+      return () => {
+        const restored = [...next];
+        restored.splice(Math.max(0, index), 0, path);
+        setOrder(restored);
+        writeOrder(restored);
+        void recent.restore(path);
+      };
+    },
+    [projects, recent],
+  );
 
   return { projects: visible, all: projects, move, remove };
 }
@@ -405,7 +541,15 @@ function ActivityRail() {
   const { projects, all, move, remove } = useProjectOrder(currentPath, openingPath);
   const groups = useGroups((state) => state.groups);
   const navRef = useRef<HTMLElement>(null);
-  const [drag, setDrag] = useState<{ from: number; startY: number; dy: number; active: boolean; geometry: RailGeometry; left: number; width: number } | null>(null);
+  const [drag, setDrag] = useState<{
+    from: number;
+    startY: number;
+    dy: number;
+    active: boolean;
+    geometry: RailGeometry;
+    left: number;
+    width: number;
+  } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const [picker, setPicker] = useState<{ path: string; at: { x: number; y: number } } | null>(null);
@@ -478,22 +622,24 @@ function ActivityRail() {
     });
   };
 
-  const openProject = useCallback((path: string, newWindow = false) => {
-    if (path === currentPath && !newWindow) {
-      navigate(`${repoBase(path)}/overview`);
-      return;
-    }
-    if (newWindow) {
-      void openRepoAt(path, navigate, { newWindow });
-      return;
-    }
-    void switchToProject(path, navigate);
-  }, [currentPath, navigate]);
+  const openProject = useCallback(
+    (path: string, newWindow = false) => {
+      if (path === currentPath && !newWindow) {
+        navigate(`${repoBase(path)}/overview`);
+        return;
+      }
+      if (newWindow) {
+        void openRepoAt(path, navigate, { newWindow });
+        return;
+      }
+      void switchToProject(path, navigate);
+    },
+    [currentPath, navigate],
+  );
 
   useEffect(() => {
     setProjectOpener(openProject);
   }, [openProject]);
-
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -524,7 +670,9 @@ function ActivityRail() {
     return () => window.removeEventListener('keydown', handler);
   }, [projects, currentPath, openProject]);
 
-  const drop = drag?.active ? planDrop(projects, groups, drag.geometry, drag.from, middle(drag.geometry.tiles[drag.from]) + drag.dy) : null;
+  const drop = drag?.active
+    ? planDrop(projects, groups, drag.geometry, drag.from, middle(drag.geometry.tiles[drag.from]) + drag.dy)
+    : null;
   const draggedPath = drag?.active ? projects[drag.from] : null;
   const view = drag?.active && drop ? previewDrop(projects, groups, drag.from, drop) : { projects, groups };
   const dropGroup = drop?.onto && drop.group && !drop.group.collapsed ? drop.group : null;
@@ -556,7 +704,15 @@ function ActivityRail() {
       boxes[box.dataset.groupId ?? ''] = { top: rect.top, bottom: rect.bottom };
     });
     const nav = navRef.current.getBoundingClientRect();
-    setDrag({ from: index, startY: event.clientY, dy: 0, active: false, geometry: { tiles, boxes }, left: nav.left, width: nav.width });
+    setDrag({
+      from: index,
+      startY: event.clientY,
+      dy: 0,
+      active: false,
+      geometry: { tiles, boxes },
+      left: nav.left,
+      width: nav.width,
+    });
   };
 
   const dragging = drag !== null;
@@ -612,7 +768,9 @@ function ActivityRail() {
         const path = projectsRef.current[current.from];
         const name = repoName(path);
         if (plan.onto) {
-          const message = plan.group ? `Added ${name} to ${plan.group.name}` : `Grouped ${name} with ${repoName(plan.onto)}`;
+          const message = plan.group
+            ? `Added ${name} to ${plan.group.name}`
+            : `Grouped ${name} with ${repoName(plan.onto)}`;
           changeGroups(groupWith(getGroups(), path, plan.onto), message, GROUPED_NOTE);
         } else if (plan.join) {
           changeGroups(joinGroup(getGroups(), path, plan.join.id), `Added ${name} to ${plan.join.name}`, GROUPED_NOTE);
@@ -645,7 +803,7 @@ function ActivityRail() {
       loading={path === openingPath}
       busy={busyRepos.has(path)}
       waiting={waitingRepos.has(path)}
-      changed={path === currentPath ? null : changedProjects[path] ?? null}
+      changed={path === currentPath ? null : (changedProjects[path] ?? null)}
       dragging={ghost}
       placeholder={!ghost && path === draggedPath}
       onPointerDown={handlePointerDown}
@@ -654,7 +812,7 @@ function ActivityRail() {
       menuTarget={menu?.path === path || picker?.path === path || editingPath === path}
       menusOpen={quiet}
       dropTarget={!ghost && drop?.onto === path}
-      dropHint={ghost ? drop?.hint ?? null : null}
+      dropHint={ghost ? (drop?.hint ?? null) : null}
       dropOnto={ghost && !!drop?.onto}
     />
   );
@@ -733,7 +891,10 @@ function ActivityRail() {
           <button
             onClick={openQuickOpen}
             aria-label="Open folder"
-            className={cn(tileBase, 'border border-dashed border-control-border text-text-muted hover:text-text hover:border-text-muted hover:bg-hover cursor-pointer')}
+            className={cn(
+              tileBase,
+              'border border-dashed border-control-border text-text-muted hover:text-text hover:border-text-muted hover:bg-hover cursor-pointer',
+            )}
           >
             <PlusIcon size="md" />
           </button>
@@ -786,24 +947,26 @@ function ActivityRail() {
       {picker && (
         <ContextMenu position={picker.at} onClose={() => setPicker(null)} width={240}>
           <MenuLabel>Group {repoName(picker.path)} with</MenuLabel>
-          {all.filter((path) => path !== picker.path).map((path) => {
-            const other = groupOf(groups, path);
-            return (
-              <MenuItem
-                key={path}
-                icon={<RepoBadge name={repoName(path)} path={path} className="w-4 h-4 rounded text-[8px]" />}
-                label={repoName(path)}
-                hint={other ? `in ${other.name}` : undefined}
-                onSelect={() => {
-                  const name = repoName(picker.path);
-                  setPicker(null);
-                  const next = groupWith(getGroups(), picker.path, path);
-                  const message = other ? `Added ${name} to ${other.name}` : `Grouped ${name} with ${repoName(path)}`;
-                  changeGroups(next, message, GROUPED_NOTE);
-                }}
-              />
-            );
-          })}
+          {all
+            .filter((path) => path !== picker.path)
+            .map((path) => {
+              const other = groupOf(groups, path);
+              return (
+                <MenuItem
+                  key={path}
+                  icon={<RepoBadge name={repoName(path)} path={path} className="w-4 h-4 rounded text-[8px]" />}
+                  label={repoName(path)}
+                  hint={other ? `in ${other.name}` : undefined}
+                  onSelect={() => {
+                    const name = repoName(picker.path);
+                    setPicker(null);
+                    const next = groupWith(getGroups(), picker.path, path);
+                    const message = other ? `Added ${name} to ${other.name}` : `Grouped ${name} with ${repoName(path)}`;
+                    changeGroups(next, message, GROUPED_NOTE);
+                  }}
+                />
+              );
+            })}
         </ContextMenu>
       )}
       {groupMenu && (
@@ -851,7 +1014,10 @@ function GroupBox(props: {
       data-group-id={group.id}
       onContextMenu={openMenu}
       style={colorStyle(groupColor(group))}
-      className={cn('flex flex-col items-center gap-1.5 w-11 pb-1 rounded-[13px] project-wash', highlighted && 'ring-2 ring-focus')}
+      className={cn(
+        'flex flex-col items-center gap-1.5 w-11 pb-1 rounded-[13px] project-wash',
+        highlighted && 'ring-2 ring-focus',
+      )}
     >
       <div className="group relative w-full flex justify-center">
         <button
@@ -867,7 +1033,10 @@ function GroupBox(props: {
           {emoji ?? group.name}
         </button>
         {!menusOpen && (
-          <RailTooltip title={`${emoji ? `${emoji} ` : ''}${group.name} · ${group.paths.length} projects`} detail="Agents can work across all of them · drag a project in or out · click to collapse" />
+          <RailTooltip
+            title={`${emoji ? `${emoji} ` : ''}${group.name} · ${group.paths.length} projects`}
+            detail="Agents can work across all of them · drag a project in or out · click to collapse"
+          />
         )}
       </div>
       {children}
@@ -892,45 +1061,80 @@ function StackTile(props: {
   onPointerDown: (event: React.PointerEvent<HTMLButtonElement>, index: number) => void;
   onExpand: () => void;
 }) {
-  const { group, members, openPath, index, highlighted, dropTarget, busy, waiting, changed, dragging, placeholder, menusOpen, onPointerDown, onExpand } = props;
+  const {
+    group,
+    members,
+    openPath,
+    index,
+    highlighted,
+    dropTarget,
+    busy,
+    waiting,
+    changed,
+    dragging,
+    placeholder,
+    menusOpen,
+    onPointerDown,
+    onExpand,
+  } = props;
   const names = members.map((member) => (member === openPath ? `${repoName(member)} (open)` : repoName(member)));
   const emoji = groupEmoji(group);
 
   return (
-    <div data-rail-tile={dragging ? undefined : true} data-flip={dragging ? undefined : `group:${group.id}`} className="group relative w-full flex justify-center">
-      {placeholder ? <DropGap /> : (
-      <>
-      <button
-        style={colorStyle(groupColor(group))}
-        onPointerDown={(event) => onPointerDown(event, index)}
-        onClick={onExpand}
-        aria-label={`${group.name} group: ${names.join(', ')}. Expand`}
-        aria-current={openPath ? 'page' : undefined}
-        className={cn(
-          tileBase,
-          'text-[12px] font-semibold tracking-wide touch-none',
-          openPath ? 'project-tint-strong ring-2 ring-inset ring-(--project)' : 'project-tint hover:project-tint-strong',
-          dragging ? 'cursor-grabbing opacity-90 shadow-lg' : 'cursor-pointer',
-          (highlighted || dropTarget) && 'ring-2 ring-focus ring-offset-2 ring-offset-frame',
-          dropTarget && 'scale-110',
-        )}
-      >
-        {emoji ? <span className="text-[18px] leading-none">{emoji}</span> : repoInitials(group.name)}
-        <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full project-solid text-[9px] leading-4 font-bold text-center ring-2 ring-frame">
-          {members.length}
-        </span>
-        {waiting && <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-modified ring-2 ring-frame" title="Waiting for your approval" />}
-        {busy && !waiting && <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-claude ring-2 ring-frame" title="An agent is working here" />}
-        {changed && !busy && !waiting && <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-frame" />}
-      </button>
-      {!dragging && !menusOpen && (
-        <RailTooltip
-          title={`${emoji ? `${emoji} ` : ''}${group.name} · ${members.length} projects`}
-          detail={`${names.join(', ')} · click to expand · right-click for more`}
-          shortcut={index < 9 ? `${modKey}${index + 1}` : null}
-        />
-      )}
-      </>
+    <div
+      data-rail-tile={dragging ? undefined : true}
+      data-flip={dragging ? undefined : `group:${group.id}`}
+      className="group relative w-full flex justify-center"
+    >
+      {placeholder ? (
+        <DropGap />
+      ) : (
+        <>
+          <button
+            style={colorStyle(groupColor(group))}
+            onPointerDown={(event) => onPointerDown(event, index)}
+            onClick={onExpand}
+            aria-label={`${group.name} group: ${names.join(', ')}. Expand`}
+            aria-current={openPath ? 'page' : undefined}
+            className={cn(
+              tileBase,
+              'text-[12px] font-semibold tracking-wide touch-none',
+              openPath
+                ? 'project-tint-strong ring-2 ring-inset ring-(--project)'
+                : 'project-tint hover:project-tint-strong',
+              dragging ? 'cursor-grabbing opacity-90 shadow-lg' : 'cursor-pointer',
+              (highlighted || dropTarget) && 'ring-2 ring-focus ring-offset-2 ring-offset-frame',
+              dropTarget && 'scale-110',
+            )}
+          >
+            {emoji ? <span className="text-[18px] leading-none">{emoji}</span> : repoInitials(group.name)}
+            <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full project-solid text-[9px] leading-4 font-bold text-center ring-2 ring-frame">
+              {members.length}
+            </span>
+            {waiting && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-modified ring-2 ring-frame"
+                title="Waiting for your approval"
+              />
+            )}
+            {busy && !waiting && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-claude ring-2 ring-frame"
+                title="An agent is working here"
+              />
+            )}
+            {changed && !busy && !waiting && (
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-frame" />
+            )}
+          </button>
+          {!dragging && !menusOpen && (
+            <RailTooltip
+              title={`${emoji ? `${emoji} ` : ''}${group.name} · ${members.length} projects`}
+              detail={`${names.join(', ')} · click to expand · right-click for more`}
+              shortcut={index < 9 ? `${modKey}${index + 1}` : null}
+            />
+          )}
+        </>
       )}
     </div>
   );
@@ -943,7 +1147,12 @@ function ProjectColorSwatches(props: { path: string }) {
   return <ColorSwatches value={color.id} onPick={(id) => setProjectColor(path, id)} className="px-2.5" />;
 }
 
-function GroupMenu(props: { group: ProjectGroup | null; at: { x: number; y: number }; onClose: () => void; onEdit: (group: ProjectGroup) => void }) {
+function GroupMenu(props: {
+  group: ProjectGroup | null;
+  at: { x: number; y: number };
+  onClose: () => void;
+  onEdit: (group: ProjectGroup) => void;
+}) {
   const { group, at, onClose, onEdit } = props;
 
   if (!group) {
@@ -963,12 +1172,22 @@ function GroupMenu(props: { group: ProjectGroup | null; at: { x: number; y: numb
       />
       <MenuItem icon={<PencilIcon size="sm" />} label="Edit group…" onSelect={run(() => onEdit(group))} />
       <MenuSeparator />
-      <ColorSwatches value={groupColor(group).id} onPick={(id) => setGroups(styleGroup(getGroups(), group.id, { color: id }))} className="px-2.5" />
+      <ColorSwatches
+        value={groupColor(group).id}
+        onPick={(id) => setGroups(styleGroup(getGroups(), group.id, { color: id }))}
+        className="px-2.5"
+      />
       <MenuSeparator />
       <MenuItem
         icon={<XIcon size="sm" />}
         label="Ungroup"
-        onSelect={run(() => changeGroups(ungroup(getGroups(), group.id), `Ungrouped ${group.name}`, 'The projects stay on the rail. Agents no longer read them together.'))}
+        onSelect={run(() =>
+          changeGroups(
+            ungroup(getGroups(), group.id),
+            `Ungrouped ${group.name}`,
+            'The projects stay on the rail. Agents no longer read them together.',
+          ),
+        )}
       />
     </ContextMenu>
   );
@@ -991,7 +1210,23 @@ function ProjectMenuItems(props: {
   onPickGroup: () => void;
   onEditProject: () => void;
 }) {
-  const { path, current, editor, index, count, onClose, onOpen, onMove, onRemove, group, groups, canGroup, onEditGroup, onPickGroup, onEditProject } = props;
+  const {
+    path,
+    current,
+    editor,
+    index,
+    count,
+    onClose,
+    onOpen,
+    onMove,
+    onRemove,
+    group,
+    groups,
+    canGroup,
+    onEditGroup,
+    onPickGroup,
+    onEditProject,
+  } = props;
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -1000,31 +1235,84 @@ function ProjectMenuItems(props: {
   return (
     <>
       <MenuLabel>{repoName(path)}</MenuLabel>
-      <MenuItem icon={<FolderOpenIcon size="sm" />} label="Open" disabled={current} onSelect={run(() => onOpen(false))} />
-      <MenuItem icon={<ExternalLinkIcon size="sm" />} label="Open in new window" hint={`${clickModKey}-click`} onSelect={run(() => onOpen(true))} />
+      <MenuItem
+        icon={<FolderOpenIcon size="sm" />}
+        label="Open"
+        disabled={current}
+        onSelect={run(() => onOpen(false))}
+      />
+      <MenuItem
+        icon={<ExternalLinkIcon size="sm" />}
+        label="Open in new window"
+        hint={`${clickModKey}-click`}
+        onSelect={run(() => onOpen(true))}
+      />
       <MenuSeparator />
-      <MenuItem icon={<RevealIcon size="sm" />} label={`Reveal in ${fileManagerName}`} onSelect={run(() => { revealItemInDir(path).catch(() => undefined); })} />
+      <MenuItem
+        icon={<RevealIcon size="sm" />}
+        label={`Reveal in ${fileManagerName}`}
+        onSelect={run(() => {
+          revealItemInDir(path).catch(() => undefined);
+        })}
+      />
       <MenuItem
         icon={<EditorIcon size="sm" />}
         label={`Open in ${editor}`}
-        onSelect={run(() => { tauri.openInEditor(path, '').catch((error) => toast.error('Could not open the editor', { description: tauri.errorMessage(error) })); })}
+        onSelect={run(() => {
+          tauri
+            .openInEditor(path, '')
+            .catch((error) => toast.error('Could not open the editor', { description: tauri.errorMessage(error) }));
+        })}
       />
-      <MenuItem icon={<TerminalIcon size="sm" />} label="Open in Terminal" onSelect={run(() => { openPath(path, 'Terminal').catch(() => undefined); })} />
-      <MenuItem icon={<CopyIcon size="sm" />} label="Copy path" onSelect={run(() => { void navigator.clipboard.writeText(path); toast.success('Path copied'); })} />
+      <MenuItem
+        icon={<TerminalIcon size="sm" />}
+        label="Open in Terminal"
+        onSelect={run(() => {
+          openPath(path, 'Terminal').catch(() => undefined);
+        })}
+      />
+      <MenuItem
+        icon={<CopyIcon size="sm" />}
+        label="Copy path"
+        onSelect={run(() => {
+          void navigator.clipboard.writeText(path);
+          toast.success('Path copied');
+        })}
+      />
       <MenuSeparator />
-      <MenuItem icon={<ArrowUpIcon size="sm" />} label="Move up" disabled={index <= 0} onSelect={run(() => onMove(-1))} />
-      <MenuItem icon={<ArrowDownIcon size="sm" />} label="Move down" disabled={index < 0 || index >= count - 1} onSelect={run(() => onMove(1))} />
+      <MenuItem
+        icon={<ArrowUpIcon size="sm" />}
+        label="Move up"
+        disabled={index <= 0}
+        onSelect={run(() => onMove(-1))}
+      />
+      <MenuItem
+        icon={<ArrowDownIcon size="sm" />}
+        label="Move down"
+        disabled={index < 0 || index >= count - 1}
+        onSelect={run(() => onMove(1))}
+      />
       <MenuSeparator />
       <MenuItem icon={<PencilIcon size="sm" />} label="Edit project…" onSelect={run(onEditProject)} />
       <ProjectColorSwatches path={path} />
       <MenuSeparator />
-      <GroupMenuItems path={path} group={group} groups={groups} canGroup={canGroup} run={run} onEditGroup={onEditGroup} onPickGroup={onPickGroup} />
+      <GroupMenuItems
+        path={path}
+        group={group}
+        groups={groups}
+        canGroup={canGroup}
+        run={run}
+        onEditGroup={onEditGroup}
+        onPickGroup={onPickGroup}
+      />
       <button
         role="menuitem"
         onClick={run(onRemove)}
         className="flex items-start gap-2.5 w-full px-2.5 py-1.5 rounded-md text-left hover:bg-deleted/10 cursor-pointer"
       >
-        <span className="flex w-4 justify-center pt-0.5 text-deleted"><XIcon size="sm" /></span>
+        <span className="flex w-4 justify-center pt-0.5 text-deleted">
+          <XIcon size="sm" />
+        </span>
         <span className="min-w-0">
           <span className="block text-[13px] text-deleted">Remove from sidebar</span>
           <span className="block text-[11px] text-text-muted">Keeps the folder and its comments</span>
@@ -1049,7 +1337,11 @@ function GroupMenuItems(props: {
   if (group) {
     return (
       <>
-        <MenuItem icon={<PencilIcon size="sm" />} label={`Edit ${group.name} group…`} onSelect={run(() => onEditGroup(group))} />
+        <MenuItem
+          icon={<PencilIcon size="sm" />}
+          label={`Edit ${group.name} group…`}
+          onSelect={run(() => onEditGroup(group))}
+        />
         <MenuItem
           icon={<XIcon size="sm" />}
           label={`Remove from ${group.name}`}
@@ -1069,7 +1361,13 @@ function GroupMenuItems(props: {
           key={other.id}
           icon={<LinkIcon size="sm" />}
           label={`Add to ${other.name}`}
-          onSelect={run(() => changeGroups(joinGroup(getGroups(), path, other.id), `Added ${name} to ${other.name}`, 'An agent working in any of its projects can now read the others.'))}
+          onSelect={run(() =>
+            changeGroups(
+              joinGroup(getGroups(), path, other.id),
+              `Added ${name} to ${other.name}`,
+              'An agent working in any of its projects can now read the others.',
+            ),
+          )}
         />
       ))}
       <MenuItem icon={<PlusIcon size="sm" />} label="Group with…" onSelect={run(onPickGroup)} />

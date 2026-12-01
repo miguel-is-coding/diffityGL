@@ -64,7 +64,10 @@ function WhatsNewBody() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[10vh] font-sans" onMouseDown={closeWhatsNew}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[10vh] font-sans"
+      onMouseDown={closeWhatsNew}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -73,7 +76,10 @@ function WhatsNewBody() {
         tabIndex={-1}
         onKeyDown={handleKey}
         onMouseDown={(event) => event.stopPropagation()}
-        className={cn('mx-4 flex max-h-[78vh] w-[600px] max-w-full flex-col overflow-hidden rounded-xl bg-overlay text-text ring-1 ring-overlay-border outline-none', read.kind === 'loading' && 'h-[78vh]')}
+        className={cn(
+          'mx-4 flex max-h-[78vh] w-[600px] max-w-full flex-col overflow-hidden rounded-xl bg-overlay text-text ring-1 ring-overlay-border outline-none',
+          read.kind === 'loading' && 'h-[78vh]',
+        )}
       >
         <div className="flex items-center gap-2.5 border-b border-overlay-border px-4 py-2.5">
           <BrandLogo className="h-5 w-5 shrink-0" />
@@ -125,7 +131,10 @@ function WhatsNewBody() {
                 <ul>
                   {release.items.map((item) => (
                     <li key={item} className="flex gap-2.5 pb-1.5 text-[13px] leading-5 text-text select-text">
-                      <span className="mt-2 h-[5px] w-[5px] shrink-0 rounded-full bg-text-muted/60" aria-hidden="true" />
+                      <span
+                        className="mt-2 h-[5px] w-[5px] shrink-0 rounded-full bg-text-muted/60"
+                        aria-hidden="true"
+                      />
                       <span className="min-w-0">
                         <InlineText text={item} />
                       </span>

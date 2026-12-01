@@ -43,7 +43,9 @@ export function linkedEditTracker(projects: LinkedProject[]) {
     }
     call.status = event.status;
     call.kind = event.kind ?? call.kind;
-    event.locations?.forEach((file) => call.files.add(file));
+    event.locations?.forEach((file) => {
+      call.files.add(file);
+    });
   };
 
   const changes = (): LinkedChange[] => {

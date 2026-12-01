@@ -42,7 +42,9 @@ export function AgentsCard() {
         <SparkleIcon className="w-4 h-4 mt-0.5 shrink-0 text-claude" />
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-medium text-text">No coding agent found</div>
-          <p className="mt-0.5 text-xs text-text-secondary">Diffity works without one. To have an agent review diffs and fix comments, install one and sign in:</p>
+          <p className="mt-0.5 text-xs text-text-secondary">
+            Diffity works without one. To have an agent review diffs and fix comments, install one and sign in:
+          </p>
           <ul className="mt-1.5 flex flex-col gap-1">
             {AGENTS.map((agent) => (
               <li key={agent.id} className="text-xs text-text-secondary">
@@ -50,7 +52,10 @@ export function AgentsCard() {
               </li>
             ))}
           </ul>
-          <button onClick={() => openSettingsAt('agents')} className="mt-2 text-xs text-text-secondary underline decoration-text-muted/50 underline-offset-2 hover:text-text cursor-pointer">
+          <button
+            onClick={() => openSettingsAt('agents')}
+            className="mt-2 text-xs text-text-secondary underline decoration-text-muted/50 underline-offset-2 hover:text-text cursor-pointer"
+          >
             Agent settings
           </button>
         </div>

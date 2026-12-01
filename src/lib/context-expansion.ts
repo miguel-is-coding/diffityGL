@@ -81,7 +81,7 @@ export function createContextLines(
   fileLines: string[],
   oldStart: number,
   oldEnd: number,
-  newOffset: number
+  newOffset: number,
 ): DiffLine[] {
   const lines: DiffLine[] = [];
   for (let i = oldStart; i <= oldEnd; i++) {
@@ -99,7 +99,7 @@ export function createContextLines(
 export function getExpandRange(
   gap: ExpandableGap,
   direction: 'up' | 'down' | 'all',
-  alreadyExpanded: { fromTop: number; fromBottom: number }
+  alreadyExpanded: { fromTop: number; fromBottom: number },
 ): { oldStart: number; oldEnd: number } | null {
   const remainingStart = gap.oldStart + alreadyExpanded.fromTop;
   const remainingEnd = gap.oldEnd - alreadyExpanded.fromBottom;

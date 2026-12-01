@@ -18,7 +18,9 @@ const RESET_PREFIXES = [...LOCAL_PREFIXES, 'diffity-recent-files:'];
 
 function forgetLocalData(prefixes: string[], repoPath: string | null) {
   try {
-    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter((key): key is string => !!key);
+    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(
+      (key): key is string => !!key,
+    );
     for (const key of keys) {
       if (prefixes.some((prefix) => key.startsWith(prefix)) && (repoPath === null || key.includes(repoPath))) {
         localStorage.removeItem(key);
@@ -62,7 +64,9 @@ function DataList(props: { title: string; items: string[]; tone: 'removed' | 'ke
       <div className="mb-1 text-xs font-medium text-text">{title}</div>
       <ul className="flex flex-col gap-0.5 pl-4 text-xs leading-5 text-text-secondary list-disc marker:text-text-muted">
         {items.map((item) => (
-          <li key={item} className={cn(tone === 'removed' && 'marker:text-deleted/70')}>{item}</li>
+          <li key={item} className={cn(tone === 'removed' && 'marker:text-deleted/70')}>
+            {item}
+          </li>
         ))}
       </ul>
     </div>
@@ -110,8 +114,14 @@ function DataDialog(props: DataDialogProps) {
         }
       }}
     >
-      <div role="alertdialog" aria-labelledby="data-dialog-title" className="mx-4 w-full max-w-md rounded-xl bg-overlay p-5 ring-1 ring-overlay-border">
-        <h3 id="data-dialog-title" className="mb-1 text-sm font-semibold text-text">{title}</h3>
+      <div
+        role="alertdialog"
+        aria-labelledby="data-dialog-title"
+        className="mx-4 w-full max-w-md rounded-xl bg-overlay p-5 ring-1 ring-overlay-border"
+      >
+        <h3 id="data-dialog-title" className="mb-1 text-sm font-semibold text-text">
+          {title}
+        </h3>
         <div className="mb-4 text-[13px] leading-relaxed text-text-secondary">{intro}</div>
         <div className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary px-3.5 py-3">
           <DataList title="Deleted" items={removed} tone="removed" />
@@ -194,7 +204,9 @@ export function DataPane() {
     try {
       await tauri.resetAllData();
       await afterDelete(null);
-      toast.success('Diffity was reset', { description: 'Comments, chats and recent projects are gone. Your settings were kept.' });
+      toast.success('Diffity was reset', {
+        description: 'Comments, chats and recent projects are gone. Your settings were kept.',
+      });
       setResetting(false);
     } catch (error) {
       toast.error('Could not reset Diffity', { description: tauri.errorMessage(error) });
@@ -207,17 +219,25 @@ export function DataPane() {
     <PreferencesPane>
       <PreferencesGroup label="Projects">
         <p className="pt-1.5 pb-1 text-[11.5px] leading-snug text-text-muted">
-          Diffity keeps comments, reviews and agent chats on this Mac, per project. Clearing a project deletes them here only.
+          Diffity keeps comments, reviews and agent chats on this Mac, per project. Clearing a project deletes them here
+          only.
         </p>
         {isLoading && <div className="py-2.5 text-xs text-text-muted">Loading…</div>}
-        {!isLoading && withData.length === 0 && <div className="py-2.5 text-xs text-text-muted">No comments or chats stored yet.</div>}
+        {!isLoading && withData.length === 0 && (
+          <div className="py-2.5 text-xs text-text-muted">No comments or chats stored yet.</div>
+        )}
         {withData.map((project) => {
           const running = busyRepos.has(project.repoPath);
           return (
-            <div key={project.repoPath} className="flex items-center gap-3 border-t border-border-muted py-2.5 first-of-type:border-t-0">
+            <div
+              key={project.repoPath}
+              className="flex items-center gap-3 border-t border-border-muted py-2.5 first-of-type:border-t-0"
+            >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[13px] text-text">{project.name}</span>
-                <span className="truncate font-mono text-[11px] text-text-muted" title={project.repoPath}>{project.repoPath}</span>
+                <span className="truncate font-mono text-[11px] text-text-muted" title={project.repoPath}>
+                  {project.repoPath}
+                </span>
               </div>
               <span className="shrink-0 text-xs text-text-secondary tabular-nums">{summary(project)}</span>
               <SettingsButton
@@ -253,7 +273,12 @@ export function DataPane() {
       {clearing && (
         <DataDialog
           title={`Clear ${clearing.name}?`}
-          intro={<>Deletes {summary(clearing)} stored for <span className="font-mono text-xs text-text">{clearing.repoPath}</span>.</>}
+          intro={
+            <>
+              Deletes {summary(clearing)} stored for{' '}
+              <span className="font-mono text-xs text-text">{clearing.repoPath}</span>.
+            </>
+          }
           removed={REMOVED}
           confirmLabel="Clear project"
           busy={busy}

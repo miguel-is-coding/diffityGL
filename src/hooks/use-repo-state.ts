@@ -1,7 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import * as tauri from '../lib/tauri';
-import { fetchCommits, fetchGitHubDetails, getRepoPath, parseGitHubRemote, toGitHubDetails, type GitHubDetails } from '../lib/api';
+import {
+  fetchCommits,
+  fetchGitHubDetails,
+  getRepoPath,
+  parseGitHubRemote,
+  toGitHubDetails,
+  type GitHubDetails,
+} from '../lib/api';
 import type { Branch, PullRequest } from '../lib/types';
 import { prBaseFor, viewedPrNumber } from '../lib/pr-ref';
 import { useCurrentViewRef } from './use-current-view';
@@ -74,7 +81,11 @@ export function useGitHubPr() {
     staleTime: 60_000,
     retry: false,
   });
-  return { details: query.data ?? null, loading: remotePending || (hasRemote && (status.isPending || query.isLoading)), hasRemote };
+  return {
+    details: query.data ?? null,
+    loading: remotePending || (hasRemote && (status.isPending || query.isLoading)),
+    hasRemote,
+  };
 }
 
 export function useViewedPr(number: number | null) {
@@ -87,12 +98,19 @@ export function useViewedPr(number: number | null) {
   });
 }
 
-export function useDiffPr(diffRef?: string | null): { details: GitHubDetails | null; loading: boolean; viewing: boolean } {
+export function useDiffPr(diffRef?: string | null): {
+  details: GitHubDetails | null;
+  loading: boolean;
+  viewing: boolean;
+} {
   const routeRef = useCurrentViewRef();
   const number = viewedPrNumber(diffRef === undefined ? routeRef : diffRef);
   const branchPr = useGitHubPr();
   const viewed = useViewedPr(number);
-  const viewedDetails = useMemo(() => (viewed.data ? { ...toGitHubDetails(viewed.data), viewing: true } : null), [viewed.data]);
+  const viewedDetails = useMemo(
+    () => (viewed.data ? { ...toGitHubDetails(viewed.data), viewing: true } : null),
+    [viewed.data],
+  );
   if (number === null) {
     return { details: branchPr.details, loading: branchPr.loading, viewing: false };
   }
@@ -164,7 +182,11 @@ export function usePrLookupExpected(): boolean {
   if (remotePending || !status) {
     return true;
   }
-  return hasRemote && auth?.authenticated !== false && expectsPullRequest(`${getRepoPath()}\n${status.branch ?? ''}`, status.branch, status.upstream);
+  return (
+    hasRemote &&
+    auth?.authenticated !== false &&
+    expectsPullRequest(`${getRepoPath()}\n${status.branch ?? ''}`, status.branch, status.upstream)
+  );
 }
 
 /** The checked-out PR is yours (you authored it), so review comments are notes for Claude rather than a GitHub review. */
@@ -197,8 +219,18 @@ export function useWorktrees() {
 
 /** In a fork, `upstream` holds the real base; your fork's `origin` copy can be stale. */
 const BASE_CANDIDATES = [
-  'upstream/main', 'upstream/master', 'origin/main', 'origin/master', 'main', 'master',
-  'upstream/develop', 'origin/develop', 'develop', 'upstream/trunk', 'origin/trunk', 'trunk',
+  'upstream/main',
+  'upstream/master',
+  'origin/main',
+  'origin/master',
+  'main',
+  'master',
+  'upstream/develop',
+  'origin/develop',
+  'develop',
+  'upstream/trunk',
+  'origin/trunk',
+  'trunk',
 ];
 
 export function guessBaseBranch(branches: Branch[], current: string | null): string | null {
@@ -216,7 +248,10 @@ export function guessBaseBranch(branches: Branch[], current: string | null): str
 }
 
 /** The trunk the current branch builds on: the PR base, else main/master (prefers `upstream`, then `origin`). */
-export function useTrunkBranch(pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null, current: string | null): string | null {
+export function useTrunkBranch(
+  pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null,
+  current: string | null,
+): string | null {
   const { data: branches } = useBranches();
   if (pr) {
     return prBaseFor(pr);
@@ -231,7 +266,10 @@ export function useTrunkBranch(pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> |
  * Base branch to compare the current branch against: the PR base, else the local branch it was built on (the one
  * below it in a stack), else the trunk. `pending` while the branch below is still being looked up.
  */
-export function useBaseBranchState(pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null, current: string | null): { base: string | null; trunk: string | null; pending: boolean } {
+export function useBaseBranchState(
+  pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null,
+  current: string | null,
+): { base: string | null; trunk: string | null; pending: boolean } {
   const trunk = useTrunkBranch(pr, current);
   const lookup = !pr && !!trunk;
   const parent = useQuery({
@@ -250,7 +288,10 @@ export function useBaseBranchState(pr: Pick<PullRequest, 'baseRef' | 'baseRemote
   return { base: parent.data ?? trunk, trunk, pending: false };
 }
 
-export function useBaseBranch(pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null, current: string | null): string | null {
+export function useBaseBranch(
+  pr: Pick<PullRequest, 'baseRef' | 'baseRemote'> | null,
+  current: string | null,
+): string | null {
   return useBaseBranchState(pr, current).base;
 }
 

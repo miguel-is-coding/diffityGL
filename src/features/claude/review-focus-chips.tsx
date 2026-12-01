@@ -8,7 +8,16 @@ import { buttonClaudeSolid, buttonGhost, inputField } from '../../components/ui/
 import { ContextMenu, MenuItem, MenuSeparator } from '../../components/ui/popover';
 import { GrowingTextarea } from '../../components/ui/growing-textarea';
 import { PencilIcon, PlusIcon, TrashIcon, UndoIcon } from '../../components/ui/icon';
-import { BUILT_IN_INSTRUCTIONS, REVIEW_FOCUSES, focusesForRepo, isBuiltIn, nameProblem, overrideFor, useCustomFocuses, type CustomFocus } from './review-focuses';
+import {
+  BUILT_IN_INSTRUCTIONS,
+  REVIEW_FOCUSES,
+  focusesForRepo,
+  isBuiltIn,
+  nameProblem,
+  overrideFor,
+  useCustomFocuses,
+  type CustomFocus,
+} from './review-focuses';
 
 interface FocusChipsProps {
   repoPath: string;
@@ -25,7 +34,9 @@ interface ChipMenu {
 const chipClass = (active: boolean) =>
   cn(
     'h-6 px-2.5 rounded-full border text-xs transition-colors cursor-pointer select-none',
-    active ? 'border-claude/40 bg-claude/12 text-claude font-medium' : 'border-control-border bg-raised text-text-secondary hover:text-text',
+    active
+      ? 'border-claude/40 bg-claude/12 text-claude font-medium'
+      : 'border-control-border bg-raised text-text-secondary hover:text-text',
   );
 
 /** The built-in focus chips and the user's own; + writes a new one, and right-click edits any of them. */
@@ -44,12 +55,21 @@ export function FocusChips(props: FocusChipsProps) {
   // A built-in chip opens as its own instructions, or the default ones until it's edited.
   const focusFor = (name: string): CustomFocus | null => {
     if (isBuiltIn(name)) {
-      return overrideFor(shown, name) ?? { id: crypto.randomUUID(), name, instructions: BUILT_IN_INSTRUCTIONS[name], repoPath: null, builtIn: true };
+      return (
+        overrideFor(shown, name) ?? {
+          id: crypto.randomUUID(),
+          name,
+          instructions: BUILT_IN_INSTRUCTIONS[name],
+          repoPath: null,
+          builtIn: true,
+        }
+      );
     }
     return custom.find((focus) => focus.name === name) ?? null;
   };
 
-  const failed = (what: string) => (error: unknown) => toast.error(`Could not ${what} the focus`, { description: errorMessage(error) });
+  const failed = (what: string) => (error: unknown) =>
+    toast.error(`Could not ${what} the focus`, { description: errorMessage(error) });
 
   const save = (focus: CustomFocus) => {
     setEditing(null);
@@ -101,7 +121,9 @@ export function FocusChips(props: FocusChipsProps) {
   return (
     <>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Focus areas">
-        {REVIEW_FOCUSES.map((name) => chip(name, overrideFor(shown, name)?.instructions ?? BUILT_IN_INSTRUCTIONS[name]))}
+        {REVIEW_FOCUSES.map((name) =>
+          chip(name, overrideFor(shown, name)?.instructions ?? BUILT_IN_INSTRUCTIONS[name]),
+        )}
         {custom.map((focus) => chip(focus.name, focus.instructions))}
         <button
           type="button"
@@ -173,7 +195,9 @@ function FocusDialog(props: FocusDialogProps) {
   const [instructions, setInstructions] = useState(focus.instructions);
   const [thisRepo, setThisRepo] = useState(focus.repoPath !== null);
   const [touched, setTouched] = useState(false);
-  const problem = (builtIn ? null : nameProblem(name, shown, focus.id)) ?? (instructions.trim() ? null : 'Say what the review should look for');
+  const problem =
+    (builtIn ? null : nameProblem(name, shown, focus.id)) ??
+    (instructions.trim() ? null : 'Say what the review should look for');
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -191,7 +215,12 @@ function FocusDialog(props: FocusDialogProps) {
     if (problem) {
       return;
     }
-    onSave({ ...focus, name: builtIn ? focus.name : name.trim(), instructions: instructions.trim(), repoPath: thisRepo ? repoPath : null });
+    onSave({
+      ...focus,
+      name: builtIn ? focus.name : name.trim(),
+      instructions: instructions.trim(),
+      repoPath: thisRepo ? repoPath : null,
+    });
   };
 
   return createPortal(
@@ -202,7 +231,8 @@ function FocusDialog(props: FocusDialogProps) {
         className="flex flex-col gap-3 w-full max-w-md mx-4 p-5 rounded-xl bg-overlay ring-1 ring-overlay-border font-sans"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
-          const submit = event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.target instanceof HTMLInputElement);
+          const submit =
+            event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.target instanceof HTMLInputElement);
           if (submit) {
             event.preventDefault();
             save();
@@ -210,9 +240,13 @@ function FocusDialog(props: FocusDialogProps) {
         }}
       >
         <div>
-          <h3 className="text-sm font-semibold text-text">{builtIn || saved ? `Edit ${focus.name}` : 'New review focus'}</h3>
+          <h3 className="text-sm font-semibold text-text">
+            {builtIn || saved ? `Edit ${focus.name}` : 'New review focus'}
+          </h3>
           <p className="mt-0.5 text-xs leading-5 text-text-secondary">
-            {builtIn ? 'What reviews look for when this chip is on.' : 'A chip next to the built-in ones. Its instructions go into the review when it’s on.'}
+            {builtIn
+              ? 'What reviews look for when this chip is on.'
+              : 'A chip next to the built-in ones. Its instructions go into the review when it’s on.'}
           </p>
         </div>
         {!builtIn && (
@@ -240,13 +274,22 @@ function FocusDialog(props: FocusDialogProps) {
         />
         {!builtIn && (
           <label className="inline-flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
-            <input type="checkbox" checked={thisRepo} onChange={(event) => setThisRepo(event.target.checked)} className="accent-claude cursor-pointer" />
+            <input
+              type="checkbox"
+              checked={thisRepo}
+              onChange={(event) => setThisRepo(event.target.checked)}
+              className="accent-claude cursor-pointer"
+            />
             Only in this repository
           </label>
         )}
         <div className="flex items-center gap-2 pt-1">
           {saved && (
-            <button type="button" onClick={onDrop} className={cn(buttonGhost, builtIn ? '' : 'text-deleted hover:text-deleted')}>
+            <button
+              type="button"
+              onClick={onDrop}
+              className={cn(buttonGhost, builtIn ? '' : 'text-deleted hover:text-deleted')}
+            >
               {builtIn ? 'Reset to default' : 'Delete'}
             </button>
           )}

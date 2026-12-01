@@ -1,17 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  useQuery,
-  useSuspenseQuery,
-  useQueryClient,
-  keepPreviousData,
-} from '@tanstack/react-query';
-import {
-  treePathsOptions,
-  treeInfoOptions,
-  treeFileContentOptions,
-  treeEntriesOptions,
-} from '../../queries/tree';
+import { useQuery, useSuspenseQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { treePathsOptions, treeInfoOptions, treeFileContentOptions, treeEntriesOptions } from '../../queries/tree';
 import { useTheme } from '../../hooks/use-theme';
 import { useReviewDataReady, useReviewThreads } from '../../hooks/use-review-threads';
 import { useCommentActions } from '../../hooks/use-comment-actions';
@@ -56,9 +46,7 @@ import { useGitHubPr } from '../../hooks/use-repo-state';
 import { TreePrContext } from './tree-source';
 
 function formatTreeThreadsForCopy(threads: CommentThread[]): string {
-  const unresolvedThreads = threads.filter(
-    (t) => !isThreadResolved(t) && t.filePath !== GENERAL_THREAD_FILE_PATH,
-  );
+  const unresolvedThreads = threads.filter((t) => !isThreadResolved(t) && t.filePath !== GENERAL_THREAD_FILE_PATH);
   if (unresolvedThreads.length === 0) {
     return '';
   }
@@ -68,14 +56,10 @@ function formatTreeThreadsForCopy(threads: CommentThread[]): string {
   for (const thread of unresolvedThreads) {
     if (thread.filePath.startsWith('__path__:')) {
       const pathLabel = thread.filePath.slice('__path__:'.length);
-      parts.push(
-        `## Comment on ${pathLabel === '__root__' ? 'root' : pathLabel}`,
-      );
+      parts.push(`## Comment on ${pathLabel === '__root__' ? 'root' : pathLabel}`);
     } else {
       const lineRange =
-        thread.startLine === thread.endLine
-          ? `${thread.startLine}`
-          : `${thread.startLine}-${thread.endLine}`;
+        thread.startLine === thread.endLine ? `${thread.startLine}` : `${thread.startLine}-${thread.endLine}`;
       parts.push(`## ${thread.filePath}:${lineRange}`);
     }
 
@@ -92,8 +76,7 @@ function formatTreeThreadsForCopy(threads: CommentThread[]): string {
       if (singleAuthor) {
         parts.push(comment.body);
       } else {
-        const authorName =
-          comment.author.name === 'You' ? 'User' : comment.author.name;
+        const authorName = comment.author.name === 'You' ? 'User' : comment.author.name;
         parts.push(`**${authorName}:** ${comment.body}`);
       }
     }
@@ -102,7 +85,6 @@ function formatTreeThreadsForCopy(threads: CommentThread[]): string {
 
   return parts.join('\n');
 }
-
 
 export function TreePage() {
   const repoPath = useRepoPath();
@@ -161,10 +143,7 @@ export function TreePage() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
       if (e.key === '/') {
@@ -178,7 +157,7 @@ export function TreePage() {
 
   const { data: treeData } = useSuspenseQuery(treePathsOptions(pr));
   const { data: info } = useSuspenseQuery(treeInfoOptions());
-  const sessionId = pr === null ? info?.sessionId ?? null : null;
+  const sessionId = pr === null ? (info?.sessionId ?? null) : null;
   useReviewDataReady(sessionId, null, null);
 
   useEffect(() => {
@@ -195,13 +174,21 @@ export function TreePage() {
   const isDirMode = !isFileMode;
   const isImage = isFileMode && isImageFile(navPath);
 
-  const { data: fileContent, isFetching: fileFetching, isPlaceholderData: filePlaceholder } = useQuery({
+  const {
+    data: fileContent,
+    isFetching: fileFetching,
+    isPlaceholderData: filePlaceholder,
+  } = useQuery({
     ...treeFileContentOptions(navPath, pr),
     enabled: isFileMode && !isImage,
     placeholderData: keepPreviousData,
   });
 
-  const { data: entriesData, isFetching: entriesFetching, isPlaceholderData: entriesPlaceholder } = useQuery({
+  const {
+    data: entriesData,
+    isFetching: entriesFetching,
+    isPlaceholderData: entriesPlaceholder,
+  } = useQuery({
     ...treeEntriesOptions(navPath || undefined, pr),
     enabled: isDirMode,
     placeholderData: keepPreviousData,
@@ -295,9 +282,7 @@ export function TreePage() {
         if (targetType === 'file') {
           await queryClient.ensureQueryData(treeFileContentOptions(targetPath, pr));
         } else {
-          await queryClient.ensureQueryData(
-            treeEntriesOptions(targetPath || undefined, pr),
-          );
+          await queryClient.ensureQueryData(treeEntriesOptions(targetPath || undefined, pr));
         }
         setNav(targetPath, targetType);
         requestAnimationFrame(() => {
@@ -315,9 +300,12 @@ export function TreePage() {
 
   const targetLine = Number(searchParams.get('line')) || null;
 
-  const handleOpenSearchResult = useCallback((target: SearchTarget) => {
-    setSearchParams({ path: target.path, type: 'file', line: String(target.line) });
-  }, [setSearchParams]);
+  const handleOpenSearchResult = useCallback(
+    (target: SearchTarget) => {
+      setSearchParams({ path: target.path, type: 'file', line: String(target.line) });
+    },
+    [setSearchParams],
+  );
 
   // A line can only be shown in the code, so a rendered preview (Markdown, SVG) switches to it.
   useEffect(() => {
@@ -373,7 +361,17 @@ export function TreePage() {
     next.delete('thread');
     setSearchParams(next, { replace: true });
     void handleScrollToThread(thread.id, thread.filePath);
-  }, [targetThreadId, threadsFetched, threads, searchParams, setSearchParams, navPath, setNav, handleScrollToThread, scrollToThreadElement]);
+  }, [
+    targetThreadId,
+    threadsFetched,
+    threads,
+    searchParams,
+    setSearchParams,
+    navPath,
+    setNav,
+    handleScrollToThread,
+    scrollToThreadElement,
+  ]);
 
   const handleRefreshTree = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['tree-paths'] });
@@ -432,31 +430,25 @@ export function TreePage() {
 
   const pathKey = navPath || '__root__';
   const fileThreads = threads.filter((t) => t.filePath === navPath);
-  const pathThreads = threads.filter(
-    (t) => t.filePath === `__path__:${pathKey}`,
-  );
+  const pathThreads = threads.filter((t) => t.filePath === `__path__:${pathKey}`);
   const entries = entriesData?.entries ?? [];
 
   const renderFile = () => {
     if (isImage) {
       return (
-        <div className='border border-border rounded-lg overflow-hidden'>
-          <div className='flex items-center justify-center p-8 bg-bg min-h-[200px]'>
-            <RepoImage
-              path={navPath}
-              alt={navPath}
-              className='max-w-full max-h-[600px]'
-            />
+        <div className="border border-border rounded-lg overflow-hidden">
+          <div className="flex items-center justify-center p-8 bg-bg min-h-[200px]">
+            <RepoImage path={navPath} alt={navPath} className="max-w-full max-h-[600px]" />
           </div>
         </div>
       );
     }
     // Kept data belongs to the previous file: show the placeholder rather than its content under this name.
     if (!fileContent || filePlaceholder) {
-      return fileFetching || filePlaceholder ? <DelayedFileSkeleton lines={14} /> : (
-        <div className='flex items-center justify-center h-32 text-xs text-text-muted'>
-          File not found
-        </div>
+      return fileFetching || filePlaceholder ? (
+        <DelayedFileSkeleton lines={14} />
+      ) : (
+        <div className="flex items-center justify-center h-32 text-xs text-text-muted">File not found</div>
       );
     }
     if (isRenderableFile(navPath) && previewMode === 'preview') {
@@ -487,135 +479,149 @@ export function TreePage() {
 
   return (
     <TreePrContext.Provider value={pr}>
-    <ReviewStateProvider sessionId={sessionId}>
-    <div className='flex flex-col h-screen bg-frame text-text'>
-      <TitleBar>
-        <div data-tauri-drag-region className='flex items-center gap-2.5 min-w-0 shrink'>
-          <Breadcrumb name={info?.name}>
-            <CurrentCrumb>{pr === null ? 'Files' : `Files of #${pr}`}</CurrentCrumb>
-          </Breadcrumb>
-        </div>
-        <div data-tauri-drag-region className='flex-1 min-w-2 self-stretch' />
-        <div className='flex items-center gap-2 shrink-0'>
-          {pr === null && (
-            <>
-              <CommentsButton />
-              <CommentToolbarActions
-                threads={threads}
-                onScrollToThread={handleScrollToThread}
-                onDeleteAllComments={commentActions.deleteAllThreads}
-                formatForCopy={formatForCopy}
-              />
-              <ClaudeToolbar diffRef={TREE_REF} sessionId={sessionId} threads={threads} formatForCopy={formatForCopy} />
-            </>
-          )}
-          <OptionsMenu theme={theme} onToggleTheme={toggleTheme} showAgentHistory />
-        </div>
-      </TitleBar>
-      <Workspace>
-      <div className='relative flex flex-1 min-h-0 overflow-hidden'>
-        <FindBar className='top-2' />
-        <TreeSidebar
-          paths={paths}
-          diffIgnored={diffIgnored}
-          activeFile={isFileMode ? navPath : null}
-          commentCountsByFile={commentCountsByFile}
-          onFileClick={handleFileClick}
-          onDirClick={handleDirClick}
-          onOpenSearchResult={handleOpenSearchResult}
-          searchNote={pr === null ? undefined : `Searches ${info.branch || 'your branch'}, your checked-out branch, not #${pr}`}
-          readOnly={pr !== null}
-        />
-
-        <main ref={mainRef} className='flex-1 min-w-0 overflow-y-auto px-6 pt-4 pb-8'>
-          <ViewedPrFilesNotice pr={pr} onShowPr={showPrFiles} />
-          <PathComments
-            pathKey={pathKey}
-            threads={pathThreads}
-            commentActions={commentActions}
-            label={navPath ? navPath.split('/').pop()! : (info.name ?? 'root')}
-            focusedThreadId={focusedThreadId}
-            readOnly={pr !== null}
-            actions={pr === null && info?.editor === 'vscode' && (
-              <button
-                className='w-7 h-7 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer'
-                onClick={handleOpenInEditor}
-                title={`Open in ${editorName} (${chord('E', { shift: true })})`}
-                aria-label={`Open in ${editorName}`}
-              >
-                <EditorIcon size='md' />
-              </button>
-            )}
-          >
-            <button
-              className={
-                breadcrumbs.length > 0
-                  ? 'text-text-secondary hover:text-text cursor-pointer'
-                  : 'text-text font-medium'
-              }
-              onClick={() => handleDirClick('')}
-            >
-              {info.name ?? 'root'}
-            </button>
-            {breadcrumbs.map((crumb) => (
-              <span key={crumb.path} className='flex items-center gap-1'>
-                <span className='text-text-muted'>/</span>
-                {crumb.isLast ? (
-                  <span className='text-text font-medium'>{crumb.name}</span>
-                ) : (
-                  <button
-                    className='text-text-secondary hover:text-text cursor-pointer'
-                    onClick={() => handleDirClick(crumb.path)}
-                  >
-                    {crumb.name}
-                  </button>
-                )}
-              </span>
-            ))}
-            {navPath && <CopyPathButton path={navPath} className='ml-0.5' />}
-            {isFileMode && fileContent && isRenderableFile(navPath) && (
-              <div className='ml-3'>
-                <SegmentedToggle
-                  options={[
-                    {
-                      value: 'code',
-                      label: 'Code',
-                      icon: <CodeIcon className='w-3 h-3' />,
-                    },
-                    {
-                      value: 'preview',
-                      label: 'Preview',
-                      icon: <FileIcon className='w-3 h-3' />,
-                    },
-                  ]}
-                  value={previewMode}
-                  onChange={setPreviewMode}
-                />
-              </div>
-            )}
-          </PathComments>
-
-          {isFileMode ? (
-            renderFile()
-          ) : entriesPlaceholder ? (
-            <DelayedFileSkeleton lines={6} />
-          ) : entries.length > 0 ? (
-            <FolderViewer entries={entries} onNavigate={handleNavigate} statuses={pr === null ? statuses : undefined} />
-          ) : entriesFetching ? (
-            <DelayedFileSkeleton lines={6} />
-          ) : (
-            <div className='flex items-center justify-center h-32 text-xs text-text-muted'>
-              Empty directory
+      <ReviewStateProvider sessionId={sessionId}>
+        <div className="flex flex-col h-screen bg-frame text-text">
+          <TitleBar>
+            <div data-tauri-drag-region className="flex items-center gap-2.5 min-w-0 shrink">
+              <Breadcrumb name={info?.name}>
+                <CurrentCrumb>{pr === null ? 'Files' : `Files of #${pr}`}</CurrentCrumb>
+              </Breadcrumb>
             </div>
-          )}
-        </main>
-      </div>
-      </Workspace>
-      <StatusBar
-        stale={isStale && pr === null ? { onRefresh: handleRefreshTree, message: 'Files changed on disk' } : null}
-      />
-    </div>
-    </ReviewStateProvider>
+            <div data-tauri-drag-region className="flex-1 min-w-2 self-stretch" />
+            <div className="flex items-center gap-2 shrink-0">
+              {pr === null && (
+                <>
+                  <CommentsButton />
+                  <CommentToolbarActions
+                    threads={threads}
+                    onScrollToThread={handleScrollToThread}
+                    onDeleteAllComments={commentActions.deleteAllThreads}
+                    formatForCopy={formatForCopy}
+                  />
+                  <ClaudeToolbar
+                    diffRef={TREE_REF}
+                    sessionId={sessionId}
+                    threads={threads}
+                    formatForCopy={formatForCopy}
+                  />
+                </>
+              )}
+              <OptionsMenu theme={theme} onToggleTheme={toggleTheme} showAgentHistory />
+            </div>
+          </TitleBar>
+          <Workspace>
+            <div className="relative flex flex-1 min-h-0 overflow-hidden">
+              <FindBar className="top-2" />
+              <TreeSidebar
+                paths={paths}
+                diffIgnored={diffIgnored}
+                activeFile={isFileMode ? navPath : null}
+                commentCountsByFile={commentCountsByFile}
+                onFileClick={handleFileClick}
+                onDirClick={handleDirClick}
+                onOpenSearchResult={handleOpenSearchResult}
+                searchNote={
+                  pr === null
+                    ? undefined
+                    : `Searches ${info.branch || 'your branch'}, your checked-out branch, not #${pr}`
+                }
+                readOnly={pr !== null}
+              />
+
+              <main ref={mainRef} className="flex-1 min-w-0 overflow-y-auto px-6 pt-4 pb-8">
+                <ViewedPrFilesNotice pr={pr} onShowPr={showPrFiles} />
+                <PathComments
+                  pathKey={pathKey}
+                  threads={pathThreads}
+                  commentActions={commentActions}
+                  label={navPath ? navPath.split('/').pop()! : (info.name ?? 'root')}
+                  focusedThreadId={focusedThreadId}
+                  readOnly={pr !== null}
+                  actions={
+                    pr === null &&
+                    info?.editor === 'vscode' && (
+                      <button
+                        className="w-7 h-7 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text hover:bg-hover transition-colors cursor-pointer"
+                        onClick={handleOpenInEditor}
+                        title={`Open in ${editorName} (${chord('E', { shift: true })})`}
+                        aria-label={`Open in ${editorName}`}
+                      >
+                        <EditorIcon size="md" />
+                      </button>
+                    )
+                  }
+                >
+                  <button
+                    className={
+                      breadcrumbs.length > 0
+                        ? 'text-text-secondary hover:text-text cursor-pointer'
+                        : 'text-text font-medium'
+                    }
+                    onClick={() => handleDirClick('')}
+                  >
+                    {info.name ?? 'root'}
+                  </button>
+                  {breadcrumbs.map((crumb) => (
+                    <span key={crumb.path} className="flex items-center gap-1">
+                      <span className="text-text-muted">/</span>
+                      {crumb.isLast ? (
+                        <span className="text-text font-medium">{crumb.name}</span>
+                      ) : (
+                        <button
+                          className="text-text-secondary hover:text-text cursor-pointer"
+                          onClick={() => handleDirClick(crumb.path)}
+                        >
+                          {crumb.name}
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                  {navPath && <CopyPathButton path={navPath} className="ml-0.5" />}
+                  {isFileMode && fileContent && isRenderableFile(navPath) && (
+                    <div className="ml-3">
+                      <SegmentedToggle
+                        options={[
+                          {
+                            value: 'code',
+                            label: 'Code',
+                            icon: <CodeIcon className="w-3 h-3" />,
+                          },
+                          {
+                            value: 'preview',
+                            label: 'Preview',
+                            icon: <FileIcon className="w-3 h-3" />,
+                          },
+                        ]}
+                        value={previewMode}
+                        onChange={setPreviewMode}
+                      />
+                    </div>
+                  )}
+                </PathComments>
+
+                {isFileMode ? (
+                  renderFile()
+                ) : entriesPlaceholder ? (
+                  <DelayedFileSkeleton lines={6} />
+                ) : entries.length > 0 ? (
+                  <FolderViewer
+                    entries={entries}
+                    onNavigate={handleNavigate}
+                    statuses={pr === null ? statuses : undefined}
+                  />
+                ) : entriesFetching ? (
+                  <DelayedFileSkeleton lines={6} />
+                ) : (
+                  <div className="flex items-center justify-center h-32 text-xs text-text-muted">Empty directory</div>
+                )}
+              </main>
+            </div>
+          </Workspace>
+          <StatusBar
+            stale={isStale && pr === null ? { onRefresh: handleRefreshTree, message: 'Files changed on disk' } : null}
+          />
+        </div>
+      </ReviewStateProvider>
     </TreePrContext.Provider>
   );
 }

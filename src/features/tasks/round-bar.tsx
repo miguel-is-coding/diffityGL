@@ -41,7 +41,9 @@ export function TaskRoundBar(props: { diffRef: string }) {
     <div className="flex items-center min-w-0 min-h-7 text-xs text-text-secondary">
       <span className="truncate">
         <span className="font-medium text-text">Round {task.rounds}</span>
-        {onSince ? ` · what changed since you reviewed round ${task.reviewedRound}` : ` · everything since ${task.baseRef}`}
+        {onSince
+          ? ` · what changed since you reviewed round ${task.reviewedRound}`
+          : ` · everything since ${task.baseRef}`}
       </span>
     </div>
   );

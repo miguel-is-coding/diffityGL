@@ -97,7 +97,13 @@ export function refreshModelCatalog(agentId: string): Promise<ModelCatalog | nul
 }
 
 function catalogQuery(agentId: string) {
-  return { queryKey: catalogKey(agentId), queryFn: () => tauri.agentModels(agentId), staleTime: Infinity, gcTime: Infinity, retry: false };
+  return {
+    queryKey: catalogKey(agentId),
+    queryFn: () => tauri.agentModels(agentId),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  };
 }
 
 /** Model lists of several agents at once, in the order given. */
@@ -122,7 +128,10 @@ export function useModelCatalog(agentId: string) {
   return query;
 }
 
-export function findModel(catalog: ModelCatalog | null | undefined, value: string | undefined): ModelChoice | undefined {
+export function findModel(
+  catalog: ModelCatalog | null | undefined,
+  value: string | undefined,
+): ModelChoice | undefined {
   if (!catalog || !value) {
     return undefined;
   }
@@ -185,15 +194,25 @@ export function hasManyProviders(catalog: ModelCatalog): boolean {
 }
 
 /** Short label like "Opus 5.5 · High"; an unset model shows the one the agent uses on its own. */
-export function runModelLabel(catalog: ModelCatalog | null | undefined, runModel: RunModel, fallback = 'Default model'): string {
+export function runModelLabel(
+  catalog: ModelCatalog | null | undefined,
+  runModel: RunModel,
+  fallback = 'Default model',
+): string {
   const model = findModel(catalog, runModel.model) ?? findModel(catalog, catalog?.currentModel);
-  const name = model ? modelName(model) : runModel.model ?? fallback;
-  const effort = runModel.effort ? model?.efforts.find((item) => item.value === runModel.effort)?.name ?? runModel.effort : null;
+  const name = model ? modelName(model) : (runModel.model ?? fallback);
+  const effort = runModel.effort
+    ? (model?.efforts.find((item) => item.value === runModel.effort)?.name ?? runModel.effort)
+    : null;
   return effort ? `${name} · ${effort}` : name;
 }
 
 /** Keeps the effort only when the newly picked model (unset: the agent's own) takes it. */
-export function withModel(catalog: ModelCatalog | null | undefined, current: RunModel, model: string | undefined): RunModel {
+export function withModel(
+  catalog: ModelCatalog | null | undefined,
+  current: RunModel,
+  model: string | undefined,
+): RunModel {
   const efforts = findModel(catalog, model ?? catalog?.currentModel)?.efforts ?? [];
   const effort = current.effort && efforts.some((item) => item.value === current.effort) ? current.effort : undefined;
   return { model, effort };
@@ -205,7 +224,11 @@ async function loadSetting(purpose: ModelPurpose): Promise<SavedPick> {
 }
 
 function useSavedSetting(purpose: ModelPurpose): SavedPick {
-  const { data } = useQuery({ queryKey: ['setting', settingKey(purpose)], queryFn: () => loadSetting(purpose), staleTime: Infinity });
+  const { data } = useQuery({
+    queryKey: ['setting', settingKey(purpose)],
+    queryFn: () => loadSetting(purpose),
+    staleTime: Infinity,
+  });
   return data ?? {};
 }
 
@@ -248,7 +271,11 @@ export function useRunPick(purpose: ModelPurpose, repoPath: string): RunPick {
 
 export async function getRunPick(purpose: ModelPurpose, repoPath: string): Promise<RunPick> {
   const [saved, agents] = await Promise.all([
-    queryClient.fetchQuery({ queryKey: ['setting', settingKey(purpose)], queryFn: () => loadSetting(purpose), staleTime: Infinity }),
+    queryClient.fetchQuery({
+      queryKey: ['setting', settingKey(purpose)],
+      queryFn: () => loadSetting(purpose),
+      staleTime: Infinity,
+    }),
     getAgents(),
   ]);
   return resolvePick(readRepoPick(purpose, repoPath) ?? saved, agents);

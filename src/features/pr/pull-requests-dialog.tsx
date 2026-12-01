@@ -28,14 +28,22 @@ function matches(pr: PullRequest, needle: string): boolean {
   if (!needle) {
     return true;
   }
-  const haystack = `${pr.number} #${pr.number} ${pr.title} ${pr.author} ${pr.headRef} ${pr.headRepo ?? ''} ${pr.baseRef}`.toLowerCase();
+  const haystack =
+    `${pr.number} #${pr.number} ${pr.title} ${pr.author} ${pr.headRef} ${pr.headRepo ?? ''} ${pr.baseRef}`.toLowerCase();
   return needle
     .toLowerCase()
     .split(/\s+/)
     .every((word) => haystack.includes(word));
 }
 
-function PrRow(props: { pr: PullRequest; active: boolean; current: boolean; busy: boolean; onPick: () => void; onHover: () => void }) {
+function PrRow(props: {
+  pr: PullRequest;
+  active: boolean;
+  current: boolean;
+  busy: boolean;
+  onPick: () => void;
+  onHover: () => void;
+}) {
   const { pr, active, current, busy, onPick, onHover } = props;
 
   return (
@@ -44,14 +52,23 @@ function PrRow(props: { pr: PullRequest; active: boolean; current: boolean; busy
       onClick={onPick}
       onMouseMove={onHover}
       data-active={active || undefined}
-      className={cn('flex w-full cursor-pointer items-start gap-2.5 px-4 py-2 text-left transition-colors', active && 'bg-hover')}
+      className={cn(
+        'flex w-full cursor-pointer items-start gap-2.5 px-4 py-2 text-left transition-colors',
+        active && 'bg-hover',
+      )}
     >
       <PrStateIcon pr={pr} className="mt-0.5 h-3.5 w-3.5" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-[13px] font-medium text-text">{pr.title}</span>
-          {pr.isDraft && <span className="shrink-0 rounded-full border border-border px-1.5 text-[10px] text-text-muted">Draft</span>}
-          {current && <span className="shrink-0 rounded-full bg-fill px-1.5 text-[10px] font-medium text-text-secondary">Checked out</span>}
+          {pr.isDraft && (
+            <span className="shrink-0 rounded-full border border-border px-1.5 text-[10px] text-text-muted">Draft</span>
+          )}
+          {current && (
+            <span className="shrink-0 rounded-full bg-fill px-1.5 text-[10px] font-medium text-text-secondary">
+              Checked out
+            </span>
+          )}
         </span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-text-muted">
           <span className="shrink-0">#{pr.number}</span>
@@ -74,7 +91,8 @@ function PrRow(props: { pr: PullRequest; active: boolean; current: boolean; busy
         <ChecksStatus checks={pr.checks} />
         {(pr.additions > 0 || pr.deletions > 0) && (
           <span className="font-mono tabular-nums">
-            <span className="text-diff-added">+{pr.additions}</span> <span className="text-diff-deleted">−{pr.deletions}</span>
+            <span className="text-diff-added">+{pr.additions}</span>{' '}
+            <span className="text-diff-deleted">−{pr.deletions}</span>
           </span>
         )}
         {busy && <Spinner className="h-3 w-3" />}
@@ -92,10 +110,7 @@ function EmptyState(props: { title: string; detail: string; action?: { label: st
       <div className="text-[13px] font-medium text-text">{title}</div>
       <div className="mt-1 max-w-sm text-xs text-text-muted">{detail}</div>
       {action && (
-        <button
-          onClick={action.onClick}
-          className={cn(buttonPrimary, 'mt-3')}
-        >
+        <button onClick={action.onClick} className={cn(buttonPrimary, 'mt-3')}>
           <GitHubIcon className="h-3 w-3" />
           {action.label}
         </button>
@@ -130,8 +145,13 @@ function PullRequestsBody() {
   const listRef = useRef<HTMLDivElement>(null);
 
   const direct = parsePrInput(query);
-  const filtered = useMemo(() => (prs ?? []).filter((pr) => matches(pr, direct ? '' : query.trim())), [prs, query, direct]);
-  const exact = direct ? (prs ?? []).find((pr) => String(pr.number) === direct.replace(/.*\/pull\/(\d+).*/, '$1')) : undefined;
+  const filtered = useMemo(
+    () => (prs ?? []).filter((pr) => matches(pr, direct ? '' : query.trim())),
+    [prs, query, direct],
+  );
+  const exact = direct
+    ? (prs ?? []).find((pr) => String(pr.number) === direct.replace(/.*\/pull\/(\d+).*/, '$1'))
+    : undefined;
   const rows: { key: string; pr: PullRequest | null; input: string }[] = [];
   if (direct && !exact) {
     rows.push({ key: 'direct', pr: null, input: direct });
@@ -140,7 +160,9 @@ function PullRequestsBody() {
     rows.push({ key: `pr-${exact.number}`, pr: exact, input: String(exact.number) });
   }
   if (!direct) {
-    filtered.forEach((pr) => rows.push({ key: `pr-${pr.number}`, pr, input: String(pr.number) }));
+    for (const pr of filtered) {
+      rows.push({ key: `pr-${pr.number}`, pr, input: String(pr.number) });
+    }
   }
 
   useEffect(() => {
@@ -223,7 +245,10 @@ function PullRequestsBody() {
         <div className="px-4 py-6 text-xs">
           <div className="text-deleted">Could not load pull requests</div>
           <div className="mt-1 text-text-muted">{tauri.errorMessage(error)}</div>
-          <button onClick={() => void refetch()} className="mt-2 cursor-pointer text-text underline decoration-text-muted/50 underline-offset-2">
+          <button
+            onClick={() => void refetch()}
+            className="mt-2 cursor-pointer text-text underline decoration-text-muted/50 underline-offset-2"
+          >
             Try again
           </button>
         </div>
@@ -246,7 +271,10 @@ function PullRequestsBody() {
                 data-active={index === active || undefined}
                 onMouseMove={() => setActive(index)}
                 onClick={() => pick(row.input, null)}
-                className={cn('flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left', index === active && 'bg-hover')}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left',
+                  index === active && 'bg-hover',
+                )}
               >
                 <GitPullRequestIcon className="h-3.5 w-3.5 shrink-0 text-text-muted" />
                 <span className="text-[13px] text-text">
@@ -273,7 +301,10 @@ function PullRequestsBody() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[12vh] font-sans" onMouseDown={closePullRequests}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[12vh] font-sans"
+      onMouseDown={closePullRequests}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -313,9 +344,7 @@ function PullRequestsBody() {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{renderBody()}</div>
         <div className="flex items-center justify-between border-t border-overlay-border px-4 py-2 text-xs text-text-muted">
-          <span>
-            {prs ? `${prs.length} open pull request${prs.length === 1 ? '' : 's'}` : 'Pull requests'}
-          </span>
+          <span>{prs ? `${prs.length} open pull request${prs.length === 1 ? '' : 's'}` : 'Pull requests'}</span>
           <span>↑↓ to move · Enter to open · Esc to close</span>
         </div>
       </div>

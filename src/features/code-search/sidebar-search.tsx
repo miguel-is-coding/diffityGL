@@ -1,5 +1,14 @@
 import { KeyLabel } from '../../components/ui/key-label';
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { DiffFile, DiffLine, FileStatus } from '@/lib/diff-parser';
 import { cn } from '../../lib/cn';
@@ -13,7 +22,16 @@ import { useCurrentViewRef } from '../../hooks/use-current-view';
 import { CommentedOnlyToggle, SidebarFilter, SidebarMenu, SidebarSummary } from '../../components/layout/sidebar-frame';
 import { statusLetter } from '../../components/tree/file-tree-item';
 import { MenuItem, MenuLabel, MenuSeparator, Popover, useMenu } from '../../components/ui/popover';
-import { ChevronDownIcon, CodeIcon, CollapseAllIcon, ExpandAllIcon, FileIcon, FileTextIcon, HistoryIcon, SearchIcon } from '../../components/ui/icon';
+import {
+  ChevronDownIcon,
+  CodeIcon,
+  CollapseAllIcon,
+  ExpandAllIcon,
+  FileIcon,
+  FileTextIcon,
+  HistoryIcon,
+  SearchIcon,
+} from '../../components/ui/icon';
 import { Spinner } from '../../components/icons/spinner';
 import { OptionToggle } from '../../components/ui/option-toggle';
 import {
@@ -130,7 +148,13 @@ function ModeSwitch(props: { mode: SidebarSearchMode; onChange: (mode: SidebarSe
         <ChevronDownIcon className="w-2.5 h-2.5" />
       </button>
       <Popover open={menu.open} onClose={menu.close} anchorRef={menu.anchorRef} width={220}>
-        <ModeItems mode={mode} onChange={(next) => { onChange(next); menu.close(); }} />
+        <ModeItems
+          mode={mode}
+          onChange={(next) => {
+            onChange(next);
+            menu.close();
+          }}
+        />
       </Popover>
     </>
   );
@@ -142,8 +166,20 @@ function ModeItems(props: { mode: SidebarSearchMode; onChange: (mode: SidebarSea
   return (
     <>
       <MenuLabel>Search in</MenuLabel>
-      <MenuItem icon={<FileTextIcon size="sm" />} label="File names" hint="/" checked={mode === 'files'} onSelect={() => onChange('files')} />
-      <MenuItem icon={<CodeIcon size="sm" />} label="Code" hint={FIND_SHORTCUT} checked={mode === 'code'} onSelect={() => onChange('code')} />
+      <MenuItem
+        icon={<FileTextIcon size="sm" />}
+        label="File names"
+        hint="/"
+        checked={mode === 'files'}
+        onSelect={() => onChange('files')}
+      />
+      <MenuItem
+        icon={<CodeIcon size="sm" />}
+        label="Code"
+        hint={FIND_SHORTCUT}
+        checked={mode === 'code'}
+        onSelect={() => onChange('code')}
+      />
     </>
   );
 }
@@ -165,7 +201,9 @@ function ScopeToggle(props: { scope: CodeSearchPrefs['scope']; onChange: (scope:
           onClick={() => onChange(option.value)}
           className={cn(
             'h-5 px-2 rounded-[4px] text-xs cursor-pointer transition-colors',
-            scope === option.value ? 'bg-toggle text-text font-medium ring-1 ring-toggle-border' : 'text-text-secondary hover:text-text',
+            scope === option.value
+              ? 'bg-toggle text-text font-medium ring-1 ring-toggle-border'
+              : 'text-text-secondary hover:text-text',
           )}
         >
           {option.label}
@@ -196,7 +234,11 @@ function Snippet(props: { match: SearchMatch }) {
     if (begin > position) {
       parts.push(text.slice(position, begin));
     }
-    parts.push(<mark key={index} className="search-mark">{text.slice(begin, to)}</mark>);
+    parts.push(
+      <mark key={index} className="search-mark">
+        {text.slice(begin, to)}
+      </mark>,
+    );
     position = to;
   });
   parts.push(text.slice(position));
@@ -261,28 +303,35 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
     setFocusIndex((index) => Math.min(index, items.length - 1));
   }, [items.length]);
 
-  const moveFocus = useCallback((index: number) => {
-    setFocusIndex(index);
-    virtualizer.scrollToIndex(index, { align: 'auto' });
-  }, [virtualizer]);
+  const moveFocus = useCallback(
+    (index: number) => {
+      setFocusIndex(index);
+      virtualizer.scrollToIndex(index, { align: 'auto' });
+    },
+    [virtualizer],
+  );
 
-  useImperativeHandle(ref, () => ({
-    focusFirst: () => {
-      const first = items.findIndex((item) => item.kind === 'match');
-      if (first < 0) {
-        return false;
-      }
-      moveFocus(first);
-      scrollRef.current?.focus();
-      return true;
-    },
-    openFirst: () => {
-      const first = items.find((item) => item.kind === 'match');
-      if (first?.kind === 'match') {
-        onOpen(first.file, first.match);
-      }
-    },
-  }), [items, moveFocus, onOpen]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      focusFirst: () => {
+        const first = items.findIndex((item) => item.kind === 'match');
+        if (first < 0) {
+          return false;
+        }
+        moveFocus(first);
+        scrollRef.current?.focus();
+        return true;
+      },
+      openFirst: () => {
+        const first = items.find((item) => item.kind === 'match');
+        if (first?.kind === 'match') {
+          onOpen(first.file, first.match);
+        }
+      },
+    }),
+    [items, moveFocus, onOpen],
+  );
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const item = items[focusIndex];
@@ -314,7 +363,9 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
     }
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      const groupIndex = items.findIndex((candidate) => candidate.kind === 'group' && candidate.file.path === item.file.path);
+      const groupIndex = items.findIndex(
+        (candidate) => candidate.kind === 'group' && candidate.file.path === item.file.path,
+      );
       onToggleGroup(item.file.path, true);
       setFocusIndex(groupIndex);
       return;
@@ -355,7 +406,10 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
                 aria-selected={false}
                 aria-expanded={!item.collapsed}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => { setFocusIndex(row.index); onToggleGroup(path); }}
+                onClick={() => {
+                  setFocusIndex(row.index);
+                  onToggleGroup(path);
+                }}
                 title={path}
                 className={cn(
                   'absolute left-0 right-0 flex items-center gap-1.5 pl-1 pr-1.5 rounded-md cursor-pointer whitespace-nowrap hover:bg-hover',
@@ -364,12 +418,22 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
                 )}
                 style={{ top: row.start, height: GROUP_HEIGHT }}
               >
-                <ChevronDownIcon className={cn('w-3 h-3 shrink-0 text-text-muted transition-transform', item.collapsed && '-rotate-90')} />
+                <ChevronDownIcon
+                  className={cn(
+                    'w-3 h-3 shrink-0 text-text-muted transition-transform',
+                    item.collapsed && '-rotate-90',
+                  )}
+                />
                 <FileIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" />
                 <span className="shrink-0 font-medium text-[13px] text-text">{path.slice(slash + 1)}</span>
-                <span className="min-w-0 flex-1 truncate text-xs text-text-muted">{slash > 0 ? path.slice(0, slash) : ''}</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
+                  {slash > 0 ? path.slice(0, slash) : ''}
+                </span>
                 {letter && (
-                  <span className={cn('shrink-0 w-3 text-center font-mono text-[11px] font-semibold', letter.className)} title={letter.label}>
+                  <span
+                    className={cn('shrink-0 w-3 text-center font-mono text-[11px] font-semibold', letter.className)}
+                    title={letter.label}
+                  >
                     {letter.letter}
                   </span>
                 )}
@@ -389,7 +453,10 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
               role="option"
               aria-selected={isActive}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => { setFocusIndex(row.index); onOpen(file, match); }}
+              onClick={() => {
+                setFocusIndex(row.index);
+                onOpen(file, match);
+              }}
               title={added ? `Line ${match.line}, added in this diff` : `Line ${match.line}`}
               className={cn(
                 'search-row absolute left-0 right-0 flex items-center gap-2 pl-5 pr-2 rounded-md cursor-pointer hover:bg-hover',
@@ -398,8 +465,15 @@ const ResultsList = forwardRef<ResultsListHandle, ResultsListProps>(function Res
               )}
               style={{ top: row.start, height: MATCH_HEIGHT }}
             >
-              {added && <span className="absolute left-[11px] top-[5px] bottom-[5px] w-0.5 rounded-full bg-diff-added" aria-hidden />}
-              <span className="shrink-0 w-7 text-right font-mono text-[11px] text-text-muted tabular-nums">{match.line}</span>
+              {added && (
+                <span
+                  className="absolute left-[11px] top-[5px] bottom-[5px] w-0.5 rounded-full bg-diff-added"
+                  aria-hidden
+                />
+              )}
+              <span className="shrink-0 w-7 text-right font-mono text-[11px] text-text-muted tabular-nums">
+                {match.line}
+              </span>
               <Snippet match={match} />
             </div>
           );
@@ -436,7 +510,10 @@ export function SidebarSearch(props: SidebarSearchProps) {
 
   const inDiffView = view === 'diff' && !!diffFiles;
   const scoped = inDiffView && prefs.scope === 'diff';
-  const scopePaths = useMemo(() => (scoped && diffFiles ? diffFiles.map(getFilePath).sort() : null), [scoped, diffFiles]);
+  const scopePaths = useMemo(
+    () => (scoped && diffFiles ? diffFiles.map(getFilePath).sort() : null),
+    [scoped, diffFiles],
+  );
   const diffIndex = useMemo(() => (inDiffView && diffFiles ? indexDiff(diffFiles) : null), [inDiffView, diffFiles]);
 
   const search = useCodeSearchResults(repoPath, prefs, scopePaths, code);
@@ -476,11 +553,14 @@ export function SidebarSearch(props: SidebarSearchProps) {
     });
   }, []);
 
-  const openMatch = useCallback((file: SearchFile, match: SearchMatch) => {
-    rememberSearch(repoPath, prefs.query);
-    setActive({ path: file.path, line: match.line });
-    onOpenResult({ path: file.path, line: match.line, inDiff: !!diffLineFor(diffIndex, file.path, match) });
-  }, [repoPath, prefs.query, setActive, onOpenResult, diffIndex]);
+  const openMatch = useCallback(
+    (file: SearchFile, match: SearchMatch) => {
+      rememberSearch(repoPath, prefs.query);
+      setActive({ path: file.path, line: match.line });
+      onOpenResult({ path: file.path, line: match.line, inDiff: !!diffLineFor(diffIndex, file.path, match) });
+    },
+    [repoPath, prefs.query, setActive, onOpenResult, diffIndex],
+  );
 
   const setMode = (mode: SidebarSearchMode) => {
     update({ mode });
@@ -513,30 +593,50 @@ export function SidebarSearch(props: SidebarSearchProps) {
   };
 
   const allCollapsed = files.length > 0 && files.every((file) => collapsed.has(file.path));
-  const setAllCollapsed = (collapse: boolean) => setCollapsed(collapse ? new Set(files.map((file) => file.path)) : new Set());
+  const setAllCollapsed = (collapse: boolean) =>
+    setCollapsed(collapse ? new Set(files.map((file) => file.path)) : new Set());
 
   const summary = () => {
     if (!prefs.query) {
-      return <span className="truncate">{scoped ? `Searches the ${diffFiles?.length ?? 0} files in this diff` : 'Searches every file'}</span>;
+      return (
+        <span className="truncate">
+          {scoped ? `Searches the ${diffFiles?.length ?? 0} files in this diff` : 'Searches every file'}
+        </span>
+      );
     }
     if (searchError) {
       return <span className="truncate">No search</span>;
     }
     if (!data) {
-      return busy ? <><Spinner /><span>Searching…</span></> : null;
+      return busy ? (
+        <>
+          <Spinner />
+          <span>Searching…</span>
+        </>
+      ) : null;
     }
     if (data.total === 0) {
-      return <><span>0 results</span>{busy && <Spinner />}</>;
+      return (
+        <>
+          <span>0 results</span>
+          {busy && <Spinner />}
+        </>
+      );
     }
     return (
       <>
         <span className="truncate">
-          {data.total.toLocaleString()}{data.truncated ? '+' : ''} result{data.total === 1 ? '' : 's'} in {files.length} file{files.length === 1 ? '' : 's'}
+          {data.total.toLocaleString()}
+          {data.truncated ? '+' : ''} result{data.total === 1 ? '' : 's'} in {files.length} file
+          {files.length === 1 ? '' : 's'}
         </span>
         {busy && <Spinner />}
         <span className="flex-1" />
         {files.length > 1 && (
-          <button className="h-5 px-1 -mr-1 rounded text-text-muted hover:text-text hover:bg-hover cursor-pointer" onClick={() => setAllCollapsed(!allCollapsed)}>
+          <button
+            className="h-5 px-1 -mr-1 rounded text-text-muted hover:text-text hover:bg-hover cursor-pointer"
+            onClick={() => setAllCollapsed(!allCollapsed)}
+          >
             {allCollapsed ? 'Expand all' : 'Collapse all'}
           </button>
         )}
@@ -555,7 +655,10 @@ export function SidebarSearch(props: SidebarSearchProps) {
                 <button
                   key={query}
                   className="flex items-center gap-2 w-full h-7 px-2 rounded-md text-left font-mono text-xs text-text hover:bg-hover cursor-pointer"
-                  onClick={() => { update({ query }); inputRef.current?.focus(); }}
+                  onClick={() => {
+                    update({ query });
+                    inputRef.current?.focus();
+                  }}
                 >
                   <HistoryIcon size="sm" className="shrink-0 text-text-muted" />
                   <span className="truncate">{query}</span>
@@ -564,7 +667,8 @@ export function SidebarSearch(props: SidebarSearchProps) {
             </>
           )}
           <p className="px-2 pt-3 text-xs leading-[18px] text-text-muted">
-            ↓ moves into the results and <KeyLabel keys="↵" /> opens one. Esc clears the search, then goes back to filtering file names.
+            ↓ moves into the results and <KeyLabel keys="↵" /> opens one. Esc clears the search, then goes back to
+            filtering file names.
           </p>
         </div>
       );
@@ -575,7 +679,10 @@ export function SidebarSearch(props: SidebarSearchProps) {
           {invalid ? (
             <>
               <span>Fix the pattern, or search for the text as typed.</span>
-              <button className="h-6 px-2.5 rounded-md border border-control-border bg-raised text-text hover:bg-control-hover cursor-pointer" onClick={() => update({ regex: false })}>
+              <button
+                className="h-6 px-2.5 rounded-md border border-control-border bg-raised text-text hover:bg-control-hover cursor-pointer"
+                onClick={() => update({ regex: false })}
+              >
                 Turn off regex
               </button>
             </>
@@ -599,7 +706,10 @@ export function SidebarSearch(props: SidebarSearchProps) {
           <span>Ignored, binary and very large files aren’t searched.</span>
           {tooLargeNote(data.tooLarge) && <span>{tooLargeNote(data.tooLarge)}.</span>}
           {fix && (
-            <button className="h-6 px-2.5 rounded-md border border-control-border bg-raised text-text hover:bg-control-hover cursor-pointer" onClick={() => update(fix.patch)}>
+            <button
+              className="h-6 px-2.5 rounded-md border border-control-border bg-raised text-text hover:bg-control-hover cursor-pointer"
+              onClick={() => update(fix.patch)}
+            >
               {fix.label}
             </button>
           )}
@@ -617,18 +727,23 @@ export function SidebarSearch(props: SidebarSearchProps) {
         dimmed={busy && !!data}
         onOpen={openMatch}
         onExit={() => inputRef.current?.focus()}
-        footer={(data?.truncated || tooLargeNote(data?.tooLarge)) && (
-          <>
-            {data?.truncated && (
-              <p className="mx-1 mt-2 px-2.5 py-2 rounded-md bg-fill text-xs leading-[17px] text-text-secondary">
-                Showing the first {data.total.toLocaleString()} results. Make the search more specific to see the rest.
-              </p>
-            )}
-            {tooLargeNote(data?.tooLarge) && (
-              <p className="mx-1 mt-2 px-2.5 text-xs leading-[17px] text-text-muted">{tooLargeNote(data?.tooLarge)}.</p>
-            )}
-          </>
-        )}
+        footer={
+          (data?.truncated || tooLargeNote(data?.tooLarge)) && (
+            <>
+              {data?.truncated && (
+                <p className="mx-1 mt-2 px-2.5 py-2 rounded-md bg-fill text-xs leading-[17px] text-text-secondary">
+                  Showing the first {data.total.toLocaleString()} results. Make the search more specific to see the
+                  rest.
+                </p>
+              )}
+              {tooLargeNote(data?.tooLarge) && (
+                <p className="mx-1 mt-2 px-2.5 text-xs leading-[17px] text-text-muted">
+                  {tooLargeNote(data?.tooLarge)}.
+                </p>
+              )}
+            </>
+          )
+        }
       />
     );
   };
@@ -652,12 +767,34 @@ export function SidebarSearch(props: SidebarSearchProps) {
             <SidebarMenu title={code ? 'Search options' : 'File list options'}>
               {(close) => (
                 <>
-                  <ModeItems mode={prefs.mode} onChange={(mode) => { setMode(mode); close(); }} />
+                  <ModeItems
+                    mode={prefs.mode}
+                    onChange={(mode) => {
+                      setMode(mode);
+                      close();
+                    }}
+                  />
                   <MenuSeparator />
                   {code ? (
                     <>
-                      <MenuItem icon={<CollapseAllIcon size="sm" />} label="Collapse all results" disabled={files.length === 0 || allCollapsed} onSelect={() => { setAllCollapsed(true); close(); }} />
-                      <MenuItem icon={<ExpandAllIcon size="sm" />} label="Expand all results" disabled={collapsed.size === 0} onSelect={() => { setAllCollapsed(false); close(); }} />
+                      <MenuItem
+                        icon={<CollapseAllIcon size="sm" />}
+                        label="Collapse all results"
+                        disabled={files.length === 0 || allCollapsed}
+                        onSelect={() => {
+                          setAllCollapsed(true);
+                          close();
+                        }}
+                      />
+                      <MenuItem
+                        icon={<ExpandAllIcon size="sm" />}
+                        label="Expand all results"
+                        disabled={collapsed.size === 0}
+                        onSelect={() => {
+                          setAllCollapsed(false);
+                          close();
+                        }}
+                      />
                     </>
                   ) : (
                     menu(close)
@@ -673,14 +810,32 @@ export function SidebarSearch(props: SidebarSearchProps) {
           <div className="flex items-center justify-between gap-2 px-3 pb-2 shrink-0">
             {inDiffView ? <ScopeToggle scope={prefs.scope} onChange={(scope) => update({ scope })} /> : <span />}
             <div className="flex items-center gap-0.5">
-              <OptionToggle label="Aa" title="Match case" active={prefs.caseSensitive} onToggle={() => update({ caseSensitive: !prefs.caseSensitive })} />
-              <OptionToggle label={<span className="underline underline-offset-2">ab</span>} title="Match whole word" active={prefs.wholeWord} onToggle={() => update({ wholeWord: !prefs.wholeWord })} />
-              <OptionToggle label=".*" title="Use regular expression" active={prefs.regex} onToggle={() => update({ regex: !prefs.regex })} />
+              <OptionToggle
+                label="Aa"
+                title="Match case"
+                active={prefs.caseSensitive}
+                onToggle={() => update({ caseSensitive: !prefs.caseSensitive })}
+              />
+              <OptionToggle
+                label={<span className="underline underline-offset-2">ab</span>}
+                title="Match whole word"
+                active={prefs.wholeWord}
+                onToggle={() => update({ wholeWord: !prefs.wholeWord })}
+              />
+              <OptionToggle
+                label=".*"
+                title="Use regular expression"
+                active={prefs.regex}
+                onToggle={() => update({ regex: !prefs.regex })}
+              />
             </div>
           </div>
           {invalid && <div className="px-4 -mt-1 pb-2 text-xs leading-4 text-deleted">{errorMessage(searchError)}</div>}
           {diskNote && (
-            <div className="px-4 -mt-1 pb-2 text-xs leading-4 text-text-muted truncate" title={`${diskNote}. Results come from the files in your working copy, which may differ from this view.`}>
+            <div
+              className="px-4 -mt-1 pb-2 text-xs leading-4 text-text-muted truncate"
+              title={`${diskNote}. Results come from the files in your working copy, which may differ from this view.`}
+            >
               {diskNote}
             </div>
           )}

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { commentPreview } from '../src/components/comments/comment-preview';
-import { appliedSuggestion, insertSuggestion, suggestionLines, suggestionState, suggestionsIn } from '../src/features/suggestions/suggestion';
+import {
+  appliedSuggestion,
+  insertSuggestion,
+  suggestionLines,
+  suggestionState,
+  suggestionsIn,
+} from '../src/features/suggestions/suggestion';
 
 describe('suggestionState', () => {
   it('is ready while the lines still read what was commented on', () => {
@@ -67,7 +73,9 @@ describe('appliedSuggestion', () => {
 
 describe('commentPreview', () => {
   it('takes the first line of prose', () => {
-    expect(commentPreview('**Must fix:** the loop skips `items[0]`.\n\nMore detail')).toBe('Must fix: the loop skips items[0].');
+    expect(commentPreview('**Must fix:** the loop skips `items[0]`.\n\nMore detail')).toBe(
+      'Must fix: the loop skips items[0].',
+    );
   });
 
   it('skips code and names a lone suggestion', () => {

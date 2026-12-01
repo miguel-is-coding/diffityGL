@@ -25,7 +25,14 @@ interface SidebarFrameProps {
 }
 
 export function SidebarFrame(props: SidebarFrameProps) {
-  const { view, collapsible = true, storageKey = WIDTH_KEY, defaultWidth = DEFAULT_WIDTH, disabledViews, children } = props;
+  const {
+    view,
+    collapsible = true,
+    storageKey = WIDTH_KEY,
+    defaultWidth = DEFAULT_WIDTH,
+    disabledViews,
+    children,
+  } = props;
   const collapsedSetting = useUi((state) => state.sidebarCollapsed);
   const collapsed = collapsible && collapsedSetting;
   const resize = useResizableWidth({ storageKey, defaultWidth, minWidth: 220, maxFraction: 0.5, edge: 'right' });
@@ -58,10 +65,7 @@ export function SidebarFrame(props: SidebarFrameProps) {
   }
 
   return (
-    <aside
-      className="relative shrink-0 bg-sidebar flex border-r border-border"
-      style={{ width: resize.width }}
-    >
+    <aside className="relative shrink-0 bg-sidebar flex border-r border-border" style={{ width: resize.width }}>
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <ViewTabs current={view} disabled={disabledViews} />
         {children}
@@ -123,13 +127,23 @@ export const SidebarFilter = forwardRef<HTMLInputElement, SidebarFilterProps>(fu
   return (
     <div className="flex items-center gap-1 px-3 pt-1 pb-2 shrink-0">
       <div className="relative flex-1 min-w-0">
-        {leading ?? <SearchIcon size="sm" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />}
+        {leading ?? (
+          <SearchIcon
+            size="sm"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+          />
+        )}
         <input
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
           ref={ref}
-          className={cn(inputField, leading ? 'pl-10' : 'pl-8', shortcut && shortcut.length > 1 ? 'pr-12' : 'pr-7', invalid && 'border-deleted focus:border-deleted focus:hover:border-deleted hover:border-deleted')}
+          className={cn(
+            inputField,
+            leading ? 'pl-10' : 'pl-8',
+            shortcut && shortcut.length > 1 ? 'pr-12' : 'pr-7',
+            invalid && 'border-deleted focus:border-deleted focus:hover:border-deleted hover:border-deleted',
+          )}
           type="text"
           placeholder={placeholder}
           aria-label={placeholder}
@@ -175,7 +189,9 @@ export function CommentedOnlyToggle(props: { active: boolean; onToggle: () => vo
     <button
       className={cn(
         'inline-flex items-center justify-center shrink-0 w-7 h-7 rounded-md border transition-colors cursor-pointer',
-        active ? 'bg-selected text-text border-transparent' : 'bg-raised border-control-border text-text-secondary hover:bg-control-hover hover:text-text',
+        active
+          ? 'bg-selected text-text border-transparent'
+          : 'bg-raised border-control-border text-text-secondary hover:bg-control-hover hover:text-text',
       )}
       onClick={onToggle}
       title="Show only files with comments"
@@ -186,4 +202,3 @@ export function CommentedOnlyToggle(props: { active: boolean; onToggle: () => vo
     </button>
   );
 }
-

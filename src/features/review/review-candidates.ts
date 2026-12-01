@@ -96,7 +96,9 @@ export function selectedItems(items: CandidateItem[], excluded: Set<string>): Ca
 
 /** Sessions other than the current one that hold selected drafts: their pending reviews are submitted first. */
 export function otherDraftSessions(selected: CandidateItem[], sessionId: string | null): string[] {
-  return [...new Set(selected.filter((item) => item.draft && item.sessionId !== sessionId).map((item) => item.sessionId))];
+  return [
+    ...new Set(selected.filter((item) => item.draft && item.sessionId !== sessionId).map((item) => item.sessionId)),
+  ];
 }
 
 export interface DisabledInput {
@@ -198,7 +200,14 @@ export function submitButtonLabel(input: SubmitButton): string {
     if (!fixer) {
       return postLabel(prNumber, verdict, postCount);
     }
-    const posted = verdict === 'approve' ? 'Approve' : verdict === 'requestChanges' ? 'Request changes' : postCount > 0 ? `Post ${plural(postCount, 'comment')}` : 'Post';
+    const posted =
+      verdict === 'approve'
+        ? 'Approve'
+        : verdict === 'requestChanges'
+          ? 'Request changes'
+          : postCount > 0
+            ? `Post ${plural(postCount, 'comment')}`
+            : 'Post';
     return `${posted} & send to ${fixer}`;
   }
   if (fixer) {
@@ -208,13 +217,19 @@ export function submitButtonLabel(input: SubmitButton): string {
 }
 
 /** Toast after a push: "Posted 3 comments to #145", plus what was skipped. */
-export function postedToast(prNumber: number, verdict: ReviewVerdict, result: PushResult): { title: string; description?: string } {
-  const count = result.dryRun ? result.pushed : result.postedThreadIds?.length ?? result.pushed;
+export function postedToast(
+  prNumber: number,
+  verdict: ReviewVerdict,
+  result: PushResult,
+): { title: string; description?: string } {
+  const count = result.dryRun ? result.pushed : (result.postedThreadIds?.length ?? result.pushed);
   const skipped = result.errors.length > 0 ? result.errors.join('\n') : undefined;
   if (result.dryRun) {
     return {
       title: `Dry run: ${plural(count, 'comment')} for #${prNumber} not sent`,
-      description: ['The GitHub payload is in the terminal log (DIFFITY_GITHUB_DRY_RUN=1).', skipped].filter(Boolean).join('\n'),
+      description: ['The GitHub payload is in the terminal log (DIFFITY_GITHUB_DRY_RUN=1).', skipped]
+        .filter(Boolean)
+        .join('\n'),
     };
   }
   let title = count > 0 ? `Posted ${plural(count, 'comment')} to #${prNumber}` : `Posted review to #${prNumber}`;
@@ -222,7 +237,10 @@ export function postedToast(prNumber: number, verdict: ReviewVerdict, result: Pu
     title = count > 0 ? `Approved #${prNumber} with ${plural(count, 'comment')}` : `Approved #${prNumber}`;
   }
   if (verdict === 'requestChanges') {
-    title = count > 0 ? `Requested changes on #${prNumber} with ${plural(count, 'comment')}` : `Requested changes on #${prNumber}`;
+    title =
+      count > 0
+        ? `Requested changes on #${prNumber} with ${plural(count, 'comment')}`
+        : `Requested changes on #${prNumber}`;
   }
   return { title, description: skipped };
 }

@@ -4,19 +4,17 @@ import type { DiffFile } from './diff-parser/types';
 import { getFilePath } from './diff-utils';
 
 export function getUnresolvedFileThreads(threads: CommentThread[]): CommentThread[] {
-  return threads.filter(
-    thread => !isThreadResolved(thread) && thread.filePath !== GENERAL_THREAD_FILE_PATH,
-  );
+  return threads.filter((thread) => !isThreadResolved(thread) && thread.filePath !== GENERAL_THREAD_FILE_PATH);
 }
 
 export function getThreadLineLabel(thread: CommentThread): string {
-  return thread.startLine === thread.endLine
-    ? `L${thread.startLine}`
-    : `L${thread.startLine}-${thread.endLine}`;
+  return thread.startLine === thread.endLine ? `L${thread.startLine}` : `L${thread.startLine}-${thread.endLine}`;
 }
 
 /** A thread's place, worded the same in the diff and the Comments panel: "General", "Whole file", "Lines 26–27". */
-export function threadLocation(thread: Pick<CommentThread, 'filePath' | 'side' | 'startLine' | 'endLine'>): string | null {
+export function threadLocation(
+  thread: Pick<CommentThread, 'filePath' | 'side' | 'startLine' | 'endLine'>,
+): string | null {
   if (thread.filePath === GENERAL_THREAD_FILE_PATH) {
     return 'General';
   }
@@ -26,14 +24,13 @@ export function threadLocation(thread: Pick<CommentThread, 'filePath' | 'side' |
   if (thread.startLine === 0) {
     return 'Whole file';
   }
-  const range = thread.startLine === thread.endLine ? `Line ${thread.startLine}` : `Lines ${thread.startLine}–${thread.endLine}`;
+  const range =
+    thread.startLine === thread.endLine ? `Line ${thread.startLine}` : `Lines ${thread.startLine}–${thread.endLine}`;
   return thread.side === 'old' ? `${range} (old)` : range;
 }
 
 export function getThreadPreview(thread: CommentThread, maxLength = 84): string {
-  const normalized = (thread.comments.at(-1)?.body ?? '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const normalized = (thread.comments.at(-1)?.body ?? '').replace(/\s+/g, ' ').trim();
 
   if (!normalized) {
     return 'Comment';
@@ -45,9 +42,7 @@ export function getThreadPreview(thread: CommentThread, maxLength = 84): string 
 
   const truncated = normalized.slice(0, Math.max(0, maxLength - 3)).trimEnd();
   const lastSpace = truncated.lastIndexOf(' ');
-  const cleanCut = lastSpace > Math.floor(maxLength / 2)
-    ? truncated.slice(0, lastSpace)
-    : truncated;
+  const cleanCut = lastSpace > Math.floor(maxLength / 2) ? truncated.slice(0, lastSpace) : truncated;
 
   return `${cleanCut}...`;
 }
@@ -62,10 +57,7 @@ export function buildThreadCountsByFile(threads: CommentThread[]): Map<string, n
   return counts;
 }
 
-function sortThreadsForNavigation(
-  threads: CommentThread[],
-  fileOrder: string[],
-): CommentThread[] {
+function sortThreadsForNavigation(threads: CommentThread[], fileOrder: string[]): CommentThread[] {
   const orderIndex = new Map(fileOrder.map((path, index) => [path, index]));
 
   return [...getUnresolvedFileThreads(threads)].sort((a, b) => {
@@ -89,10 +81,7 @@ function sortThreadsForNavigation(
   });
 }
 
-export function buildFirstOpenThreadByFile(
-  threads: CommentThread[],
-  fileOrder: string[],
-): Map<string, string> {
+export function buildFirstOpenThreadByFile(threads: CommentThread[], fileOrder: string[]): Map<string, string> {
   const firstThreadByFile = new Map<string, string>();
 
   for (const thread of sortThreadsForNavigation(threads, fileOrder)) {
@@ -132,7 +121,9 @@ export interface NavigableThread {
  */
 export function openThreadsInOrder(threads: CommentThread[], files?: DiffFile[]): NavigableThread[] {
   const open = threads.filter((thread) => !isThreadResolved(thread));
-  const general = open.filter((thread) => thread.filePath === GENERAL_THREAD_FILE_PATH).map((thread) => ({ thread, placed: true }));
+  const general = open
+    .filter((thread) => thread.filePath === GENERAL_THREAD_FILE_PATH)
+    .map((thread) => ({ thread, placed: true }));
   const rest = open.filter((thread) => thread.filePath !== GENERAL_THREAD_FILE_PATH);
   if (!files) {
     return [...general, ...rest.map((thread) => ({ thread, placed: true }))];

@@ -19,8 +19,16 @@ export function ViewPicker(props: { diffRef: string; branch: string | null }) {
           onChange={(value) => nav.toDiff(value === 'since' ? sinceRef : task.baseRef)}
           labelClassName="text-xs"
           options={[
-            { value: 'since', label: `Since round ${task.reviewedRound}`, title: `Round ${task.rounds}: what changed since you reviewed round ${task.reviewedRound}` },
-            { value: 'all', label: `All vs ${task.baseRef}`, title: `Everything the task changed since ${task.baseRef}` },
+            {
+              value: 'since',
+              label: `Since round ${task.reviewedRound}`,
+              title: `Round ${task.rounds}: what changed since you reviewed round ${task.reviewedRound}`,
+            },
+            {
+              value: 'all',
+              label: `All vs ${task.baseRef}`,
+              title: `Everything the task changed since ${task.baseRef}`,
+            },
           ]}
         />
         <RefMenu diffRef={diffRef} branch={branch} compact />

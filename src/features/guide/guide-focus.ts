@@ -10,7 +10,9 @@ const useGuideFocus = create<GuideFocusState>(() => ({ target: null }));
 
 /** `side:line` of the guide's focused line when it is in this file, for pinning its slice. */
 export function useGuideFocusLine(path: string): string | null {
-  return useGuideFocus((state) => (state.target?.path === path && state.target.line ? `${state.target.side}:${state.target.line}` : null));
+  return useGuideFocus((state) =>
+    state.target?.path === path && state.target.line ? `${state.target.side}:${state.target.line}` : null,
+  );
 }
 
 const FOCUS_CLASS = 'guide-line-focus';
@@ -58,7 +60,9 @@ function blockRows(ref: GuideRef): HTMLTableRowElement[] {
 
 /** Marks rows as one outlined block; the Files tab marks a single line with it too. */
 export function markBlock(rows: Element[]): void {
-  document.querySelectorAll(`.${FOCUS_CLASS}`).forEach((element) => element.classList.remove(FOCUS_CLASS, TOP_CLASS, BOTTOM_CLASS));
+  document.querySelectorAll(`.${FOCUS_CLASS}`).forEach((element) => {
+    element.classList.remove(FOCUS_CLASS, TOP_CLASS, BOTTOM_CLASS);
+  });
   rows.forEach((row, index) => {
     // Re-adding the class restarts the arrival pulse when the same block is stepped onto again.
     void (row as HTMLElement).offsetWidth;

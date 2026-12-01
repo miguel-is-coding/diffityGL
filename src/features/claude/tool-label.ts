@@ -54,7 +54,11 @@ const PLACEHOLDERS: Record<string, string> = {
 const PATH_VERBS = ['Read', 'Write', 'Edit', 'Delete', 'Move', 'View', 'Create', 'List'];
 
 function humanize(name: string) {
-  const words = name.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim().toLowerCase();
+  const words = name
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
@@ -62,11 +66,12 @@ function stripRoot(text: string, repoPath: string) {
   const root = repoPath.endsWith('/') ? repoPath : `${repoPath}/`;
   const bare = root.slice(0, -1);
   return text
-    .replace(new RegExp(`^cd ${escape(bare)}/? *(&&|;) *`), '')
-    .split(root).join('');
+    .replace(new RegExp(`^cd ${escapeRegExp(bare)}/? *(&&|;) *`), '')
+    .split(root)
+    .join('');
 }
 
-function escape(text: string) {
+function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
@@ -117,12 +122,26 @@ export function describeTool(tool: Pick<ToolItem, 'title' | 'toolKind'>, repoPat
 
   if (category === 'command') {
     const shell = describeShell(title);
-    return { verb: shell.verb, subject: shell.subject, subjectKind: shell.subjectKind, source: null, category, command: title, more: shell.more };
+    return {
+      verb: shell.verb,
+      subject: shell.subject,
+      subjectKind: shell.subjectKind,
+      source: null,
+      category,
+      command: title,
+      more: shell.more,
+    };
   }
 
   const [first, ...rest] = title.split(' ');
   if (PATH_VERBS.includes(first) && rest.length > 0) {
-    return { verb: first, subject: rest.join(' '), subjectKind: 'path', source: null, category: category === 'other' ? 'edit' : category };
+    return {
+      verb: first,
+      subject: rest.join(' '),
+      subjectKind: 'path',
+      source: null,
+      category: category === 'other' ? 'edit' : category,
+    };
   }
 
   if (category === 'search') {

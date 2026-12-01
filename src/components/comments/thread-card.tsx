@@ -71,7 +71,10 @@ export function ThreadMenu(props: { items: { label: string; onSelect: () => void
               menu.close();
               item.onSelect();
             }}
-            className={cn('flex items-center w-full h-8 px-2.5 rounded-md text-left text-[13px] hover:bg-hover cursor-pointer', item.danger ? 'text-deleted' : 'text-text')}
+            className={cn(
+              'flex items-center w-full h-8 px-2.5 rounded-md text-left text-[13px] hover:bg-hover cursor-pointer',
+              item.danger ? 'text-deleted' : 'text-text',
+            )}
           >
             {item.label}
           </button>
@@ -88,11 +91,20 @@ function OriginBadge(props: { thread: CommentThreadType; prMode: boolean; prUrl:
   const first = thread.comments[0];
   if (first?.author.type === 'agent') {
     const name = agentByName(first.author.name)?.short ?? first.author.name;
-    return <span className={cn(base, 'bg-claude/12 text-claude')} title={`Written by ${name}, kept in Diffity`}>{name}</span>;
+    return (
+      <span className={cn(base, 'bg-claude/12 text-claude')} title={`Written by ${name}, kept in Diffity`}>
+        {name}
+      </span>
+    );
   }
   if (thread.pending) {
     return (
-      <span className={cn(base, 'bg-fill text-text-secondary')} title={prMode ? 'In your GitHub review. Posted when you submit the review.' : 'Saved when you submit the review'}>
+      <span
+        className={cn(base, 'bg-fill text-text-secondary')}
+        title={
+          prMode ? 'In your GitHub review. Posted when you submit the review.' : 'Saved when you submit the review'
+        }
+      >
         Draft
       </span>
     );
@@ -100,18 +112,34 @@ function OriginBadge(props: { thread: CommentThreadType; prMode: boolean; prUrl:
   if (thread.githubThreadId) {
     if (prUrl) {
       return (
-        <a href={prUrl} className={cn(base, 'bg-added/12 text-added hover:underline')} title="Open the pull request on GitHub">
+        <a
+          href={prUrl}
+          className={cn(base, 'bg-added/12 text-added hover:underline')}
+          title="Open the pull request on GitHub"
+        >
           <GitHubIcon size={10} />
           On GitHub
         </a>
       );
     }
-    return <span className={cn(base, 'bg-added/12 text-added')}><GitHubIcon size={10} />On GitHub</span>;
+    return (
+      <span className={cn(base, 'bg-added/12 text-added')}>
+        <GitHubIcon size={10} />
+        On GitHub
+      </span>
+    );
   }
   if (!prMode) {
     return null;
   }
-  return <span className={cn(base, 'bg-fill text-text-secondary')} title="Not on GitHub. It goes there only if you tick it in Submit review.">Diffity only</span>;
+  return (
+    <span
+      className={cn(base, 'bg-fill text-text-secondary')}
+      title="Not on GitHub. It goes there only if you tick it in Submit review."
+    >
+      Diffity only
+    </span>
+  );
 }
 
 /**
@@ -140,7 +168,9 @@ function UncommittedChangeNote(props: { filePath: string }) {
         type="button"
         onClick={() => nav.navigate(target)}
         className="text-text underline decoration-text-muted/50 underline-offset-2 hover:decoration-text cursor-pointer"
-        title={twin ? 'Switch to All changes, which includes uncommitted edits' : 'Open this file in Uncommitted changes'}
+        title={
+          twin ? 'Switch to All changes, which includes uncommitted edits' : 'Open this file in Uncommitted changes'
+        }
       >
         {twin ? 'Show in All changes' : 'Show change'}
       </button>
@@ -168,27 +198,31 @@ export function ThreadCard(props: ThreadCardProps) {
   } = props;
   const review = useReviewState();
   const replyKey = `reply:${thread.id}`;
-  const [showReply, setShowReply] = useViewState(`thread:${thread.id}:reply`, () => hasDraft(review.sessionId, replyKey));
+  const [showReply, setShowReply] = useViewState(`thread:${thread.id}:reply`, () =>
+    hasDraft(review.sessionId, replyKey),
+  );
   const claudeThread = thread.comments[0]?.author.type === 'agent';
   const resolved = isThreadResolved(thread);
   const activity = useThreadActivity(thread.id);
   const canAskClaude = review.enabled && !resolved && !thread.pending && activity === 'idle' && !!onReply;
   const last = thread.comments[thread.comments.length - 1];
   const lastByClaude = last?.author.type === 'agent';
-  const lastAgentName = lastByClaude ? agentByName(last.author.name)?.short ?? last.author.name : null;
+  const lastAgentName = lastByClaude ? (agentByName(last.author.name)?.short ?? last.author.name) : null;
   const fixPick = useRunPick('fix', api.getRepoPath());
   const askPick = pickForAgent(fixPick, (lastByClaude ? agentByName(last.author.name)?.id : null) ?? fixPick.agent);
   const askAgent = agentMeta(askPick.agent);
   const runLabel = useThreadRunLabel(thread.id);
   const showAskClaude = canAskClaude && !lastByClaude;
-  const addressedBy = !resolved && thread.addressedBy ? agentByName(thread.addressedBy)?.short ?? thread.addressedBy : null;
+  const addressedBy =
+    !resolved && thread.addressedBy ? (agentByName(thread.addressedBy)?.short ?? thread.addressedBy) : null;
 
   const { details } = useDiffPr();
   const { data: sessionThreads } = useReviewThreads(review.sessionId);
   const promotedDraft = claudeThread ? sessionThreads?.find((item) => item.promotedFrom === thread.id) : undefined;
   const [composingPromote, setComposingPromote] = useState(false);
   const canPromote = review.promotePr !== null && claudeThread && !resolved && !!review.sessionId && !promotedDraft;
-  const promoteTitle = review.promoteBlocked ?? `Write a draft for your GitHub review from ${lastAgentName ?? 'the agent'}'s comment`;
+  const promoteTitle =
+    review.promoteBlocked ?? `Write a draft for your GitHub review from ${lastAgentName ?? 'the agent'}'s comment`;
   const startPromote = () => {
     if (review.promoteBlocked) {
       return;
@@ -197,14 +231,21 @@ export function ThreadCard(props: ThreadCardProps) {
   };
 
   const askClaude = () => {
-    enqueueClaude({ kind: 'thread', threadId: thread.id }, { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null, pick: askPick });
+    enqueueClaude(
+      { kind: 'thread', threadId: thread.id },
+      { repoPath: api.getRepoPath(), sessionId: thread.sessionId ?? null, pick: askPick },
+    );
   };
 
   return (
     <div className={cn('rounded-lg overflow-hidden border border-border', className)} data-thread-id={thread.id}>
       <div className="flex items-center gap-2 h-9 px-3 bg-bg-secondary border-b border-border-muted whitespace-nowrap">
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-          {location && <span className="text-[11px] text-text-muted font-mono truncate" title={location}>{location}</span>}
+          {location && (
+            <span className="text-[11px] text-text-muted font-mono truncate" title={location}>
+              {location}
+            </span>
+          )}
           {thread.severity && <SeverityChip severity={thread.severity} />}
           <OriginBadge thread={thread} prMode={review.prMode} prUrl={details?.pr?.url ?? null} />
           {headerLeft}
@@ -248,8 +289,12 @@ export function ThreadCard(props: ThreadCardProps) {
               ...menuItems,
               ...(compact && onResolve && onUnresolve && !resolved ? [{ label: 'Resolve', onSelect: onResolve }] : []),
               ...(compact && onUnresolve && resolved ? [{ label: 'Reopen', onSelect: onUnresolve }] : []),
-              ...(canAskClaude && (compact || !showAskClaude || canPromote) ? [{ label: `Send to ${askAgent.short}`, onSelect: askClaude }] : []),
-              ...(compact && canPromote && !review.promoteBlocked ? [{ label: 'Add to my review', onSelect: startPromote }] : []),
+              ...(canAskClaude && (compact || !showAskClaude || canPromote)
+                ? [{ label: `Send to ${askAgent.short}`, onSelect: askClaude }]
+                : []),
+              ...(compact && canPromote && !review.promoteBlocked
+                ? [{ label: 'Add to my review', onSelect: startPromote }]
+                : []),
               { label: 'Delete thread', onSelect: onDeleteThread, danger: true },
             ]}
           />
@@ -284,12 +329,15 @@ export function ThreadCard(props: ThreadCardProps) {
           thread={thread}
           sessionId={review.sessionId}
           prNumber={review.promotePr}
-          agentName={agentByName(thread.comments[0]?.author.name ?? '')?.short ?? thread.comments[0]?.author.name ?? 'The agent'}
+          agentName={
+            agentByName(thread.comments[0]?.author.name ?? '')?.short ?? thread.comments[0]?.author.name ?? 'The agent'
+          }
           onClose={() => setComposingPromote(false)}
         />
       )}
-      {onReply && !composingPromote && (
-        showReply ? (
+      {onReply &&
+        !composingPromote &&
+        (showReply ? (
           <div className="px-3 pb-3">
             <CommentForm
               onSubmit={(body, options) => {
@@ -303,7 +351,7 @@ export function ThreadCard(props: ThreadCardProps) {
               isReply
               draftKey={replyKey}
               threadPending={!!thread.pending}
-              suggestionCode={thread.side === 'new' ? currentCode ?? thread.anchorContent ?? undefined : undefined}
+              suggestionCode={thread.side === 'new' ? (currentCode ?? thread.anchorContent ?? undefined) : undefined}
               replyAgent={review.enabled ? lastAgentName : null}
             />
           </div>
@@ -317,8 +365,7 @@ export function ThreadCard(props: ThreadCardProps) {
               Reply…
             </button>
           </div>
-        )
-      )}
+        ))}
     </div>
   );
 }

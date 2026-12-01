@@ -28,7 +28,8 @@ const RUNNERS: Record<GitOp, (repoPath: string) => Promise<GitOpResult>> = {
   push: tauri.gitPush,
 };
 
-const itemClass = 'flex items-center gap-1 h-full px-2 text-[11px] font-medium text-text-secondary hover:bg-control-hover hover:text-text transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default disabled:hover:bg-transparent aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:bg-transparent aria-disabled:hover:text-text-secondary';
+const itemClass =
+  'flex items-center gap-1 h-full px-2 text-[11px] font-medium text-text-secondary hover:bg-control-hover hover:text-text transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default disabled:hover:bg-transparent aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:bg-transparent aria-disabled:hover:text-text-secondary';
 
 export function GitSyncActions() {
   const queryClient = useQueryClient();
@@ -76,7 +77,8 @@ export function GitSyncActions() {
   const nothingToPush = !!upstream && status.ahead === 0;
   const plural = (count: number) => `${count} commit${count === 1 ? '' : 's'}`;
   // Pull and Push show only when there's something to move (or while they run); otherwise on status-bar hover.
-  const hoverOnly = (op: GitOp, hasWork: boolean) => (hasWork || running === op ? undefined : 'hidden group-hover/status:flex');
+  const hoverOnly = (op: GitOp, hasWork: boolean) =>
+    hasWork || running === op ? undefined : 'hidden group-hover/status:flex';
   const showPush = !!upstream || !details?.pr || ownPr;
 
   return (
@@ -87,10 +89,18 @@ export function GitSyncActions() {
       </button>
       {upstream && (
         <button
-          className={cn(itemClass, status.behind > 0 && 'bg-pull/10 text-pull hover:bg-pull/15 hover:text-pull', hoverOnly('pull', status.behind > 0))}
+          className={cn(
+            itemClass,
+            status.behind > 0 && 'bg-pull/10 text-pull hover:bg-pull/15 hover:text-pull',
+            hoverOnly('pull', status.behind > 0),
+          )}
           disabled={running !== null}
           onClick={() => run('pull')}
-          title={status.behind > 0 ? `Pull ${plural(status.behind)} from ${upstream}` : `Nothing new on ${upstream} since the last fetch. Pull anyway`}
+          title={
+            status.behind > 0
+              ? `Pull ${plural(status.behind)} from ${upstream}`
+              : `Nothing new on ${upstream} since the last fetch. Pull anyway`
+          }
         >
           {icon('pull', <PullIcon size="xs" />)}
           Pull
@@ -99,7 +109,11 @@ export function GitSyncActions() {
       )}
       {showPush && (
         <button
-          className={cn(itemClass, !nothingToPush && 'bg-push/10 text-push hover:bg-push/15 hover:text-push', hoverOnly('push', !nothingToPush))}
+          className={cn(
+            itemClass,
+            !nothingToPush && 'bg-push/10 text-push hover:bg-push/15 hover:text-push',
+            hoverOnly('push', !nothingToPush),
+          )}
           disabled={running !== null}
           aria-disabled={nothingToPush}
           onClick={() => {
@@ -108,7 +122,13 @@ export function GitSyncActions() {
             }
             void run('push');
           }}
-          title={!upstream ? `Publish ${status.branch} to the remote and track it` : status.ahead > 0 ? `Push ${plural(status.ahead)} to ${upstream}` : `Nothing to push: ${upstream} already has your commits`}
+          title={
+            !upstream
+              ? `Publish ${status.branch} to the remote and track it`
+              : status.ahead > 0
+                ? `Push ${plural(status.ahead)} to ${upstream}`
+                : `Nothing to push: ${upstream} already has your commits`
+          }
         >
           {icon('push', <PushIcon size="xs" />)}
           {upstream ? 'Push' : 'Publish branch'}

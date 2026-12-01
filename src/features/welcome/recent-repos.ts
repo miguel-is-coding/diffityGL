@@ -51,7 +51,6 @@ export function useRecentRepos() {
   return { repos, all: recent.data ?? [], loading: recent.isPending || hiddenQuery.isPending, remove, restore };
 }
 
-
 export function shortPath(path: string): string {
   const home = path.replace(/^\/Users\/[^/]+/, '~');
   if (home.startsWith('/private/tmp/') || home.startsWith('/tmp/') || home.startsWith('/var/folders/')) {
@@ -67,7 +66,10 @@ export function parentPath(path: string): string {
 
 /** Whether a project is still in the recent list and the rail, i.e. not removed from them since it was last opened. */
 export async function isShownProject(path: string): Promise<boolean> {
-  const [recent, hidden] = await Promise.all([tauri.recentRepos().catch(() => []), tauri.getSetting(HIDDEN_KEY).catch(() => null)]);
+  const [recent, hidden] = await Promise.all([
+    tauri.recentRepos().catch(() => []),
+    tauri.getSetting(HIDDEN_KEY).catch(() => null),
+  ]);
   const repo = recent.find((item) => item.path === path);
   if (!repo) {
     return false;
@@ -78,7 +80,10 @@ export async function isShownProject(path: string): Promise<boolean> {
 
 /** Opening a project again brings it back to the rail and the recent list if it had been removed. */
 async function unhideRepo(path: string) {
-  const current = parseHidden(queryClient.getQueryData<string | null>(['setting', HIDDEN_KEY]) ?? (await tauri.getSetting(HIDDEN_KEY).catch(() => null)));
+  const current = parseHidden(
+    queryClient.getQueryData<string | null>(['setting', HIDDEN_KEY]) ??
+      (await tauri.getSetting(HIDDEN_KEY).catch(() => null)),
+  );
   if (current[path]) {
     delete current[path];
     const value = JSON.stringify(current);
@@ -94,7 +99,11 @@ function landingPage(extra?: Record<string, string>): RepoPage {
   return extra && Object.keys(extra).length > 0 ? 'diff' : 'overview';
 }
 
-export async function openRepoAt(path: string, navigate: NavigateFunction, options?: { newWindow?: boolean; extra?: Record<string, string>; page?: RepoPage }) {
+export async function openRepoAt(
+  path: string,
+  navigate: NavigateFunction,
+  options?: { newWindow?: boolean; extra?: Record<string, string>; page?: RepoPage },
+) {
   if (!options?.newWindow) {
     beginOpening(path);
   }
@@ -103,7 +112,8 @@ export async function openRepoAt(path: string, navigate: NavigateFunction, optio
     if (!info.isGit) {
       endOpening();
       toast.error(`${info.name} is not a Git repository`, {
-        description: 'Diffity reviews changes tracked by Git. Run `git init` in that folder, or pick the repository root.',
+        description:
+          'Diffity reviews changes tracked by Git. Run `git init` in that folder, or pick the repository root.',
       });
       return;
     }
@@ -119,6 +129,8 @@ export async function openRepoAt(path: string, navigate: NavigateFunction, optio
     navigate(repoRoute(info.path, options?.extra, page), { state: { fresh: true } });
   } catch (error) {
     endOpening();
-    toast.error('Could not open the folder', { description: `${tauri.errorMessage(error)}. It may have been moved or deleted.` });
+    toast.error('Could not open the folder', {
+      description: `${tauri.errorMessage(error)}. It may have been moved or deleted.`,
+    });
   }
 }

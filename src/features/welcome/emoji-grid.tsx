@@ -162,7 +162,12 @@ export interface IconChoice {
   onPick: () => void;
 }
 
-export function EmojiGrid(props: { value: string | null; choices: IconChoice[]; onPick: (emoji: string) => void; className?: string }) {
+export function EmojiGrid(props: {
+  value: string | null;
+  choices: IconChoice[];
+  onPick: (emoji: string) => void;
+  className?: string;
+}) {
   const { value, choices, onPick, className } = props;
   const [query, setQuery] = useState('');
   const words = query.trim().toLowerCase();
@@ -180,19 +185,23 @@ export function EmojiGrid(props: { value: string | null; choices: IconChoice[]; 
         className={cn(inputField, 'text-[12px]')}
       />
       <div role="listbox" aria-label="Icon" className="grid grid-cols-8 gap-0.5 max-h-[178px] overflow-y-auto">
-        {!words && choices.map((choice) => (
-          <button
-            key={choice.key}
-            type="button"
-            role="option"
-            aria-selected={choice.selected}
-            onClick={choice.onPick}
-            title={choice.title}
-            className={cn('h-8 flex items-center justify-center rounded-md text-[11px] font-semibold text-text-secondary hover:bg-fill-hover cursor-pointer', choice.selected && 'bg-selected text-text')}
-          >
-            {choice.label}
-          </button>
-        ))}
+        {!words &&
+          choices.map((choice) => (
+            <button
+              key={choice.key}
+              type="button"
+              role="option"
+              aria-selected={choice.selected}
+              onClick={choice.onPick}
+              title={choice.title}
+              className={cn(
+                'h-8 flex items-center justify-center rounded-md text-[11px] font-semibold text-text-secondary hover:bg-fill-hover cursor-pointer',
+                choice.selected && 'bg-selected text-text',
+              )}
+            >
+              {choice.label}
+            </button>
+          ))}
         {shown.map(([emoji, keywords]) => (
           <button
             key={emoji}
@@ -201,13 +210,18 @@ export function EmojiGrid(props: { value: string | null; choices: IconChoice[]; 
             aria-selected={emoji === value}
             onClick={() => onPick(emoji)}
             title={keywords.split(' ')[0]}
-            className={cn('h-8 rounded-md text-[18px] leading-none hover:bg-fill-hover cursor-pointer', emoji === value && 'bg-selected')}
+            className={cn(
+              'h-8 rounded-md text-[18px] leading-none hover:bg-fill-hover cursor-pointer',
+              emoji === value && 'bg-selected',
+            )}
           >
             {emoji}
           </button>
         ))}
       </div>
-      {shown.length === 0 && <p className="m-0 py-3 text-center text-xs text-text-muted">No emoji matches “{query.trim()}”</p>}
+      {shown.length === 0 && (
+        <p className="m-0 py-3 text-center text-xs text-text-muted">No emoji matches “{query.trim()}”</p>
+      )}
     </div>
   );
 }

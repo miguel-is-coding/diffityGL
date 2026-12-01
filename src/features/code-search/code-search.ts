@@ -127,7 +127,12 @@ export function isSearchCancelled(error: unknown): boolean {
  * Results for the current query, 150 ms after typing stops. The previous results stay while the next search runs, and
  * the backend drops a search as soon as a newer one starts.
  */
-export function useCodeSearchResults(repoPath: string, prefs: CodeSearchPrefs, paths: string[] | null, enabled: boolean) {
+export function useCodeSearchResults(
+  repoPath: string,
+  prefs: CodeSearchPrefs,
+  paths: string[] | null,
+  enabled: boolean,
+) {
   const query = useDebounced(prefs.query, DEBOUNCE_MS);
   const settled = query === prefs.query;
   const result = useQuery({

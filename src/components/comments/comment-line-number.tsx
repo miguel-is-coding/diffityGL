@@ -12,10 +12,20 @@ interface CommentLineNumberProps {
   forceShowButton?: boolean;
 }
 
-const baseClass = 'diff-gutter w-(--gutter-w) min-w-(--gutter-w) pl-2 pr-2.5 text-right text-text-muted select-none cursor-pointer align-top group/line';
+const baseClass =
+  'diff-gutter w-(--gutter-w) min-w-(--gutter-w) pl-2 pr-2.5 text-right text-text-muted select-none cursor-pointer align-top group/line';
 
 export function CommentLineNumber(props: CommentLineNumberProps) {
-  const { lineNumber, className, isSelected, onMouseDown, onMouseEnter, onCommentClick, showCommentButton, forceShowButton } = props;
+  const {
+    lineNumber,
+    className,
+    isSelected,
+    onMouseDown,
+    onMouseEnter,
+    onCommentClick,
+    showCommentButton,
+    forceShowButton,
+  } = props;
 
   return (
     <td
@@ -23,7 +33,9 @@ export function CommentLineNumber(props: CommentLineNumberProps) {
         baseClass,
         className,
         isSelected && 'diff-gutter-marked',
-        showCommentButton && lineNumber !== null && (forceShowButton ? 'relative' : 'hover:relative group-hover/row:relative'),
+        showCommentButton &&
+          lineNumber !== null &&
+          (forceShowButton ? 'relative' : 'hover:relative group-hover/row:relative'),
       )}
       onMouseDown={(e) => {
         if (onMouseDown && lineNumber !== null) {

@@ -54,7 +54,10 @@ export function TaskRoundFooter(props: { diffRef: string }) {
   };
 
   return (
-    <section aria-label={`Round ${task.rounds}`} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 rounded-lg border border-border bg-bg-secondary">
+    <section
+      aria-label={`Round ${task.rounds}`}
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 rounded-lg border border-border bg-bg-secondary"
+    >
       <div className="flex-1 min-w-[240px]">
         <h3 className="flex items-center gap-1.5 text-[13px] font-medium leading-5 text-text">
           {reviewed && <CheckIcon size="sm" className="text-added" />}
@@ -71,18 +74,31 @@ export function TaskRoundFooter(props: { diffRef: string }) {
         ) : (
           <>
             {comments === 0 && (
-              <button onClick={openClaudePanel} className={buttonGhost} title={`Tell ${agent} what to change instead of commenting on lines`}>
+              <button
+                onClick={openClaudePanel}
+                className={buttonGhost}
+                title={`Tell ${agent} what to change instead of commenting on lines`}
+              >
                 <SparkleIcon size="sm" className="text-claude" />
                 Chat
               </button>
             )}
             {comments > 0 && (
-              <button onClick={requestSendToClaude} className={buttonClaude} title={`Comments ${agent} hasn’t replied to yet. Sending them starts round ${task.rounds + 1}.`}>
+              <button
+                onClick={requestSendToClaude}
+                className={buttonClaude}
+                title={`Comments ${agent} hasn’t replied to yet. Sending them starts round ${task.rounds + 1}.`}
+              >
                 <SparkleIcon size="sm" />
                 {`Send ${plural(comments, 'comment')} to ${agent}`}
               </button>
             )}
-            <button onClick={approve} disabled={saving} className={cn(comments > 0 ? buttonOutline : buttonPrimary)} title={`Mark round ${task.rounds} reviewed`}>
+            <button
+              onClick={approve}
+              disabled={saving}
+              className={cn(comments > 0 ? buttonOutline : buttonPrimary)}
+              title={`Mark round ${task.rounds} reviewed`}
+            >
               {saving ? <Spinner className="w-3.5 h-3.5" /> : <CheckIcon size="sm" />}
               Looks good
             </button>

@@ -56,7 +56,11 @@ function UpdateControl(props: { status: UpdateStatus }) {
     );
   }
   return (
-    <SettingsButton disabled={!canUpdate} busy={status.kind === 'checking'} onClick={() => void checkForUpdates({ asked: true })}>
+    <SettingsButton
+      disabled={!canUpdate}
+      busy={status.kind === 'checking'}
+      onClick={() => void checkForUpdates({ asked: true })}
+    >
       Check for updates
     </SettingsButton>
   );
@@ -72,7 +76,9 @@ export function AboutPane() {
         <BrandLogo className="h-10 w-10 shrink-0" />
         <div>
           <div className="text-[15px] font-semibold text-text">{isDevBuild ? 'Diffity Dev' : 'Diffity'}</div>
-          <div className="text-xs text-text-muted">Review code changes with Claude Code, Codex, OpenCode or Pi, locally.</div>
+          <div className="text-xs text-text-muted">
+            Review code changes with Claude Code, Codex, OpenCode or Pi, locally.
+          </div>
         </div>
       </div>
       <PreferencesGroup label="Version">
@@ -88,7 +94,10 @@ export function AboutPane() {
         <PreferencesRow label="What’s new" hint="What changed in each release, with shortcuts to try the new features.">
           <SettingsButton onClick={openWhatsNew}>What’s new</SettingsButton>
         </PreferencesRow>
-        <PreferencesRow label="Feedback" hint="Found a bug or have an idea? Opens a GitHub issue with your versions filled in.">
+        <PreferencesRow
+          label="Feedback"
+          hint="Found a bug or have an idea? Opens a GitHub issue with your versions filled in."
+        >
           <SettingsButton onClick={reportIssue}>Report an issue…</SettingsButton>
         </PreferencesRow>
       </PreferencesGroup>
